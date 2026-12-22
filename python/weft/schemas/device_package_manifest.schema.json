@@ -1,0 +1,419 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Re-FACT/Weft/python/weft/schemas/device_package_manifest.schema.json",
+  "title": "device_package_manifest",
+  "description": "The manifest device_package.json of a device package, format 1.x (openspec/specs/device-package/spec.md). It checks what a schema can say: types, patterns and lists of values. Unknown fields are accepted, because a tool accepts a higher minor version and warns (R-2). What a schema cannot say is left to the loader of the weft plugin (report_device_package --file, which weft package check runs after this): that name equals the directory (R-3), paths and unlisted files (R-5, R-6), the facts of the device against the architecture (R-14), the corners and their files (R-16 to R-24), the cached files (R-27) and the checksums (R-30).",
+  "type": "object",
+  "required": [
+    "format_version",
+    "name",
+    "license",
+    "device",
+    "files"
+  ],
+  "properties": {
+    "format_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$",
+      "description": "major.minor (R-2)"
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+      "description": "Equal to the name of the directory (R-3)"
+    },
+    "version": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "license": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The license of the package, with its text in LICENSE (R-9)"
+    },
+    "openfpga": {
+      "type": "object",
+      "properties": {
+        "min_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "max_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "vtr": {
+      "type": "object",
+      "properties": {
+        "min_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "timing_units": {
+      "type": "object",
+      "properties": {
+        "time": {
+          "enum": [
+            "ns",
+            "ps",
+            "fs"
+          ]
+        },
+        "capacitance": {
+          "enum": [
+            "pF",
+            "fF"
+          ]
+        },
+        "resistance": {
+          "enum": [
+            "ohm",
+            "kohm"
+          ]
+        }
+      },
+      "description": "The units of the numbers of every timing_data file (R-24)"
+    },
+    "device": {
+      "type": "object",
+      "required": [
+        "layout",
+        "channel_width"
+      ],
+      "properties": {
+        "layout": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A fixed layout of the VPR architecture (R-7)"
+        },
+        "lut_size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "channel_width": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The width that a session routes at (R-14)"
+        },
+        "bitstream": {
+          "type": "boolean"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "grid"
+            ]
+          },
+          {
+            "required": [
+              "flat_routing"
+            ]
+          }
+        ]
+      }
+    },
+    "corners": {
+      "type": "object",
+      "required": [
+        "default",
+        "list"
+      ],
+      "properties": {
+        "default": {
+          "type": "string"
+        },
+        "analysis": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          }
+        },
+        "list": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "process",
+              "voltage",
+              "temperature",
+              "rc"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "process": {
+                "type": "string",
+                "minLength": 1
+              },
+              "voltage": {
+                "type": "number"
+              },
+              "temperature": {
+                "type": "number"
+              },
+              "rc": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "path"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "anyOf": [
+              {
+                "enum": [
+                  "vpr_arch",
+                  "openfpga_arch",
+                  "bitstream_setting",
+                  "simulation_setting",
+                  "repack_constraints",
+                  "pin_constraints",
+                  "fabric_key",
+                  "tile_config",
+                  "pcf_config",
+                  "io_info",
+                  "io_map",
+                  "wdc_defaults",
+                  "yosys_script",
+                  "yosys_cell_sim",
+                  "yosys_adder_map",
+                  "yosys_dsp_map",
+                  "yosys_ff_map",
+                  "yosys_bram_map",
+                  "yosys_map",
+                  "yosys_bram_rules",
+                  "sdc",
+                  "timing_data",
+                  "timing_lib",
+                  "timing_sdf",
+                  "timing_table",
+                  "power_data",
+                  "corner_info",
+                  "rr_graph",
+                  "router_lookahead",
+                  "place_delay_lookup",
+                  "fabric_bitstream_paths",
+                  "netlist_symbols",
+                  "reference_design",
+                  "crr_sb_maps",
+                  "crr_sb_template"
+                ]
+              },
+              {
+                "pattern": "^x_[a-z0-9_]+$"
+              }
+            ],
+            "description": "A type of R-20, or one of the package that starts with x_"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Inside the package, with / (R-5)"
+          },
+          "corner": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          }
+        },
+        "not": {
+          "required": [
+            "role"
+          ]
+        }
+      }
+    },
+    "cache": {
+      "type": "object",
+      "properties": {
+        "vtr_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "key": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "flow_defaults": {
+      "type": "object",
+      "properties": {
+        "vpr_options": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "yosys_options": {
+          "type": "object",
+          "properties": {
+            "read_verilog": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^-[A-Za-z]{1,20}$"
+              }
+            },
+            "dsp_map": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^-D [A-Za-z_][A-Za-z0-9_]*=[A-Za-z0-9_]+$"
+              }
+            }
+          }
+        },
+        "bitstream": {
+          "type": "object"
+        },
+        "app_options": {
+          "type": "object",
+          "description": "What the device does with the application options (R-14e)",
+          "additionalProperties": false,
+          "properties": {
+            "defaults": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"
+              },
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              }
+            },
+            "read_only": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "reason"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "value": {
+                    "type": [
+                      "string",
+                      "number",
+                      "boolean"
+                    ]
+                  }
+                }
+              }
+            },
+            "hidden": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "value",
+                  "reason"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"
+                  },
+                  "value": {
+                    "type": [
+                      "string",
+                      "number",
+                      "boolean"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  }
+                }
+              }
+            },
+            "allowed": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"
+              }
+            }
+          },
+          "not": {
+            "required": [
+              "hidden",
+              "allowed"
+            ]
+          }
+        }
+      }
+    },
+    "reference": {
+      "type": [
+        "object",
+        "null"
+      ]
+    }
+  }
+}

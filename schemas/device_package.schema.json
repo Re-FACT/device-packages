@@ -1,0 +1,419 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Re-FACT/Weft/schemas/device_package.schema.json",
+  "title": "device_package",
+  "description": "A device package: the one that the architectures of the session were read from (with what read_device_package set and did not set), or the one of a directory (report_device_package --file), answer of 'report_device_package'. Version 1.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "kind",
+    "stage",
+    "data"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "kind": {
+      "const": "device_package"
+    },
+    "stage": {
+      "type": "null"
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "name",
+        "version",
+        "description",
+        "layout",
+        "corners",
+        "corner",
+        "grid",
+        "lut_size",
+        "tags",
+        "app_options",
+        "license",
+        "channel_width",
+        "vpr_options",
+        "vpr_arch",
+        "openfpga_arch",
+        "files",
+        "reference",
+        "readme",
+        "readme_cut",
+        "directory",
+        "cache"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "warnings": {
+          "description": "What is not as the format says and does not refuse the package",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "version": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "layout": {
+          "type": "string",
+          "pattern": "^\\S+$",
+          "description": "device.layout: the name of a fixed layout of the VPR architecture"
+        },
+        "grid": {
+          "type": "object",
+          "required": [
+            "width",
+            "height"
+          ],
+          "additionalProperties": false,
+          "description": "The size of the layout, as the VPR architecture gives it",
+          "properties": {
+            "width": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "corner": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The corner in use, null for a package without corners"
+        },
+        "corners": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "analysis_corners": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The corners that analysis times by default (corners.analysis, R-53): every corner when the package does not say"
+        },
+        "lut_size": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "app_options": {
+          "type": "object",
+          "description": "flow_defaults.app_options (R-14e)",
+          "required": [
+            "defaults",
+            "read_only",
+            "hidden",
+            "allowed",
+            "not_offered"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "defaults": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              }
+            },
+            "read_only": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "reason"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": [
+                      "string",
+                      "number",
+                      "boolean"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "hidden": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "value",
+                  "reason"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": [
+                      "string",
+                      "number",
+                      "boolean"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "allowed": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "string"
+              }
+            },
+            "not_offered": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How many options of this build the device does not offer"
+            }
+          }
+        },
+        "license": {
+          "type": "string"
+        },
+        "channel_width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "vpr_options": {
+          "type": "object",
+          "description": "flow_defaults.vpr_options of the manifest, by the flag of VPR without its dashes",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "vpr_arch": {
+          "type": "string",
+          "description": "The path of the VPR architecture inside the package"
+        },
+        "openfpga_arch": {
+          "type": "string"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "type",
+              "path",
+              "bytes"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "license": {
+                "type": "string"
+              },
+              "corner": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "reference": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "design",
+                "top",
+                "expected"
+              ],
+              "properties": {
+                "design": {},
+                "top": {},
+                "expected": {}
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "readme": {
+          "type": "string",
+          "description": "The start of README.md (1200 characters at most)"
+        },
+        "readme_cut": {
+          "type": "boolean"
+        },
+        "directory": {
+          "type": "string",
+          "description": "The directory of the package, as a whole path"
+        },
+        "options_set": {
+          "type": "object",
+          "description": "The application options that read_device_package set, by name (only for the package of the session)",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        },
+        "options_not_set": {
+          "type": "object",
+          "description": "The entries of flow_defaults.vpr_options that were not set, with the reason (only for the package of the session)",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "bitstream": {
+          "type": "boolean",
+          "description": "device.bitstream: the device can make a bitstream (openspec/specs/bitstream/spec.md B-11)"
+        },
+        "bitstream_recipe": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "link_options",
+                "fixups",
+                "fabric_options"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "link_options": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "fixups": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "fabric_options": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          ],
+          "description": "flow_defaults.bitstream, null when the package has none and the defaults are used (B-10)"
+        },
+        "cache": {
+          "type": "object",
+          "description": "The cached files of the device (R-27) for the corner in use, and whether they are read",
+          "required": [
+            "files",
+            "vtr_version",
+            "key",
+            "expected_key",
+            "build_vtr_version",
+            "usable",
+            "reason"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "files": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "By type (rr_graph, router_lookahead, place_delay_lookup), the path inside the package"
+            },
+            "vtr_version": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "cache.vtr_version of the manifest"
+            },
+            "key": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "cache.key of the manifest"
+            },
+            "expected_key": {
+              "type": "string",
+              "description": "The key of the files that the cached files are made from, as they are now"
+            },
+            "build_vtr_version": {
+              "type": "string",
+              "description": "The version of VTR of this build"
+            },
+            "usable": {
+              "type": "boolean"
+            },
+            "reason": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Why the cached files are not read, when there are any"
+            }
+          }
+        }
+      }
+    }
+  }
+}
