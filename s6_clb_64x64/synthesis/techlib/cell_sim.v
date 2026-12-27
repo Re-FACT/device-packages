@@ -145,3 +145,9 @@ endmodule
 (* blackbox *)
 module SRL16X2(input clk, input [3:0] a, input d1, input d2, input ce, output q1, output q2);
 endmodule
+(* blackbox *)
+module RAM128X1(input clk, input [5:0] a, input [5:0] wa, input wa7, input d, input we, output o);
+endmodule
+(* blackbox *)
+module RAM256X1(input clk, input [5:0] a, input [5:0] wa, input wa7, input wa8, input d, input we, output o);
+endmodule

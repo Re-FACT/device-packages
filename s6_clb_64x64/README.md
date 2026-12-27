@@ -18,8 +18,8 @@ for trying out the flow, not a description of any silicon.
 ## Synthesis
 
 `synthesis/synth_script.ys` maps to LUT6 and the FD*/LD* primitives only.
-Arithmetic stays in LUTs. CARRY1, MUXF7, MUXF8, RAM64X1, RAM32X2, SRL32 and
-SRL16X2 are used when a design instantiates them; CARRY1 and MUXF* then need the
+Arithmetic stays in LUTs. CARRY1, MUXF7, MUXF8, RAM64X1, RAM32X2, RAM128X1,
+RAM256X1, SRL32 and SRL16X2 are used when a design instantiates them; CARRY1 and MUXF* then need the
 netlist to respect the slice wiring, which only `synth.py` of the generator
 ensures.
 
@@ -41,6 +41,8 @@ One BLIF in `reference/` for each feature, with its results in
 | `ff_pair` | both storage elements of a LUT, including the O5 flip-flop |
 | `lutram` | SLICEM `RAM64X1`, `RAM32X2` |
 | `srl` | SLICEM `SRL32` chained through `q31`, `SRL16X2` |
+| `ram128` | two 128 x 1 RAMs: `RAM128X1` and F7 |
+| `ram256` | a 256 x 1 RAM: `RAM256X1`, F7 and F8 |
 
 `weft package test` does not run them. Use `check_references.py package` of the
 generator.

@@ -15,6 +15,7 @@ import importlib.util
 import json
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -30,6 +31,59 @@ CORNERS = [("tt_1p20v_25c_typ", "tt", 1.20, 25, "typ", 1.00, 1.00),
 
 # units of timing_data.json: ps, fF, ohm
 SCALE = {"T": 1e12, "C": 1e15, "R": 1.0}
+
+
+# Comments of the two architecture files, on the blocks this generator adds:
+# (start of the element, occurrence counted from 0, comment)
+VPR_COMMENTS = [
+    ('<model name="FD">', 0, "Slice storage: the FD* flip-flops, LD* latches, AND2B1L and OR2L"),
+    ('<model name="frac_lut6">', 0, "Physical cells: fracturable LUT6 and storage element"),
+    ('<model name="MUXF7">', 0, "Wide multiplexers and carry chain: primitives and physical cells"),
+    ('<model name="RAM64X1">', 0, "SLICEM RAM and shift registers. RAM128X1 and RAM256X1 "
+                                  "are one LUT of a deep RAM"),
+    ('<tile name="clb"', 0, "Tile of SLICEL and SLICEX, with the carry in and out"),
+    ('<tile name="clbm"', 0, "Tile of SLICEM and SLICEX"),
+    ('<fixed_layout ', 0, "I/O ring around the logic array, in empty corners and an empty outer ring"),
+    ('<segmentlist>', 0, "Singles, doubles and quads. Diagonals are bends in the switch block templates"),
+    ('<pb_type name="clb">', 0, "CLB of SLICEX and SLICEL"),
+    ('<pb_type name="slicex"', 0, "SLICEX: 4 LUT6 and 8 storage elements, one mode per control set"),
+    ('<mode name="physical"', 0, "What the fabric is built from; not used for packing"),
+    ('<pb_type name="slicel"', 0, "SLICEL: SLICEX with the F7/F8 multiplexers and the carry chain"),
+    ('<mode name="logic"', 0, "Packing mode: LUTs, carry chain, wide multiplexers and storage"),
+    ('<pb_type name="clbm">', 0, "CLB of SLICEX and SLICEM"),
+    ('<pb_type name="slicel"', 1, "SLICEM: a SLICEL whose LUTs can also be RAM or shift registers"),
+    ('<pb_type name="luta"', 0, "The LUTs of a SLICEM, A to D, are different primitives"),
+    ('<mode name="ram64x1">', 0, "A LUT as RAM or shift register"),
+    ('<mode name="ram128x1">', 0, "One LUT of a 128 or 256 deep RAM, read through F7 (and F8). Its position "
+                                   "in the slice sets the upper address that writes it"),
+    ('<directlist>', 0, "Carry chain up the column"),
+]
+OPENFPGA_COMMENTS = [
+    ('<circuit_model type="hard_logic" name="s6_cell"', 0, "Storage element: flip-flop or latch"),
+    ('<circuit_model type="hard_logic" name="s6_mux2"', 0, "F7 and F8 multiplexer"),
+    ('<circuit_model type="hard_logic" name="s6_carry1"', 0, "One bit of the carry chain"),
+    ('<circuit_model type="lut" name="s6_mlut"', 0, "SLICEM LUT6: logic, RAM or shift register"),
+    ('<switch name="sw_zero"', 0, "The bend of a diagonal wire"),
+    ('<segment name="L1"', 0, "Singles, doubles and quads"),
+    ('<direct_connection>', 0, "Carry chain between tiles"),
+    ('<pb_type name="clb.slicex"', 0, "SLICEL and SLICEX primitives on the physical cells"),
+    ('<pb_type name="clbm.slicex"', 0, "SLICEM and SLICEX primitives on the physical cells"),
+]
+
+
+def tidy(text, comments):
+    """The architecture without the comments of the OpenFPGA sample it starts from,
+    with the given comments, formatted by xmllint."""
+    text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+    places = []
+    for start, occurrence, comment in comments:
+        found = [m.start() for m in re.finditer(re.escape(start), text)]
+        assert len(found) > occurrence, f"no {start} to comment"
+        places.append((found[occurrence], f"<!-- {comment} -->"))
+    for at, comment in sorted(places, reverse=True):
+        text = text[:at] + comment + text[at:]
+    return subprocess.run(["xmllint", "--noblanks", "--format", "-"], input=text, check=True,
+                          capture_output=True, text=True).stdout
 
 
 def load(name):
@@ -188,8 +242,8 @@ for trying out the flow, not a description of any silicon.
 ## Synthesis
 
 `synthesis/synth_script.ys` maps to LUT6 and the FD*/LD* primitives only.
-Arithmetic stays in LUTs. CARRY1, MUXF7, MUXF8, RAM64X1, RAM32X2, SRL32 and
-SRL16X2 are used when a design instantiates them; CARRY1 and MUXF* then need the
+Arithmetic stays in LUTs. CARRY1, MUXF7, MUXF8, RAM64X1, RAM32X2, RAM128X1,
+RAM256X1, SRL32 and SRL16X2 are used when a design instantiates them; CARRY1 and MUXF* then need the
 netlist to respect the slice wiring, which only `synth.py` of the generator
 ensures.
 
@@ -211,6 +265,8 @@ One BLIF in `reference/` for each feature, with its results in
 | `ff_pair` | both storage elements of a LUT, including the O5 flip-flop |
 | `lutram` | SLICEM `RAM64X1`, `RAM32X2` |
 | `srl` | SLICEM `SRL32` chained through `q31`, `SRL16X2` |
+| `ram128` | two 128 x 1 RAMs: `RAM128X1` and F7 |
+| `ram256` | a 256 x 1 RAM: `RAM256X1`, F7 and F8 |
 
 `weft package test` does not run them. Use `check_references.py package` of the
 generator.
@@ -289,7 +345,8 @@ def build(index_html, int_json, openfpga, out):
 
         arch, typical = parameterize((work / "arch.xml").read_text())
         assert arch.count('<fixed_layout name="t"') == 1
-        add("vpr_arch", "arch/vpr_arch.xml", arch.replace('<fixed_layout name="t"', f'<fixed_layout name="{SIZE}x{SIZE}"'))
+        arch = arch.replace('<fixed_layout name="t"', f'<fixed_layout name="{SIZE}x{SIZE}"')
+        add("vpr_arch", "arch/vpr_arch.xml", tidy(arch, VPR_COMMENTS))
 
         fabric = (work / "openfpga.xml").read_text()
         for reference in sorted(set(re.findall(r'(?:verilog_netlist|spice_netlist|path)="([^"]*/[^"]*)"', fabric))):
@@ -306,7 +363,7 @@ def build(index_html, int_json, openfpga, out):
                 kind, path = "x_cell_library", f"arch/cell_library/verilog/{source.name}"
             add(kind, path, copy=source, **({"license": "MIT"} if "${OPENFPGA_PATH}" in reference else {}))
             fabric = fabric.replace(f'"{reference}"', f'"{path}"')
-        add("openfpga_arch", "arch/openfpga_arch.xml", fabric)
+        add("openfpga_arch", "arch/openfpga_arch.xml", tidy(fabric, OPENFPGA_COMMENTS))
         add("simulation_setting", "arch/simulation_setting.xml", license="MIT",
             copy=openfpga / "openfpga_flow/openfpga_simulation_settings/fixed_sim_openfpga.xml")
 

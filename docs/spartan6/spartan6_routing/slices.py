@@ -10,7 +10,8 @@ the reset type are common to the slice, so they are modes of the slice (in the
 SLICEL, of a storage block inside it); the initial value is chosen per element.
 
 With memory set, the "slicel" slice is a SLICEM: its LUTs are s6_lut6 cells,
-which can also be a RAM or a shift register.
+which can also be a RAM or a shift register. Its four LUTs are then different
+primitives in the packing mode, as a deep RAM depends on the LUT's position.
 """
 import functools
 import itertools
@@ -82,10 +83,41 @@ MEMORY = {
                 [("a", 4, "in", "in[0:3]"), ("d1", 1, "di1", "di1"), ("d2", 1, "di2", "di2"), ("ce", 1, "we", "we")],
                 [("q1", 1, "o5", "lut5_out[0:0]"), ("q2", 1, "o6", "lut6_out")]),
 }
+
+
+# The 128 and 256 deep RAMs are one primitive per LUT, read through MUXF7 and
+# MUXF8 with the upper read address on their selects. As in the hardware, the
+# position of the LUT decides which upper write address (WA8, WA7) writes it:
+# A 11, B 10, C 01, D 00, so that it is the one the muxes read at that address.
+DEEP = {"RAM128X1": 1, "RAM256X1": 2}      # name -> upper address bits
+for _name, _upper in DEEP.items():
+    MEMORY[_name] = (None,
+                     [("a", 6, "in", "in[0:5]"), ("wa", 6, "wa", "wa[0:5]")]
+                     + [(f"wa{7 + bit}", 1, f"wa{7 + bit}", f"wa{7 + bit}") for bit in range(_upper)]
+                     + [("d", 1, "di1", "di1"), ("we", 1, "we", "we")],
+                     [("o", 1, "o6", "lut6_out")])
+
+
+def memory_mode(name, position):
+    """Mode bits of a memory in the LUT at position 0 (A) to 3 (D)."""
+    if name not in DEEP:
+        return MEMORY[name][0]
+    wa7, wa8 = int(position in (0, 2)), int(position in (0, 1))
+    return f"1001{wa7}" + (f"1{wa8}" if DEEP[name] == 2 else "00") + "0"
+
+
+def deep_patterns(name, position):
+    """Pack patterns that start at the output of a deep RAM. The LUTs of a
+    SLICEM are different primitives, so each pattern is one tree of them."""
+    if name == "RAM128X1":
+        return ["ram128ab" if position < 2 else "ram128cd"]
+    return ["ram256"] if name == "RAM256X1" else []
+
 # mode bits of s6_lut6 as two LUT5
 SPLIT = "01000000"
 # the ports a SLICEM LUT has besides in, o6 and o5
 MEMORY_PORTS = ('<input name="wa" num_pins="6"/><input name="di1" num_pins="1"/><input name="di2" num_pins="1"/>'
+                '<input name="wa7" num_pins="1"/><input name="wa8" num_pins="1"/>'
                 '<input name="we" num_pins="1"/><clock name="clk" num_pins="1"/><output name="mc31" num_pins="1"/>')
 
 
@@ -103,7 +135,7 @@ def memory_models():
     return "".join(text)
 
 
-def memory_lut_modes():
+def memory_lut_modes(lut_name, position):
     """The RAM and shift register modes of a SLICEM LUT in the packing mode."""
     text = []
     for name, (_, inputs, outputs) in MEMORY.items():
@@ -114,17 +146,17 @@ def memory_lut_modes():
         leaf += '<clock name="clk" num_pins="1"/>'
         wires = []
         for p, width, lut, _ in inputs:
-            source = f"lut.{lut}" + (f"[{width - 1}:0]" if width > 1 else "")
+            source = f"{lut_name}.{lut}" + (f"[{width - 1}:0]" if width > 1 else "")
             wires.append(direct(p, source, f"{pb}.{p}"))
             if p != "a":
                 leaf += f'<T_setup value="66e-12" port="{pb}.{p}" clock="clk"/>'
         for p, _, lut, _ in outputs:
-            wires.append(direct(p, f"{pb}.{p}", f"lut.{lut}"))
+            wires.append(direct(p, f"{pb}.{p}", f"{lut_name}.{lut}", deep_patterns(name, position)))
             if p == "q31":
                 leaf += f'<T_clock_to_Q max="124e-12" port="{pb}.{p}" clock="clk"/>'
             else:
                 leaf += f'<delay_constant max="260e-12" in_port="{pb}.a" out_port="{pb}.{p}"/>'
-        wires.append(direct("clk", "lut.clk", f"{pb}.clk"))
+        wires.append(direct("clk", f"{lut_name}.clk", f"{pb}.clk"))
         text.append(f'<mode name="{pb}">{leaf}</pb_type><interconnect>{"".join(wires)}</interconnect></mode>')
     return "".join(text)
 
@@ -140,6 +172,9 @@ def memory_wiring(kind):
         text.append(direct(f"di2_{i}", f"{kind}.X[{i}:{i}]", f"lut[{i}:{i}].di2"))
         text.append(direct(f"we{i}", f"{kind}.WE", f"lut[{i}:{i}].we"))
         text.append(direct(f"wclk{i}", f"{kind}.clk", f"lut[{i}:{i}].clk"))
+    # WA7 is CX and WA8 is BX, for the 128 and 256 deep RAMs
+    text += [f'<complete name="wa7" input="{kind}.X[2:2]" output="lut[3:0].wa7"/>',
+             f'<complete name="wa8" input="{kind}.X[1:1]" output="lut[3:0].wa8"/>']
     return text
 
 
@@ -230,17 +265,29 @@ def lut_leaf(name, size, count=1):
             f'<delay_matrix type="max" in_port="{name}.in" out_port="{name}.out">{matrix}</delay_matrix></pb_type>')
 
 
-def operating_lut(patterns=(), five=(), memory=False):
-    """patterns, five: pack patterns that start at a LUT6 or a LUT5 output."""
-    return ('<pb_type name="lut" num_pb="4"><input name="in" num_pins="6"/>'
+def operating_lut(patterns=(), five=(), memory=False, position=None):
+    """patterns, five: pack patterns that start at a LUT6 or a LUT5 output.
+    position: the one LUT of a SLICEM that this type is; else all four."""
+    name, count = ("lut", 4) if position is None else (f"lut{LETTERS[position].lower()}", 1)
+    return (f'<pb_type name="{name}" num_pb="{count}"><input name="in" num_pins="6"/>'
             '<output name="o6" num_pins="1"/><output name="o5" num_pins="1"/>'
             f'{MEMORY_PORTS if memory else ""}'
             f'<mode name="lut6">{lut_leaf("lut6", 6)}<interconnect>'
-            f'{direct("i", "lut.in", "lut6.in")}{direct("o", "lut6.out", "lut.o6", patterns)}</interconnect></mode>'
+            f'{direct("i", f"{name}.in", "lut6.in")}{direct("o", "lut6.out", f"{name}.o6", patterns)}</interconnect></mode>'
             f'<mode name="lut5x2">{lut_leaf("lut5", 5, 2)}<interconnect>'
-            f'{direct("i0", "lut.in[4:0]", "lut5[0:0].in")}{direct("i1", "lut.in[4:0]", "lut5[1:1].in")}'
-            f'{direct("o5", "lut5[0:0].out", "lut.o5", five)}{direct("o6", "lut5[1:1].out", "lut.o6", five)}'
-            f'</interconnect></mode>{memory_lut_modes() if memory else ""}</pb_type>')
+            f'{direct("i0", f"{name}.in[4:0]", "lut5[0:0].in")}{direct("i1", f"{name}.in[4:0]", "lut5[1:1].in")}'
+            f'{direct("o5", "lut5[0:0].out", f"{name}.o5", five)}{direct("o6", "lut5[1:1].out", f"{name}.o6", five)}'
+            f'</interconnect></mode>{memory_lut_modes(name, position) if memory else ""}</pb_type>')
+
+
+def by_position(wiring):
+    """Wiring written for lut[0..3], on the four LUT types of a SLICEM."""
+    names = [f"lut{letter.lower()}[0:0]" for letter in LETTERS]
+    for port in ("wa7", "wa8"):
+        wiring = wiring.replace(f"lut[3:0].{port}", " ".join(f"{n}.{port}" for n in names))
+    for i, name in enumerate(names):
+        wiring = wiring.replace(f"lut[{i}:{i}]", name)
+    return wiring
 
 
 def element(pb, names, has_ce, has_sr, has_clock):
@@ -288,7 +335,7 @@ def output_sources(kind, i, carry, wide, five, memory=False):
     return sources
 
 
-def carry_wiring(kind, packing):
+def carry_wiring(kind, packing, memory=False):
     """Wires of the carry chain and the wide muxes; patterns for packing modes."""
     chain = ["chain"] if packing else []
     if packing:
@@ -308,10 +355,12 @@ def carry_wiring(kind, packing):
     for name, (low, high, select) in WIDE.items():
         for port, source in (("i0", low), ("i1", high)):
             if name == "f8":
-                text.append(direct(f"{name}{port}", f"{source}.o", f"{name}.{port}", ["f8"] if packing else []))
+                text.append(direct(f"{name}{port}", f"{source}.o", f"{name}.{port}",
+                                   (["f8"] + (["ram256"] if memory else [])) if packing else []))
             else:
                 text.append(direct(f"{name}{port}", f"lut[{source}:{source}].o6", f"{name}.{port}",
-                                   ["f7", "f8"] if packing else []))
+                                   (["f7", "f8"] + (["ram256", "ram128ab" if name == "f7a" else "ram128cd"]
+                                                     if memory else [])) if packing else []))
         text.append(direct(f"{name}s", f"{kind}.X[{select}:{select}]", f"{name}.s"))
     return text
 
@@ -404,7 +453,6 @@ def physical_mode(kind, memory=False):
     if memory:
         lut = ('<pb_type name="lut" num_pb="4"><input name="in" num_pins="6"/>'
                f'<output name="o6" num_pins="1"/><output name="o5" num_pins="1"/>{MEMORY_PORTS}'
-               '<input name="wa7" num_pins="1"/><input name="wa8" num_pins="1"/>'
                '<pb_type name="mlut" blif_model=".subckt s6_mlut" num_pb="1"><input name="in" num_pins="6"/>'
                '<input name="wa" num_pins="6"/>'
                + "".join(f'<input name="{p}" num_pins="1"/>' for p in ("wa7", "wa8", "di1", "di2", "we"))
@@ -421,10 +469,7 @@ def physical_mode(kind, memory=False):
             + '<T_clock_to_Q max="124e-12" port="cell.q" clock="clk"/></pb_type>')
     wires = carry_wiring(kind, False) if kind == "slicel" else []
     if memory:
-        # WA7 is CX and WA8 is BX; no primitive enables them yet
         wires += memory_wiring(kind)
-        wires += [f'<complete name="wa7" input="{kind}.X[2:2]" output="lut[3:0].wa7"/>'
-                  f'<complete name="wa8" input="{kind}.X[1:1]" output="lut[3:0].wa8"/>']
     for i, letter in enumerate(LETTERS):
         wires.append(direct(f"lut{i}", f"{kind}.{letter}", f"lut[{i}:{i}].in"))
         wires.append(mux(f"ffmux{i}", data_sources(kind, i, "carry", WIDE_OUT), f"cell[{i}:{i}].d"))
@@ -461,7 +506,7 @@ def logic_mode(memory=False):
                '<output name="q5" num_pins="4"/><clock name="clk" num_pins="1"/>')
     storage += "".join(f'<mode name="{mode}">{body}</mode>'
                        for mode, body in storage_modes(storage_wiring)) + "</pb_type>"
-    text = carry_wiring("slicel", True)
+    text = carry_wiring("slicel", True, memory)
     if memory:
         text += memory_wiring("slicel")
     for i, letter in enumerate(LETTERS):
@@ -473,8 +518,14 @@ def logic_mode(memory=False):
         text.append(o5_data("slicel", i, f"regs.d5[{i}:{i}]"))
     for port in ("CE", "SR", "clk"):
         text.append(direct(port, f"slicel.{port}", f"regs.{port}"))
-    return (f'<mode name="logic">{operating_lut(("f7", "f8"), ("chain",), memory)}{carry_pbs(OPERATING, True)}{storage}'
-            f'<interconnect>{"".join(text)}</interconnect></mode>')
+    wires = "".join(text)
+    if memory:
+        luts = "".join(operating_lut(("f7", "f8"), ("chain",), True, i) for i in range(4))
+        wires = by_position(wires)
+    else:
+        luts = operating_lut(("f7", "f8"), ("chain",))
+    return (f'<mode name="logic">{luts}{carry_pbs(OPERATING, True)}{storage}'
+            f'<interconnect>{wires}</interconnect></mode>')
 
 
 def slice_pb(kind, memory=False):
@@ -564,24 +615,30 @@ def annotations(memory=False):
                 ports = '<port name="cyinit" physical_mode_port="ci"/>' if name == "carry" else ""
                 text.append(f'<pb_type name="{base}[logic].{name}" physical_pb_type_name="{physical}">{ports}</pb_type>')
 
-        def lut(path):
-            text.append(f'<pb_type name="{path}.lut[lut6].lut6" physical_pb_type_name="{frac}" mode_bits="{single}">'
-                        '<port name="in" physical_mode_port="in[0:5]"/>'
+        def lut(path, position=None):
+            name, offset = ("lut", "") if position is None else (
+                f"lut{LETTERS[position].lower()}", f' physical_pb_type_index_offset="{position}"')
+            text.append(f'<pb_type name="{path}.{name}[lut6].lut6" physical_pb_type_name="{frac}" mode_bits="{single}"'
+                        f'{offset}><port name="in" physical_mode_port="in[0:5]"/>'
                         '<port name="out" physical_mode_port="lut6_out"/></pb_type>')
-            text.append(f'<pb_type name="{path}.lut[lut5x2].lut5" physical_pb_type_name="{frac}" mode_bits="{double}" '
-                        'physical_pb_type_index_factor="0.5"><port name="in" physical_mode_port="in[0:4]"/>'
+            text.append(f'<pb_type name="{path}.{name}[lut5x2].lut5" physical_pb_type_name="{frac}" mode_bits="{double}" '
+                        f'physical_pb_type_index_factor="0.5"{offset}><port name="in" physical_mode_port="in[0:4]"/>'
                         '<port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>'
                         '</pb_type>')
 
-        if slicel:
+        if slicel and not slicem:
             lut(f"{base}[logic]")
         if slicem:
-            for name, (mode, inputs, outputs) in MEMORY.items():
-                pb = name.lower()
-                ports = "".join(f'<port name="{p}" physical_mode_port="{physical}"/>'
-                                for p, _, _, physical in inputs + outputs)
-                text.append(f'<pb_type name="{base}[logic].lut[{pb}].{pb}" physical_pb_type_name="{frac}" '
-                            f'mode_bits="{mode}">{ports}<port name="clk" physical_mode_port="clk"/></pb_type>')
+            for position in range(4):
+                lut(f"{base}[logic]", position)
+                for name, (_, inputs, outputs) in MEMORY.items():
+                    pb = name.lower()
+                    ports = "".join(f'<port name="{p}" physical_mode_port="{physical}"/>'
+                                    for p, _, _, physical in inputs + outputs)
+                    text.append(f'<pb_type name="{base}[logic].lut{LETTERS[position].lower()}[{pb}].{pb}" '
+                                f'physical_pb_type_name="{frac}" mode_bits="{memory_mode(name, position)}" '
+                                f'physical_pb_type_index_offset="{position}">{ports}'
+                                '<port name="clk" physical_mode_port="clk"/></pb_type>')
         for mode, main, o5 in slice_modes():
             path = f"{base}[logic].regs[{mode}]" if slicel else f"{base}[{mode}]"
             if not slicel:

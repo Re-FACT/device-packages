@@ -45,6 +45,8 @@ DESIGNS = {
     "gate_latch": ({"ff": 3}, ("d0 & !rs0", "d0 & rs0", "an inverted AND2B1L input")),
     "ff_pair": ({"ff5": 1}, ("if (rs) q0 <= 0; else", "", "a flip-flop without its reset")),
     "lutram": ({"ram64x1": 2, "ram32x2": 1}, ("if (we) begin", "begin", "a memory without its write enable")),
+    "ram128": ({"ram128x1": 4, "f7a|f7b": 2}, ("if (we) begin", "begin", "a memory without its write enable")),
+    "ram256": ({"ram256x1": 4, "f8": 1, "f7a|f7b": 2}, ("if (we) begin", "begin", "a memory without its write enable")),
     "srl": ({"srl32": 2, "srl16x2": 1}, ("if (ce) begin", "begin", "a shift register without its enable")),
 }
 

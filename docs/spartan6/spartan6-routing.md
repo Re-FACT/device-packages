@@ -345,6 +345,26 @@ A design names the memories as `.subckt`:
 | `RAM32X2` | `a[5]`, `wa[5]`, `d1`, `d2`, `we`, `o1`, `o2` |
 | `SRL32` | `a[5]`, `d`, `ce`, `q`, `q31` |
 | `SRL16X2` | `a[4]`, `d1`, `d2`, `ce`, `q1`, `q2` |
+| `RAM128X1` | `a[6]`, `wa[6]`, `wa7`, `d`, `we`, `o` |
+| `RAM256X1` | `a[6]`, `wa[6]`, `wa7`, `wa8`, `d`, `we`, `o` |
+
+A deep RAM is one primitive per LUT, two for 128 and four for 256, read through
+`MUXF7` (and `MUXF8`) with the upper read address on their selects:
+
+```text
+.subckt RAM128X1 a[0..5] wa[0..5] wa7=a6 d we clk o=m0
+.subckt RAM128X1 a[0..5] wa[0..5] wa7=a6 d we clk o=m1
+.subckt MUXF7 i0=m0 i1=m1 s=a6 o=q
+```
+
+As in the hardware, the position of a LUT decides which upper write address
+writes it: A 11, B 10, C 01, D 00 (WA8, WA7). The muxes read it at the same
+address, so the netlist does not say which LUT is which. To model this, the four
+LUTs of a SLICEM are separate primitives in the packing mode.
+
+Write address bit 7 is the CX pin and bit 8 the BX pin, which are also the
+selects of F7B and F8. A 256 deep RAM therefore has one address for reads and
+writes, and is the only one in its slice.
 
 The slice adds the tile pins AI..DI (25 of 200 hardware sources connected) and
 WE (10 of 50). The write address of every LUT comes from the D inputs, `we` or
@@ -357,8 +377,6 @@ Limits:
   SLICEM tiles (block `clbm`) and SLICEL tiles (block `clb`), starting with
   SLICEM at x = 2. It is regular, not the column order of a real part.
 - RAM and shift registers start at zero.
-- No 128 or 256 deep RAM: the cell and the WA7/WA8 wires are there, but no
-  primitive uses them.
 - `q31` leaves the slice only from LUT A, on DMUX. From the other LUTs it can
   only feed the next shift register.
 - `synth.py` does not infer any of these.

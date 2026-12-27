@@ -190,6 +190,14 @@
     },
     {
       "type": "reference_design",
+      "path": "reference/ram128.blif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/ram256.blif"
+    },
+    {
+      "type": "reference_design",
       "path": "reference/srl.blif"
     },
     {
