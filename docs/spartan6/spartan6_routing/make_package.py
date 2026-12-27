@@ -1,0 +1,340 @@
+#!/usr/bin/env python3
+"""Build the s6_clb_64x64 device package (openspec/specs/device-package/spec.md).
+
+A 64 x 64 core of logic tiles only, in alternating columns of SLICEM+SLICEX and
+SLICEL+SLICEX. Every delay, resistance and capacitance of the routing and the
+logic becomes a variable of the VPR architecture, with its value per corner in
+corners/<name>/timing_data.json. All values are dummies.
+
+Usage: make_package.py <interconnect_index.html> <int.json> <OpenFPGA tree> <out directory>
+The package is written to <out directory>/s6_clb_64x64. Run weft_package.py
+checksums on it afterwards, or after any edit of a file.
+"""
+import collections
+import importlib.util
+import json
+import re
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SIZE, NAME = 64, "s6_clb_64x64"
+
+# name, process, voltage, temperature, RC corner, dummy factors on the typical
+# delays and resistances and on the typical capacitances. The default comes first.
+CORNERS = [("tt_1p20v_25c_typ", "tt", 1.20, 25, "typ", 1.00, 1.00),
+           ("ss_1p14v_85c_cworst", "ss", 1.14, 85, "cworst", 1.25, 1.10),
+           ("ff_1p26v_0c_cbest", "ff", 1.26, 0, "cbest", 0.80, 0.90)]
+
+# units of timing_data.json: ps, fF, ohm
+SCALE = {"T": 1e12, "C": 1e15, "R": 1.0}
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def variable_name(tag, block, port, attribute):
+    """The variable of one timing value of the architecture."""
+    if tag == "switch":
+        base = {"0": "sb_mux", "ipin_cblock": "cb_mux"}[port]
+        return {"Tdel": f"{base}_T", "R": f"{base}_R", "Cin": f"{base}_in_C", "Cout": f"{base}_out_C"}[attribute]
+    if tag == "segment":
+        return f"wire_{port.lower()}_{attribute[0]}"
+    if block == "io":
+        return {"outpad": "io_out_T", "inpad": "io_in_T"}[port]
+    if block in ("cell", "prim"):
+        if tag == "T_setup":
+            return {"d": "ff_setup_T", "ce": "ff_ce_setup_T", "sr": "ff_sr_setup_T"}[port]
+        return "ff_clk_to_q_T" if tag == "T_clock_to_Q" else "latch_d_to_q_T"
+    if block in ("lut5", "lut6"):
+        return f"{block}_T"
+    if block == "carry":
+        return {"o": "carry_sum_T", "co": "carry_co_T", "cout": "carry_cout_T"}[port]
+    if block.startswith(("f7", "f8")):
+        return f"muxf{block[1]}_T"
+    if block.startswith(("ram", "srl")):
+        if tag == "T_setup":
+            return "lutram_setup_T"
+        if tag == "T_clock_to_Q":
+            return "srl_cascade_clk_to_q_T"
+        return "lutram_read_T" if block.startswith("ram") else "srl_read_T"
+    raise AssertionError(f"no variable for {tag} of {block}.{port}")
+
+
+def parameterize(arch):
+    """Return the architecture with variables in place of its timing values, and
+    the typical values (ps, fF, ohm) by variable name."""
+    values, blocks = {}, []
+
+    def variable(name, number):
+        value = round(float(number) * SCALE[name[-1]], 4)
+        assert values.setdefault(name, value) == value, f"{name} has two values: {values[name]}, {value}"
+        return "${%s}" % name
+
+    out, position, matrix = [], 0, None
+    for found in re.finditer(r"<!--.*?-->|<(/?)([A-Za-z_]+)((?:\"[^\"]*\"|[^\"<>])*?)(/?)>", arch, re.S):
+        if found[2] is None:
+            continue
+        closing, tag, attributes, empty = found[1], found[2], found[3], found[4]
+        text = arch[position:found.start()]
+        if matrix:
+            text = re.sub(r"[-+0-9.eE]+", lambda m: variable(matrix, m[0]), text)
+            matrix = None
+        out.append(text)
+        position = found.end()
+        given = dict(re.findall(r'(\w+)="([^"]*)"', attributes))
+        if tag == "pb_type":
+            if closing:
+                blocks.pop()
+            elif not empty:
+                blocks.append(given["name"])
+        names = {"switch": ("Tdel", "R", "Cin", "Cout"), "segment": ("Rmetal", "Cmetal"),
+                 "delay_constant": ("max", "min"), "T_setup": ("value",), "T_hold": ("value",),
+                 "T_clock_to_Q": ("max", "min")}.get(tag, ())
+        port = given.get("name") or given.get("port") or given.get("out_port") or ""
+        port = port.split(".")[-1].split("[")[0]
+        for attribute in names:
+            if closing or attribute not in given or float(given[attribute]) == 0:
+                continue
+            name = variable_name(tag, blocks[-1] if blocks else "", port, attribute)
+            attributes = attributes.replace(f'{attribute}="{given[attribute]}"',
+                                            f'{attribute}="{variable(name, given[attribute])}"')
+        if tag == "delay_matrix" and not closing:
+            matrix = variable_name(tag, blocks[-1], port, "")
+        out.append(f"<{closing}{tag}{attributes}{empty}>")
+    out.append(arch[position:])
+    return "".join(out), values
+
+
+def cell_sim(synth, slices):
+    """Black boxes of the primitives a design may instantiate."""
+    text = [synth.blackboxes()]
+    for name, (_, inputs, outputs) in slices.MEMORY.items():
+        ports = ["input clk"] + [f"input {f'[{w - 1}:0] ' if w > 1 else ''}{p}" for p, w, *_ in inputs]
+        ports += [f"output {f'[{w - 1}:0] ' if w > 1 else ''}{p}" for p, w, *_ in outputs]
+        text.append(f"(* blackbox *)\nmodule {name}({', '.join(ports)});\nendmodule\n")
+    return "".join(text)
+
+
+def yosys_script(synth):
+    """The part of synth.py that a Yosys script can do alone: LUT6 and storage."""
+    body = synth.script([], "${TOP_MODULE}", "${OUTPUT_BLIF}", "", "${YOSYS_FF_MAP_VERILOG}")
+    legalize = next(line for line in body.splitlines() if line.startswith("dfflegalize"))
+    return f"""# Logic only: LUT6 and the FD*/LD* primitives. Arithmetic and wide functions stay
+# in LUTs; CARRY1, MUXF7/8 and the LUT RAM/SRL primitives are used only if the
+# design instantiates them.
+read_verilog ${{READ_VERILOG_OPTIONS}} ${{VERILOG_FILES}}
+read_verilog -lib ${{YOSYS_CELL_SIM_VERILOG}}
+hierarchy -check -top ${{TOP_MODULE}}
+${{CONSTRAINT_SYNTHESIS}}
+synth -top ${{TOP_MODULE}} -flatten -run begin:fine
+memory_map
+opt -full
+techmap
+opt -fast
+{legalize}
+techmap -map ${{YOSYS_FF_MAP_VERILOG}}
+opt -fast
+abc -lut ${{LUT_SIZE}}
+opt_clean
+splitnets -ports -format __
+opt_clean -purge
+check -assert
+write_blif ${{OUTPUT_BLIF}}
+"""
+
+
+REFERENCE = """// an 8 bit counter with enable and reset, and the parity of its value
+module counter8(input clk, input rst, input en, output reg [7:0] q, output parity);
+  always @(posedge clk)
+    if (rst) q <= 8'b0;
+    else if (en) q <= q + 8'b1;
+  assign parity = ^q;
+endmodule
+"""
+
+LICENSE = """NOT YET LICENSED
+
+No license has been chosen for this package. Replace this file and the
+"license" field of device_package.json before the package leaves the company.
+
+Files that carry their own "license" field in device_package.json are copied
+unchanged from OpenFPGA.
+"""
+
+README = """# s6_clb_64x64
+
+A 64 x 64 core of Spartan-6-like logic tiles, and nothing else: no block RAM, no
+DSP, no clock management. **All timing values are placeholders.** It is a model
+for trying out the flow, not a description of any silicon.
+
+| | |
+|---|---|
+| Core grid | 64 x 64 (68 x 68 with the I/O ring and the empty corners) |
+| `clbm` columns (32) | slice 0 SLICEM, slice 1 SLICEX |
+| `clb` columns (32) | slice 0 SLICEL, slice 1 SLICEX |
+| LUT6 | 32768, of which 8192 can be RAM or shift register |
+| Flip-flops | 65536 |
+| Carry chains | one per column of tiles, upwards |
+| Routing | custom graph (`routing/`), 112 tracks, segments L1, L2, L4 |
+| Corners | TT 1.20 V 25 C (default), SS 1.14 V 85 C, FF 1.26 V 0 C |
+
+## Synthesis
+
+`synthesis/synth_script.ys` maps to LUT6 and the FD*/LD* primitives only.
+Arithmetic stays in LUTs. CARRY1, MUXF7, MUXF8, RAM64X1, RAM32X2, SRL32 and
+SRL16X2 are used when a design instantiates them; CARRY1 and MUXF* then need the
+netlist to respect the slice wiring, which only `synth.py` of the generator
+ensures.
+
+## Corners
+
+| Corner | Process | Voltage | Temperature | RC | Delay and R | C |
+|---|---|---|---|---|---|---|
+| `tt_1p20v_25c_typ` | tt | 1.20 V | 25 C | typ | 1.00 | 1.00 |
+| `ss_1p14v_85c_cworst` | ss | 1.14 V | 85 C | cworst | 1.25 | 1.10 |
+| `ff_1p26v_0c_cbest` | ff | 1.26 V | 0 C | cbest | 0.80 | 0.90 |
+
+The last two columns are the dummy factors on the TT values.
+
+## Missing information
+
+Needed to turn this model into the package of a real device:
+
+| Area | Needed | Used instead |
+|---|---|---|
+| Corners | Sign-off voltages, temperatures and RC corners | The table above |
+| Timing | Delays, resistances and capacitances per corner | Dummy values |
+| Timing not modeled | Hold times, delays inside the logic tile, the carry hop between tiles, RAM write to read, clock delay and skew | Left out; the clock is ideal |
+| Column mix | How many SLICEM columns, and where | Every other column |
+| Routing | Channel width and wire mix | 112 tracks, modeled on Spartan-6 |
+| Clocks and reset | Number of clock networks and reset scheme | One clock, one global set/reset |
+| I/O | Package pinout, pin names, I/O count and type | No I/O map |
+| Configuration | How the device is loaded | Scan chain of the OpenFPGA sample |
+| Technology | Process node and real Verilog and SPICE cells | 45 nm sample models; no SPICE cells |
+| Ownership | License, package name and version | `LicenseRef-Undecided`, 0.1.0 |
+
+## Not in the package
+
+I/O map, pin names, SPICE cells, cached routing files, fabric key, pin
+constraints, SDC and WDC defaults, Liberty, SDF and power data.
+
+## Limits
+
+- The reference design is a small counter that uses no SLICEM tile.
+- The fabric was simulated on 8 x 8 arrays built with OpenFPGA, not as built by
+  Weft and not at 64 x 64.
+- VPR's analysis stops on this architecture while it moves nets between the two
+  tile pins of a LUT input. `flow_defaults.vpr_options` therefore sets
+  `skip_sync_clustering_and_routing_results`; the `pb_pin_fixup` step makes the
+  same move for the bitstream.
+
+The files are generated by `docs/spartan6/spartan6_routing/make_package.py`.
+"""
+
+
+def build(index_html, int_json, openfpga, out):
+    generate, synth = load("generate"), load("synth")
+    slices = synth.slices
+    openfpga = Path(openfpga).resolve()
+    package = Path(out).resolve() / NAME
+    previous = package / "device_package.json"
+    expected = json.loads(previous.read_text())["reference"].get("expected") if previous.exists() else None
+    shutil.rmtree(package, ignore_errors=True)
+    listed = []
+
+    def add(kind, path, text=None, copy=None, **more):
+        target = package / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if copy:
+            shutil.copyfile(copy, target)
+        else:
+            target.write_text(text)
+        listed.append(dict(type=kind, path=path, **more))
+
+    with tempfile.TemporaryDirectory() as work:
+        work = Path(work)
+        generate.generate(index_html, int_json, openfpga, work, SIZE, mixed=True)
+
+        arch, typical = parameterize((work / "arch.xml").read_text())
+        assert arch.count('<fixed_layout name="t"') == 1
+        add("vpr_arch", "arch/vpr_arch.xml", arch.replace('<fixed_layout name="t"', f'<fixed_layout name="{SIZE}x{SIZE}"'))
+
+        fabric = (work / "openfpga.xml").read_text()
+        for reference in sorted(set(re.findall(r'(?:verilog_netlist|spice_netlist|path)="([^"]*/[^"]*)"', fabric))):
+            source = Path(reference.replace("${OPENFPGA_PATH}", str(openfpga)))
+            if source.suffix == ".sp" and not source.exists():
+                # the sample architecture names SPICE cells that OpenFPGA does not ship
+                fabric = fabric.replace(f' spice_netlist="{reference}"', "")
+                continue
+            if source.suffix == ".pm":
+                kind, path = "x_tech_model", f"arch/tech/{source.name}"
+            elif source.suffix == ".sp":
+                kind, path = "x_cell_library", f"arch/cell_library/spice/{source.name}"
+            else:
+                kind, path = "x_cell_library", f"arch/cell_library/verilog/{source.name}"
+            add(kind, path, copy=source, **({"license": "MIT"} if "${OPENFPGA_PATH}" in reference else {}))
+            fabric = fabric.replace(f'"{reference}"', f'"{path}"')
+        add("openfpga_arch", "arch/openfpga_arch.xml", fabric)
+        add("simulation_setting", "arch/simulation_setting.xml", license="MIT",
+            copy=openfpga / "openfpga_flow/openfpga_simulation_settings/fixed_sim_openfpga.xml")
+
+        add("crr_sb_maps", "routing/sb_maps.yml", copy=work / "maps.yml")
+        for template in sorted((work / "tpl").glob("*.csv")):
+            add("crr_sb_template", f"routing/templates/{template.name}", copy=template)
+
+    add("yosys_script", "synthesis/synth_script.ys", yosys_script(synth))
+    add("yosys_cell_sim", "synthesis/techlib/cell_sim.v", cell_sim(synth, slices))
+    add("yosys_ff_map", "synthesis/techlib/ff_map.v", synth.ff_map())
+
+    corners = []
+    for name, process, voltage, temperature, rc, factor, factor_c in CORNERS:
+        corners.append(dict(name=name, process=process, voltage=voltage, temperature=temperature, rc=rc))
+        data = {key: round(value * (factor_c if key.endswith("_C") else factor), 4) for key, value in typical.items()}
+        add("timing_data", f"corners/{name}/timing_data.json", json.dumps(data, indent=2) + "\n", corner=name)
+
+    add("reference_design", "reference/counter8.v", REFERENCE)
+    (package / "README.md").write_text(README)
+    (package / "LICENSE").write_text(LICENSE)
+
+    manifest = {
+        "format_version": "1.0",
+        "name": NAME,
+        "version": "0.1.0",
+        "description": "Spartan-6-like logic-only fabric, 64x64 core of SLICEM, SLICEL and SLICEX tiles, dummy timing",
+        "license": "LicenseRef-Undecided",
+        "openfpga": {"min_version": "1.3.17", "max_version": None},
+        "timing_units": {"time": "ps", "capacitance": "fF", "resistance": "ohm"},
+        "device": {"layout": f"{SIZE}x{SIZE}", "lut_size": 6, "channel_width": generate.WIDTH,
+                   "bitstream": True, "tags": ["tileable", "frac_lut", "carry_chain", "lutram"]},
+        "corners": {"default": CORNERS[0][0], "analysis": [c[0] for c in CORNERS], "list": corners},
+        "files": listed,
+        "flow_defaults": {
+            "vpr_options": {"clock_modeling": "ideal", "constant_net_method": "route",
+                            "absorb_buffer_luts": "off", "annotated_rr_graph": "on",
+                            "remove_dangling_nodes": "off",
+                            # VPR's analysis aborts while moving nets between the two
+                            # tile pins of a LUT input; pb_pin_fixup below does that move
+                            "skip_sync_clustering_and_routing_results": "on"},
+            "bitstream": {"link_options": ["--sort_gsb_chan_node_in_edges"],
+                          "fixups": ["pb_pin_fixup", "lut_truth_table_fixup"],
+                          "fabric_options": ["--compress_routing"]},
+        },
+        "reference": {"design": "reference/counter8.v", "top": "counter8"},
+    }
+    if expected:
+        manifest["reference"]["expected"] = expected
+    (package / "device_package.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    return package, typical
+
+
+if __name__ == "__main__":
+    package, typical = build(*sys.argv[1:5])
+    print(f"{package}: {len(typical)} timing variables, {len(CORNERS)} corners")
+    print(" ".join(sorted(typical)))
