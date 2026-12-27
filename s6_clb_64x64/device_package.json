@@ -147,6 +147,54 @@
     {
       "type": "reference_design",
       "path": "reference/counter8.v"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/carry.blif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/ff.blif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/ff_pair.blif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/gate_latch.blif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/latch.blif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/lut5x2.blif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/lut6.blif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/lutram.blif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/muxf7.blif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/muxf8.blif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/srl.blif"
+    },
+    {
+      "type": "x_reference_results",
+      "path": "reference/expected.json"
     }
   ],
   "flow_defaults": {

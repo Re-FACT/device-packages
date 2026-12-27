@@ -1,0 +1,54 @@
+# Flip-flops: rising and falling edge, clock enable, synchronous and asynchronous
+# set and reset, and a power-up value of 1.
+.model ff
+.inputs clk d0 d1 d2 d3 d4 d5 d6 d7 ce rs
+.outputs q0 q1 q2 q3 q4 q5 q6 q7
+.subckt FD d=d0 clk=clk q=q0
+.subckt FD_1 d=d1 clk=clk q=q1
+.subckt FD_INIT1 d=d2 clk=clk q=q2
+.subckt FDE d=d3 clk=clk ce=ce q=q3
+.subckt FDRE d=d4 clk=clk ce=ce sr=rs q=q4
+.subckt FDSE d=d5 clk=clk ce=ce sr=rs q=q5
+.subckt FDCE d=d6 clk=clk ce=ce sr=rs q=q6
+.subckt FDPE d=d7 clk=clk ce=ce sr=rs q=q7
+.end
+.model FD
+.inputs d clk
+.outputs q
+.blackbox
+.end
+.model FD_1
+.inputs d clk
+.outputs q
+.blackbox
+.end
+.model FD_INIT1
+.inputs d clk
+.outputs q
+.blackbox
+.end
+.model FDE
+.inputs d clk ce
+.outputs q
+.blackbox
+.end
+.model FDRE
+.inputs d clk ce sr
+.outputs q
+.blackbox
+.end
+.model FDSE
+.inputs d clk ce sr
+.outputs q
+.blackbox
+.end
+.model FDCE
+.inputs d clk ce sr
+.outputs q
+.blackbox
+.end
+.model FDPE
+.inputs d clk ce sr
+.outputs q
+.blackbox
+.end

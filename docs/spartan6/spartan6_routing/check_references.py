@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+"""The reference netlists of references/, one for each feature of the slices.
+
+    check_references.py sim <interconnect index.html> <int.json> <OpenFPGA tree with
+                            build/> <empty work directory>
+    check_references.py package <package directory> [--record]
+
+sim builds the 8 x 8 mixed fabric for every netlist, checks that the packer used
+the feature, and simulates the programmed fabric against references/<name>.v.
+It needs iverilog or xrun.
+
+package runs every netlist of the device package through the Weft flow and
+compares with reference/expected.json; --record writes that file and the
+checksums again. It needs weft and the OpenFPGA python modules on PYTHONPATH.
+Each run takes about 20 minutes and 4 GB; they run in parallel.
+
+One netlist only: add --only <name>.
+"""
+import collections
+import concurrent.futures
+import importlib.util
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+NETLISTS = HERE / "references"
+LICENSES = 3    # simulator licenses are few
+
+# name -> (block instances the packer must use, at least so many of each,
+#          (old, new, what) that breaks the check model)
+DESIGNS = {
+    "lut6": ({"lut6": 4}, ("(x0 & x1) |", "(x0 & x1) &", "a changed LUT6 function")),
+    "lut5x2": ({"lut5": 8}, ("| x4;", "& x4;", "a changed LUT5 function")),
+    "muxf7": ({"f7a|f7b": 2}, ("y0 = d[s];", "y0 = d[s ^ 3'b100];", "a swapped F7 select")),
+    "muxf8": ({"f8": 1, "f7a|f7b": 2}, ("{s3, s2, s1, s0}", "{!s3, s2, s1, s0}", "a swapped F8 select")),
+    "carry": ({"carry": 13}, ("+ cin;", "+ 1'b0;", "an adder without its carry input")),
+    "ff": ({"ff": 8}, ("if (ce) q3", "if (1) q3", "a flip-flop without its enable")),
+    "latch": ({"ff": 5}, ("if (clk && ce) q2", "if (clk) q2", "a latch without its gate enable")),
+    "gate_latch": ({"ff": 3}, ("d0 & !rs0", "d0 & rs0", "an inverted AND2B1L input")),
+    "ff_pair": ({"ff5": 1}, ("if (rs) q0 <= 0; else", "", "a flip-flop without its reset")),
+    "lutram": ({"ram64x1": 2, "ram32x2": 1}, ("if (we) begin", "begin", "a memory without its write enable")),
+    "srl": ({"srl32": 2, "srl16x2": 1}, ("if (ce) begin", "begin", "a shift register without its enable")),
+}
+
+
+def ports(name):
+    """The inputs and outputs of the netlist, clk first."""
+    text = (NETLISTS / f"{name}.blif").read_text()
+    return (re.search(r"^\.inputs (.*)$", text, re.M)[1].split(),
+            re.search(r"^\.outputs (.*)$", text, re.M)[1].split())
+
+
+def simulate(name, index_html, int_json, openfpga, work):
+    spec = importlib.util.spec_from_file_location("check_seq", HERE / "check_seq.py")
+    seq = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(seq)
+    wanted, mutation = DESIGNS[name]
+    work.mkdir(parents=True)
+    seq.g.generate(index_html, int_json, openfpga, work, seq.SIZE, mixed=True)
+    os.chdir(work)
+    shutil.copyfile(NETLISTS / f"{name}.blif", f"{name}.blif")
+    shutil.copyfile(NETLISTS / f"{name}.v", "ref.v")
+    seq.run_openfpga(openfpga, f"{name}.blif")
+    used = collections.Counter(re.findall(r'<block name="(?!open)[^"]*" instance="(\w+)\[\d\]"',
+                                          Path(f"{name}.net").read_text()))
+    for instances, least in wanted.items():
+        found = sum(used[i] for i in instances.split("|"))
+        assert found >= least, f"{name}: {found} of {instances} used, wanted {least}: {dict(used)}"
+    inputs, outputs = ports(name)
+    seq.check_fabric(openfpga, inputs, outputs, f"ref_{name}", mutation)
+
+
+def run_package(name, package):
+    """The results of one netlist in the package, in the shape of reference.expected."""
+    from weft.package import observe
+
+    with tempfile.TemporaryDirectory() as work:
+        copy = Path(work) / package.name
+        shutil.copytree(package, copy)
+        manifest = json.loads((copy / "device_package.json").read_text())
+        manifest["reference"] = {"design": f"reference/{name}.blif", "top": name}
+        (copy / "device_package.json").write_text(json.dumps(manifest, indent=2) + "\n")
+        write_checksums(copy)
+        return observe(copy)
+
+
+def write_checksums(package):
+    import hashlib
+
+    files = sorted(p for p in package.rglob("*") if p.is_file() and p.name != "CHECKSUMS.sha256")
+    (package / "CHECKSUMS.sha256").write_text("".join(
+        f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(package).as_posix()}\n" for p in files))
+
+
+def main(argv):
+    only = None
+    if "--only" in argv:
+        at = argv.index("--only")
+        only = argv[at + 1]
+        del argv[at:at + 2]
+    names = [only] if only else list(DESIGNS)
+    record = "--record" in argv
+    argv = [a for a in argv if a != "--record"]
+    mode, paths = argv[0], [Path(a).resolve() for a in argv[1:]]
+
+    if mode == "sim" and only:
+        simulate(only, *paths[:3], paths[3] / only)
+        return 0
+    failed, found = [], {}
+    if mode == "sim":
+        def one(name):
+            done = subprocess.run([sys.executable, __file__, *argv, "--only", name], capture_output=True, text=True)
+            return done.returncode, done.stdout + done.stderr
+        with concurrent.futures.ThreadPoolExecutor(min(len(names), LICENSES)) as pool:
+            for name, (code, text) in zip(names, pool.map(one, names)):
+                print(f"{name}: {'ok' if not code else 'FAILED'}")
+                if code:
+                    failed.append(name)
+                    print(text[-3000:])
+                else:
+                    print("".join(f"  {line}\n" for line in text.splitlines() if line.startswith("fabric:")), end="")
+    else:
+        from weft.package import compare
+
+        package = paths[0]
+        results = package / "reference/expected.json"
+        expected = json.loads(results.read_text()) if results.exists() else {}
+        with concurrent.futures.ProcessPoolExecutor(len(names)) as pool:
+            jobs = {pool.submit(run_package, name, package): name for name in names}
+            for job in concurrent.futures.as_completed(jobs):
+                name = jobs[job]
+                try:
+                    found[name] = job.result()
+                except Exception as error:
+                    failed.append(name)
+                    print(f"{name}: FAILED: {error}", flush=True)
+                    continue
+                if record:
+                    print(f"{name}: recorded {found[name]['netlist_blocks']}", flush=True)
+                    continue
+                lines = compare(expected[name], found[name]) if name in expected else ["error: nothing recorded"]
+                bad = [line for line in lines if line.startswith("error")]
+                failed += [name] if bad else []
+                print(f"{name}: {'FAILED ' + '; '.join(bad) if bad else 'ok'}", flush=True)
+        if record and not failed:
+            expected.update(found)
+            results.write_text(json.dumps({k: expected[k] for k in sorted(expected)}, indent=2) + "\n")
+            manifest = json.loads((package / "device_package.json").read_text())
+            entry = {"type": "x_reference_results", "path": "reference/expected.json"}
+            if entry not in manifest["files"]:
+                manifest["files"].append(entry)
+                (package / "device_package.json").write_text(json.dumps(manifest, indent=2) + "\n")
+            write_checksums(package)
+    print(f"{len(names) - len(failed)} of {len(names)} netlists passed")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

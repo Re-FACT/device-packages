@@ -91,6 +91,21 @@ python3 -I make_package.py ../prjcombine/interconnect_index.html int.json <OpenF
 python3 -I <Weft>/scripts/weft_package.py checksums <directory for the package>/s6_clb_64x64
 ```
 
+The package also holds one netlist per slice feature, from
+[references/](references), each with a Verilog model of what it means.
+[check_references.py](check_references.py) simulates each on an 8 x 8 fabric,
+and runs each through Weft on the package:
+
+```bash
+python3 -I check_references.py sim ../prjcombine/interconnect_index.html int.json <OpenFPGA tree> <empty work directory>
+```
+
+```bash
+PYTHONPATH=<Weft>/build/openfpga:<Weft>/python python3 check_references.py package <package directory>
+```
+
+Add `--record` after a change that is meant to move the results.
+
 The cell's own testbench is
 [tb_s6_lut6.v](tb_s6_lut6.v):
 

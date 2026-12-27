@@ -23,6 +23,28 @@ SRL16X2 are used when a design instantiates them; CARRY1 and MUXF* then need the
 netlist to respect the slice wiring, which only `synth.py` of the generator
 ensures.
 
+## Reference netlists
+
+One BLIF in `reference/` for each feature, with its results in
+`reference/expected.json`.
+
+| Netlist | Exercises |
+|---|---|
+| `lut6` | LUT6 |
+| `lut5x2` | a LUT6 as two LUT5 (O5 and O6) |
+| `muxf7` | F7A, F7B (8:1 multiplexers) |
+| `muxf8` | F8 (16:1 multiplexer) |
+| `carry` | carry chain: adder with carry in and out, compare on CO |
+| `ff` | flip-flops: both edges, enable, sync and async set and reset |
+| `latch` | latches |
+| `gate_latch` | `AND2B1L`, `OR2L` |
+| `ff_pair` | both storage elements of a LUT, including the O5 flip-flop |
+| `lutram` | SLICEM `RAM64X1`, `RAM32X2` |
+| `srl` | SLICEM `SRL32` chained through `q31`, `SRL16X2` |
+
+`weft package test` does not run them. Use `check_references.py package` of the
+generator.
+
 ## Corners
 
 | Corner | Process | Voltage | Temperature | RC | Delay and R | C |
@@ -57,7 +79,8 @@ constraints, SDC and WDC defaults, Liberty, SDF and power data.
 
 ## Limits
 
-- The reference design is a small counter that uses no SLICEM tile.
+- `reference.design`, which `weft package test` runs, is a small counter that
+  uses no SLICEM tile. The netlists below cover the slices.
 - The fabric was simulated on 8 x 8 arrays built with OpenFPGA, not as built by
   Weft and not at 64 x 64.
 - VPR's analysis stops on this architecture while it moves nets between the two

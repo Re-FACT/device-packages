@@ -1,0 +1,51 @@
+# Both storage elements of a letter: the two outputs of a fractured LUT, both
+# registered, so the O5 flip-flop is used.
+.model ff_pair
+.inputs clk x0 x1 x2 x3 x4 x5 x6 x7 ce rs
+.outputs p0 q0 p1 q1 p2 q2 p3 q3
+.names x0 x1 x2 x3 x4 m0
+11--- 1
+--11- 1
+----1 1
+.names x0 x1 x2 x3 x4 n0
+10--- 1
+--101 1
+0---0 1
+.subckt FDRE d=m0 clk=clk ce=ce sr=rs q=p0
+.subckt FDRE d=n0 clk=clk ce=ce sr=rs q=q0
+.names x2 x3 x4 x5 x6 m1
+11--- 1
+--11- 1
+----1 1
+.names x2 x3 x4 x5 x6 n1
+10--- 1
+--101 1
+0---0 1
+.subckt FDRE d=m1 clk=clk ce=ce sr=rs q=p1
+.subckt FDRE d=n1 clk=clk ce=ce sr=rs q=q1
+.names x4 x5 x6 x7 x0 m2
+11--- 1
+--11- 1
+----1 1
+.names x4 x5 x6 x7 x0 n2
+10--- 1
+--101 1
+0---0 1
+.subckt FDRE d=m2 clk=clk ce=ce sr=rs q=p2
+.subckt FDRE d=n2 clk=clk ce=ce sr=rs q=q2
+.names x6 x7 x0 x1 x2 m3
+11--- 1
+--11- 1
+----1 1
+.names x6 x7 x0 x1 x2 n3
+10--- 1
+--101 1
+0---0 1
+.subckt FDRE d=m3 clk=clk ce=ce sr=rs q=p3
+.subckt FDRE d=n3 clk=clk ce=ce sr=rs q=q3
+.end
+.model FDRE
+.inputs d clk ce sr
+.outputs q
+.blackbox
+.end
