@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""The reference netlists of references/, one for each feature of the slices.
+"""The reference netlists of references/, one for each feature of the slices,
+the block RAM and the DSP (those two from make_hard_references.py).
 
     check_references.py sim <interconnect index.html> <int.json> <OpenFPGA tree with
                             build/> <empty work directory>
     check_references.py package <package directory> [--record]
 
-sim builds the 8 x 8 mixed fabric for every netlist, checks that the packer used
+sim builds a small fabric with all column types for every netlist, checks that the packer used
 the feature, and simulates the programmed fabric against references/<name>.v.
 It needs iverilog or xrun.
 
@@ -31,6 +32,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 NETLISTS = HERE / "references"
 LICENSES = 3    # simulator licenses are few
+COLUMNS, ROWS = "MLBMLDML", 8    # the fabric of sim: see hard.py
 
 # name -> (block instances the packer must use, at least so many of each,
 #          (old, new, what) that breaks the check model)
@@ -48,12 +50,36 @@ DESIGNS = {
     "ram128": ({"ram128x1": 4, "f7a|f7b": 2}, ("if (we) begin", "begin", "a memory without its write enable")),
     "ram256": ({"ram256x1": 4, "f8": 1, "f7a|f7b": 2}, ("if (we) begin", "begin", "a memory without its write enable")),
     "srl": ({"srl32": 2, "srl16x2": 1}, ("if (ce) begin", "begin", "a shift register without its enable")),
+    "bram_x1": ({"ramb16": 1}, ("if (aw0", "if (0", "a RAM that ignores its first write enable")),
+    "bram_x2": ({"ramb16": 1}, ("if (aw0", "if (0", "a RAM that ignores its first write enable")),
+    "bram_x4": ({"ramb16": 1}, ("if (aw0", "if (0", "a RAM that ignores its first write enable")),
+    "bram_x9": ({"ramb16": 1}, ("if (aw0", "if (0", "a RAM that ignores its first write enable")),
+    "bram_x18": ({"ramb16": 1}, ("if (aw0", "if (0", "a RAM that ignores its first write enable")),
+    "bram_x36": ({"ramb16": 1}, ("if (aw0", "if (0", "a RAM that ignores its first write enable")),
+    "bram_read_first": ({"ramb16": 1}, ("out_a <= old_a;", "out_a <= new_a;", "a write-first port")),
+    "bram_no_change": ({"ramb16": 1}, ("if (!(aw0)) out_a", "out_a", "an output that follows writes")),
+    "bram_outreg": ({"ramb16": 1}, ("else if (arce) late_a", "else late_a", "an output register without its enable")),
+    "bram_mixed": ({"ramb16": 1}, ("4 * {", "4 * {!sub0, ", "the wrong quarter of a word")),
+    "bram_pair": ({"ramb16": 2}, ("if (we) begin one", "begin one", "a RAM without its write enable")),
+    "bram_split": ({"lower": 1, "upper": 1}, ("if (we20) two", "two", "a lane written without its enable")),
+    "dsp_mult": ({"dsp48a1": 1}, ("va * vb", "va * (vb ^ 18'sd1)", "a changed operand")),
+    "dsp_preadd": ({"dsp48a1": 1}, ("vd - vb", "vd + vb", "a pre-adder that adds")),
+    "dsp_mac": ({"dsp48a1": 1}, ("else if (en) begin", "else begin", "an accumulator without its enable")),
+    "dsp_opmode": ({"dsp48a1": 1}, ("code[6] ?", "1'b0 ?", "a pre-adder that only adds")),
+    "dsp_pipeline": ({"dsp48a1": 1}, ("if (rs_p) rp <= 0; else", "", "a P register without reset")),
+    "dsp_cascade": ({"dsp48a1": 2}, ("+ first[48];", ";", "a lost cascade carry")),
 }
+
+
+def netlist(name):
+    """The netlist file: EBLIF when it carries parameters of hard blocks."""
+    found = NETLISTS / f"{name}.eblif"
+    return found if found.exists() else NETLISTS / f"{name}.blif"
 
 
 def ports(name):
     """The inputs and outputs of the netlist, clk first."""
-    text = (NETLISTS / f"{name}.blif").read_text()
+    text = netlist(name).read_text()
     return (re.search(r"^\.inputs (.*)$", text, re.M)[1].split(),
             re.search(r"^\.outputs (.*)$", text, re.M)[1].split())
 
@@ -64,11 +90,15 @@ def simulate(name, index_html, int_json, openfpga, work):
     spec.loader.exec_module(seq)
     wanted, mutation = DESIGNS[name]
     work.mkdir(parents=True)
-    seq.g.generate(index_html, int_json, openfpga, work, seq.SIZE, mixed=True)
+    hard_spec = importlib.util.spec_from_file_location("hard", HERE / "hard.py")
+    hard = importlib.util.module_from_spec(hard_spec)
+    hard_spec.loader.exec_module(hard)
+    hard.generate(index_html, int_json, openfpga, work, COLUMNS, ROWS)
     os.chdir(work)
-    shutil.copyfile(NETLISTS / f"{name}.blif", f"{name}.blif")
+    source = netlist(name)
+    shutil.copyfile(source, source.name)
     shutil.copyfile(NETLISTS / f"{name}.v", "ref.v")
-    seq.run_openfpga(openfpga, f"{name}.blif")
+    seq.run_openfpga(openfpga, source.name)
     used = collections.Counter(re.findall(r'<block name="(?!open)[^"]*" instance="(\w+)\[\d\]"',
                                           Path(f"{name}.net").read_text()))
     for instances, least in wanted.items():
@@ -86,7 +116,7 @@ def run_package(name, package):
         copy = Path(work) / package.name
         shutil.copytree(package, copy)
         manifest = json.loads((copy / "device_package.json").read_text())
-        manifest["reference"] = {"design": f"reference/{name}.blif", "top": name}
+        manifest["reference"] = {"design": f"reference/{netlist(name).name}", "top": name}
         (copy / "device_package.json").write_text(json.dumps(manifest, indent=2) + "\n")
         write_checksums(copy)
         return observe(copy)
@@ -131,6 +161,8 @@ def main(argv):
         from weft.package import compare
 
         package = paths[0]
+        # a logic-only package has no block RAM or DSP netlists
+        names = [n for n in names if (package / "reference" / netlist(n).name).exists()]
         results = package / "reference/expected.json"
         expected = json.loads(results.read_text()) if results.exists() else {}
         with concurrent.futures.ProcessPoolExecutor(len(names)) as pool:

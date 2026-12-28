@@ -1,0 +1,7 @@
+NOT YET LICENSED
+
+No license has been chosen for this package. Replace this file and the
+"license" field of device_package.json before the package leaves the company.
+
+Files that carry their own "license" field in device_package.json are copied
+unchanged from OpenFPGA.

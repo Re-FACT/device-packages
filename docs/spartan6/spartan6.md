@@ -1,7 +1,8 @@
 # Spartan-6 architecture survey for VPR and OpenFPGA modeling
 
 Survey date: 2026-12-22. This is a first pass: blocks, capacities and what each
-one asks of a model. No architecture XML exists yet.
+one asks of a model. What has been built since is in
+[spartan6-routing.md](spartan6-routing.md) and [bram-dsp-plan.md](bram-dsp-plan.md).
 
 ## 1. The device at a glance
 

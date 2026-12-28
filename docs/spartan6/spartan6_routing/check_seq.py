@@ -160,9 +160,12 @@ def make_design():
 
 def run_openfpga(openfpga, blif="seq.blif"):
     flow = openfpga / "openfpga_flow"
+    # hard blocks take their configuration from netlist parameters
+    setting = ("read_openfpga_bitstream_setting -f bitstream_setting.xml\n"
+               if Path("bitstream_setting.xml").exists() else "")
     Path("run.openfpga").write_text(f'''vpr arch.xml {blif} --pack --place --route --device t --route_chan_width {g.WIDTH} --clock_modeling ideal --sb_maps maps.yml --sb_templates tpl --annotated_rr_graph on --remove_dangling_nodes off --absorb_buffer_luts off --constant_net_method route
 read_openfpga_arch -f openfpga.xml
-read_openfpga_simulation_setting -f {flow}/openfpga_simulation_settings/fixed_sim_openfpga.xml
+{setting}read_openfpga_simulation_setting -f {flow}/openfpga_simulation_settings/fixed_sim_openfpga.xml
 link_openfpga_arch --sort_gsb_chan_node_in_edges
 pb_pin_fixup
 lut_truth_table_fixup
@@ -210,7 +213,9 @@ def check_fabric(openfpga, inputs, outputs, reference="ref_seq", mutation=None):
     text += f"  {reference} ref_i({', '.join(f'.{n}({n})' for n in inputs)}, "
     text += ", ".join(f".{n}_o(r_{n})" for n in outputs) + ");\n"
     # one input at a time: data and enable changing together is a race for a latch
-    change = "".join(f"      #0.05 {n} = {'($random % 6) == 0' if n.startswith('rs') else '$random'};\n"
+    # all of them inside 1 ns, so that no change falls on a clock edge
+    step = min(0.05, int(1000 / len(stimulus)) / 1000)
+    change = "".join(f"      #{step} {n} = {'($random % 6) == 0' if n.startswith('rs') else '$random'};\n"
                      for n in stimulus)
     text += ("  always #10 clk = !clk;\n  initial begin\n"
              f"    #1 force dut.{reset} = 1'b1;\n    #2 force dut.{reset} = 1'b0;\n    #7;\n"

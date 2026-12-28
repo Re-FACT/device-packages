@@ -1,0 +1,1289 @@
+<?xml version="1.0"?>
+<openfpga_architecture>
+  <technology_library>
+    <device_library>
+      <device_model name="logic" type="transistor">
+        <lib type="industry" corner="TOP_TT" ref="M" path="arch/tech/45nm.pm"/>
+        <design vdd="0.9" pn_ratio="2"/>
+        <pmos name="pch" chan_length="40e-9" min_width="140e-9" variation="logic_transistor_var"/>
+        <nmos name="nch" chan_length="40e-9" min_width="140e-9" variation="logic_transistor_var"/>
+      </device_model>
+      <device_model name="io" type="transistor">
+        <lib type="academia" ref="M" path="arch/tech/45nm.pm"/>
+        <design vdd="2.5" pn_ratio="3"/>
+        <pmos name="pch_25" chan_length="270e-9" min_width="320e-9" variation="io_transistor_var"/>
+        <nmos name="nch_25" chan_length="270e-9" min_width="320e-9" variation="io_transistor_var"/>
+      </device_model>
+    </device_library>
+    <variation_library>
+      <variation name="logic_transistor_var" abs_deviation="0.1" num_sigma="3"/>
+      <variation name="io_transistor_var" abs_deviation="0.1" num_sigma="3"/>
+    </variation_library>
+  </technology_library>
+  <circuit_library>
+    <circuit_model type="inv_buf" name="INVTX1" prefix="INVTX1" is_default="true">
+      <design_technology type="cmos" topology="inverter" size="1"/>
+      <device_technology device_model_name="logic"/>
+      <port type="input" prefix="in" size="1"/>
+      <port type="output" prefix="out" size="1"/>
+      <delay_matrix type="rise" in_port="in" out_port="out">
+        10e-12
+      </delay_matrix>
+      <delay_matrix type="fall" in_port="in" out_port="out">
+        10e-12
+      </delay_matrix>
+    </circuit_model>
+    <circuit_model type="inv_buf" name="buf4" prefix="buf4" is_default="false">
+      <design_technology type="cmos" topology="buffer" size="1" num_level="2" f_per_stage="4"/>
+      <device_technology device_model_name="logic"/>
+      <port type="input" prefix="in" size="1"/>
+      <port type="output" prefix="out" size="1"/>
+      <delay_matrix type="rise" in_port="in" out_port="out">
+        10e-12
+      </delay_matrix>
+      <delay_matrix type="fall" in_port="in" out_port="out">
+        10e-12
+      </delay_matrix>
+    </circuit_model>
+    <circuit_model type="inv_buf" name="tap_buf4" prefix="tap_buf4" is_default="false">
+      <design_technology type="cmos" topology="buffer" size="1" num_level="3" f_per_stage="4"/>
+      <device_technology device_model_name="logic"/>
+      <port type="input" prefix="in" size="1"/>
+      <port type="output" prefix="out" size="1"/>
+      <delay_matrix type="rise" in_port="in" out_port="out">
+        10e-12
+      </delay_matrix>
+      <delay_matrix type="fall" in_port="in" out_port="out">
+        10e-12
+      </delay_matrix>
+    </circuit_model>
+    <circuit_model type="gate" name="OR2" prefix="OR2" is_default="true">
+      <design_technology type="cmos" topology="OR"/>
+      <device_technology device_model_name="logic"/>
+      <input_buffer exist="false"/>
+      <output_buffer exist="false"/>
+      <port type="input" prefix="a" size="1"/>
+      <port type="input" prefix="b" size="1"/>
+      <port type="output" prefix="out" size="1"/>
+      <delay_matrix type="rise" in_port="a b" out_port="out">
+        10e-12 5e-12
+      </delay_matrix>
+      <delay_matrix type="fall" in_port="a b" out_port="out">
+        10e-12 5e-12
+      </delay_matrix>
+    </circuit_model>
+    <circuit_model type="pass_gate" name="TGATE" prefix="TGATE" is_default="true">
+      <design_technology type="cmos" topology="transmission_gate" nmos_size="1" pmos_size="2"/>
+      <device_technology device_model_name="logic"/>
+      <input_buffer exist="false"/>
+      <output_buffer exist="false"/>
+      <port type="input" prefix="in" size="1"/>
+      <port type="input" prefix="sel" size="1"/>
+      <port type="input" prefix="selb" size="1"/>
+      <port type="output" prefix="out" size="1"/>
+      <delay_matrix type="rise" in_port="in sel selb" out_port="out">
+        10e-12 5e-12 5e-12
+      </delay_matrix>
+      <delay_matrix type="fall" in_port="in sel selb" out_port="out">
+        10e-12 5e-12 5e-12
+      </delay_matrix>
+    </circuit_model>
+    <circuit_model type="chan_wire" name="chan_segment" prefix="track_seg" is_default="true">
+      <design_technology type="cmos"/>
+      <input_buffer exist="false"/>
+      <output_buffer exist="false"/>
+      <port type="input" prefix="in" size="1"/>
+      <port type="output" prefix="out" size="1"/>
+      <wire_param model_type="pi" R="101" C="22.5e-15" num_level="1"/>
+    </circuit_model>
+    <circuit_model type="wire" name="direct_interc" prefix="direct_interc" is_default="true">
+      <design_technology type="cmos"/>
+      <input_buffer exist="false"/>
+      <output_buffer exist="false"/>
+      <port type="input" prefix="in" size="1"/>
+      <port type="output" prefix="out" size="1"/>
+      <wire_param model_type="pi" R="0" C="0" num_level="1"/>
+    </circuit_model>
+    <circuit_model type="mux" name="mux_2level" prefix="mux_2level" dump_structural_verilog="true">
+      <design_technology type="cmos" structure="multi_level" num_level="2" add_const_input="true" const_input_val="1"/>
+      <input_buffer exist="true" circuit_model_name="INVTX1"/>
+      <output_buffer exist="true" circuit_model_name="INVTX1"/>
+      <pass_gate_logic circuit_model_name="TGATE"/>
+      <port type="input" prefix="in" size="1"/>
+      <port type="output" prefix="out" size="1"/>
+      <port type="sram" prefix="sram" size="1"/>
+    </circuit_model>
+    <circuit_model type="mux" name="mux_2level_tapbuf" prefix="mux_2level_tapbuf" dump_structural_verilog="true">
+      <design_technology type="cmos" structure="multi_level" num_level="2" add_const_input="true" const_input_val="1"/>
+      <input_buffer exist="true" circuit_model_name="INVTX1"/>
+      <output_buffer exist="true" circuit_model_name="tap_buf4"/>
+      <pass_gate_logic circuit_model_name="TGATE"/>
+      <port type="input" prefix="in" size="1"/>
+      <port type="output" prefix="out" size="1"/>
+      <port type="sram" prefix="sram" size="1"/>
+    </circuit_model>
+    <circuit_model type="mux" name="mux_1level_tapbuf" prefix="mux_1level_tapbuf" is_default="true" dump_structural_verilog="true">
+      <design_technology type="cmos" structure="one_level" add_const_input="true" const_input_val="1"/>
+      <input_buffer exist="true" circuit_model_name="INVTX1"/>
+      <output_buffer exist="true" circuit_model_name="tap_buf4"/>
+      <pass_gate_logic circuit_model_name="TGATE"/>
+      <port type="input" prefix="in" size="1"/>
+      <port type="output" prefix="out" size="1"/>
+      <port type="sram" prefix="sram" size="1"/>
+    </circuit_model>
+    <circuit_model type="ff" name="DFFSRQ" prefix="DFFSRQ" verilog_netlist="arch/cell_library/verilog/dff.v">
+      <design_technology type="cmos"/>
+      <input_buffer exist="true" circuit_model_name="INVTX1"/>
+      <output_buffer exist="true" circuit_model_name="INVTX1"/>
+      <port type="input" prefix="D" size="1"/>
+      <port type="input" prefix="set" lib_name="SET" size="1" is_global="true" default_val="0" is_set="true"/>
+      <port type="input" prefix="reset" lib_name="RST" size="1" is_global="true" default_val="0" is_reset="true"/>
+      <port type="output" prefix="Q" size="1"/>
+      <port type="clock" prefix="clk" lib_name="CK" size="1" is_global="true" default_val="0"/>
+    </circuit_model>
+    <circuit_model type="lut" name="frac_lut6" is_default="true" prefix="frac_lut6" dump_structural_verilog="true">
+      <design_technology type="cmos" fracturable_lut="true"/>
+      <input_buffer exist="true" circuit_model_name="INVTX1"/>
+      <output_buffer exist="true" circuit_model_name="INVTX1"/>
+      <lut_input_inverter exist="true" circuit_model_name="INVTX1"/>
+      <lut_input_buffer exist="true" circuit_model_name="buf4"/>
+      <lut_intermediate_buffer exist="true" circuit_model_name="buf4" location_map="-1-1-"/>
+      <pass_gate_logic circuit_model_name="TGATE"/>
+      <port type="input" prefix="in" size="6" tri_state_map="-----1" circuit_model_name="OR2"/>
+      <port type="output" prefix="lut5_out" size="2" lut_frac_level="5" lut_output_mask="0,1"/>
+      <port type="output" prefix="lut6_out" size="1" lut_output_mask="0"/>
+      <port type="sram" prefix="sram" size="64"/>
+      <port type="sram" prefix="mode" size="1" mode_select="true" circuit_model_name="DFFR" default_val="1"/>
+    </circuit_model>
+    <circuit_model type="ccff" name="DFFR" prefix="DFFR" verilog_netlist="arch/cell_library/verilog/dff.v">
+      <design_technology type="cmos"/>
+      <input_buffer exist="true" circuit_model_name="INVTX1"/>
+      <output_buffer exist="true" circuit_model_name="INVTX1"/>
+      <port type="input" prefix="pReset" lib_name="RST" size="1" is_global="true" default_val="0" is_reset="true" is_prog="true"/>
+      <port type="input" prefix="D" size="1"/>
+      <port type="output" prefix="Q" size="1"/>
+      <port type="output" prefix="QN" size="1"/>
+      <port type="clock" prefix="prog_clk" lib_name="CK" size="1" is_global="true" default_val="0" is_prog="true"/>
+    </circuit_model>
+    <circuit_model type="iopad" name="GPIO" prefix="GPIO" verilog_netlist="arch/cell_library/verilog/gpio.v">
+      <design_technology type="cmos"/>
+      <input_buffer exist="true" circuit_model_name="INVTX1"/>
+      <output_buffer exist="true" circuit_model_name="INVTX1"/>
+      <port type="inout" prefix="PAD" size="1" is_global="true" is_io="true" is_data_io="true"/>
+      <port type="sram" prefix="DIR" size="1" mode_select="true" circuit_model_name="DFFR" default_val="1"/>
+      <port type="input" prefix="outpad" lib_name="A" size="1"/>
+      <port type="output" prefix="inpad" lib_name="Y" size="1"/>
+    </circuit_model>
+    <!-- Storage element: flip-flop or latch -->
+    <circuit_model type="hard_logic" name="s6_cell" prefix="s6_cell" verilog_netlist="arch/cell_library/verilog/s6_cell.v">
+      <design_technology type="cmos"/>
+      <input_buffer exist="true" circuit_model_name="INVTX1"/>
+      <output_buffer exist="true" circuit_model_name="INVTX1"/>
+      <port type="input" prefix="d" size="1"/>
+      <port type="input" prefix="ce" size="1"/>
+      <port type="input" prefix="sr" size="1"/>
+      <port type="clock" prefix="clk" size="1" is_global="true" default_val="0"/>
+      <port type="input" prefix="gsr" size="1" is_global="true" default_val="0"/>
+      <port type="output" prefix="q" size="1"/>
+      <port type="sram" prefix="mode" size="7" mode_select="true" circuit_model_name="DFFR" default_val="0000000"/>
+    </circuit_model>
+    <!-- F7 and F8 multiplexer -->
+    <circuit_model type="hard_logic" name="s6_mux2" prefix="s6_mux2" verilog_netlist="arch/cell_library/verilog/s6_logic.v" is_default="true">
+      <design_technology type="cmos"/>
+      <input_buffer exist="true" circuit_model_name="INVTX1"/>
+      <output_buffer exist="true" circuit_model_name="INVTX1"/>
+      <port type="input" prefix="i0" size="1"/>
+      <port type="input" prefix="i1" size="1"/>
+      <port type="input" prefix="s" size="1"/>
+      <port type="output" prefix="o" size="1"/>
+    </circuit_model>
+    <!-- One bit of the carry chain -->
+    <circuit_model type="hard_logic" name="s6_carry1" prefix="s6_carry1" verilog_netlist="arch/cell_library/verilog/s6_logic.v" is_default="false">
+      <design_technology type="cmos"/>
+      <input_buffer exist="true" circuit_model_name="INVTX1"/>
+      <output_buffer exist="true" circuit_model_name="INVTX1"/>
+      <port type="input" prefix="ci" size="1"/>
+      <port type="input" prefix="s" size="1"/>
+      <port type="input" prefix="di" size="1"/>
+      <port type="output" prefix="o" size="1"/>
+      <port type="output" prefix="co" size="1"/>
+      <port type="output" prefix="cout" size="1"/>
+    </circuit_model>
+    <!-- SLICEM LUT6: logic, RAM or shift register -->
+    <circuit_model type="lut" name="s6_mlut" prefix="s6_mlut" verilog_netlist="arch/cell_library/verilog/s6_mlut.v">
+      <design_technology type="cmos" fracturable_lut="true"/>
+      <input_buffer exist="true" circuit_model_name="INVTX1"/>
+      <output_buffer exist="true" circuit_model_name="INVTX1"/>
+      <lut_input_inverter exist="true" circuit_model_name="INVTX1"/>
+      <lut_input_buffer exist="true" circuit_model_name="buf4"/>
+      <pass_gate_logic circuit_model_name="TGATE"/>
+      <port type="input" prefix="in" size="6"/>
+      <port type="input" prefix="wa" size="6" is_harden_lut_port="true"/>
+      <port type="input" prefix="wa7" size="1" is_harden_lut_port="true"/>
+      <port type="input" prefix="wa8" size="1" is_harden_lut_port="true"/>
+      <port type="input" prefix="di1" size="1" is_harden_lut_port="true"/>
+      <port type="input" prefix="di2" size="1" is_harden_lut_port="true"/>
+      <port type="input" prefix="we" size="1" is_harden_lut_port="true"/>
+      <port type="clock" prefix="clk" size="1" is_global="true" default_val="0"/>
+      <port type="input" prefix="gsr" size="1" is_global="true" default_val="0" is_harden_lut_port="true"/>
+      <port type="output" prefix="lut5_out" size="2" lut_frac_level="5" lut_output_mask="0,1"/>
+      <port type="output" prefix="lut6_out" size="1" lut_output_mask="0"/>
+      <port type="output" prefix="mc31" size="1" is_harden_lut_port="true"/>
+      <port type="sram" prefix="sram" size="64"/>
+      <port type="sram" prefix="mode" size="8" mode_select="true" circuit_model_name="DFFR" default_val="00000000"/>
+    </circuit_model>
+    <!-- Block RAM site with its 37 configuration bits -->
+    <circuit_model type="hard_logic" name="s6_ramb16_block" prefix="s6_ramb16_block" verilog_netlist="arch/cell_library/verilog/s6_ramb16_block.v">
+      <design_technology type="cmos"/>
+      <input_buffer exist="true" circuit_model_name="INVTX1"/>
+      <output_buffer exist="true" circuit_model_name="INVTX1"/>
+      <port type="clock" prefix="clk" size="1" is_global="true" default_val="0"/>
+      <port type="input" prefix="gsr" size="1" is_global="true" default_val="0"/>
+      <port type="input" prefix="ena" size="2"/>
+      <port type="input" prefix="wea" size="4"/>
+      <port type="input" prefix="rsta" size="2"/>
+      <port type="input" prefix="regcea" size="2"/>
+      <port type="input" prefix="addra" size="26"/>
+      <port type="input" prefix="dia" size="32"/>
+      <port type="input" prefix="dipa" size="4"/>
+      <port type="input" prefix="enb" size="2"/>
+      <port type="input" prefix="web" size="4"/>
+      <port type="input" prefix="rstb" size="2"/>
+      <port type="input" prefix="regceb" size="2"/>
+      <port type="input" prefix="addrb" size="26"/>
+      <port type="input" prefix="dib" size="32"/>
+      <port type="input" prefix="dipb" size="4"/>
+      <port type="output" prefix="doa" size="32"/>
+      <port type="output" prefix="dopa" size="4"/>
+      <port type="output" prefix="dob" size="32"/>
+      <port type="output" prefix="dopb" size="4"/>
+      <port type="sram" prefix="mode" size="37" mode_select="true" circuit_model_name="DFFR" default_val="0000000000000000000000000000000000000"/>
+    </circuit_model>
+    <!-- DSP slice with its 13 configuration bits -->
+    <circuit_model type="hard_logic" name="s6_dsp48a1_block" prefix="s6_dsp48a1_block" verilog_netlist="arch/cell_library/verilog/s6_dsp48a1_block.v">
+      <design_technology type="cmos"/>
+      <input_buffer exist="true" circuit_model_name="INVTX1"/>
+      <output_buffer exist="true" circuit_model_name="INVTX1"/>
+      <port type="clock" prefix="clk" size="1" is_global="true" default_val="0"/>
+      <port type="input" prefix="gsr" size="1" is_global="true" default_val="0"/>
+      <port type="input" prefix="a" size="18"/>
+      <port type="input" prefix="b" size="18"/>
+      <port type="input" prefix="c" size="48"/>
+      <port type="input" prefix="d" size="18"/>
+      <port type="input" prefix="opmode" size="8"/>
+      <port type="input" prefix="cea" size="1"/>
+      <port type="input" prefix="ceb" size="1"/>
+      <port type="input" prefix="cec" size="1"/>
+      <port type="input" prefix="ced" size="1"/>
+      <port type="input" prefix="cem" size="1"/>
+      <port type="input" prefix="cep" size="1"/>
+      <port type="input" prefix="ceopmode" size="1"/>
+      <port type="input" prefix="cecarryin" size="1"/>
+      <port type="input" prefix="rsta" size="1"/>
+      <port type="input" prefix="rstb" size="1"/>
+      <port type="input" prefix="rstc" size="1"/>
+      <port type="input" prefix="rstd" size="1"/>
+      <port type="input" prefix="rstm" size="1"/>
+      <port type="input" prefix="rstp" size="1"/>
+      <port type="input" prefix="rstopmode" size="1"/>
+      <port type="input" prefix="rstcarryin" size="1"/>
+      <port type="input" prefix="bcin" size="18"/>
+      <port type="input" prefix="pcin" size="48"/>
+      <port type="input" prefix="carryin" size="1"/>
+      <port type="output" prefix="m" size="36"/>
+      <port type="output" prefix="p" size="48"/>
+      <port type="output" prefix="carryoutf" size="1"/>
+      <port type="output" prefix="bcout" size="18"/>
+      <port type="output" prefix="pcout" size="48"/>
+      <port type="output" prefix="carryout" size="1"/>
+      <port type="sram" prefix="mode" size="13" mode_select="true" circuit_model_name="DFFR" default_val="0000000000000"/>
+    </circuit_model>
+  </circuit_library>
+  <configuration_protocol>
+    <organization type="scan_chain" circuit_model_name="DFFR"/>
+  </configuration_protocol>
+  <connection_block>
+    <switch name="ipin_cblock" circuit_model_name="mux_2level_tapbuf"/>
+  </connection_block>
+  <switch_block>
+    <switch name="0" circuit_model_name="mux_2level_tapbuf"/>
+    <!-- The bend of a diagonal wire -->
+    <switch name="sw_zero" circuit_model_name="mux_2level_tapbuf"/>
+  </switch_block>
+  <routing_segment>
+    <!-- Singles, doubles and quads -->
+    <segment name="L1" circuit_model_name="chan_segment"/>
+    <segment name="L2" circuit_model_name="chan_segment"/>
+    <segment name="L4" circuit_model_name="chan_segment"/>
+  </routing_segment>
+  <!-- Carry chain between tiles -->
+  <direct_connection>
+    <direct name="carry" circuit_model_name="direct_interc"/>
+    <direct name="carrym" circuit_model_name="direct_interc"/>
+    <direct name="dsp48a1_bcout" circuit_model_name="direct_interc"/>
+    <direct name="dsp48a1_pcout" circuit_model_name="direct_interc"/>
+    <direct name="dsp48a1_carryout" circuit_model_name="direct_interc"/>
+  </direct_connection>
+  <pb_type_annotations>
+    <pb_type name="io" physical_mode_name="physical" idle_mode_name="inpad"/>
+    <pb_type name="io[physical].iopad" circuit_model_name="GPIO" mode_bits="1"/>
+    <pb_type name="io[inpad].inpad" physical_pb_type_name="io[physical].iopad" mode_bits="1"/>
+    <pb_type name="io[outpad].outpad" physical_pb_type_name="io[physical].iopad" mode_bits="0"/>
+    <!-- SLICEL and SLICEX primitives on the physical cells -->
+    <pb_type name="clb.slicex" physical_mode_name="physical"/>
+    <pb_type name="clb.slicex[physical].lut.frac_lut6" circuit_model_name="frac_lut6" mode_bits="0"/>
+    <pb_type name="clb.slicex[physical].cell" circuit_model_name="s6_cell" mode_bits="0000000"/>
+    <pb_type name="clb.slicex[ff_ce0_nosr_p].lut[lut6].lut6" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clb.slicex[ff_ce0_nosr_p].lut[lut5x2].lut5" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clb.slicex[ff_ce0_nosr_p].ff[FD].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0000000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[ff_ce0_nosr_p].ff[FD_INIT1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0000010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[ff_ce0_nosr_p].ff5[FD].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0000000" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicex[ff_ce0_nosr_p].ff5[FD_INIT1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0000010" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicex[ff_ce0_nosr_n].lut[lut6].lut6" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clb.slicex[ff_ce0_nosr_n].lut[lut5x2].lut5" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clb.slicex[ff_ce0_nosr_n].ff[FD_1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0100000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[ff_ce0_nosr_n].ff[FD_INIT1_1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0100010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[ff_ce0_nosr_n].ff5[FD_1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0100000" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicex[ff_ce0_nosr_n].ff5[FD_INIT1_1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0100010" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicex[ff_ce0_sync_p].lut[lut6].lut6" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clb.slicex[ff_ce0_sync_p].lut[lut5x2].lut5" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clb.slicex[ff_ce0_sync_p].ff[FDR].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0011000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[ff_ce0_sync_p].ff[FDS].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0011010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[ff_ce0_sync_p].ff5[FDR].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0011000" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicex[ff_ce0_sync_p].ff5[FDS].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0011010" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicex[ff_ce0_sync_n].lut[lut6].lut6" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clb.slicex[ff_ce0_sync_n].lut[lut5x2].lut5" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clb.slicex[ff_ce0_sync_n].ff[FDR_1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0111000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[ff_ce0_sync_n].ff[FDS_1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0111010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[ff_ce0_sync_n].ff5[FDR_1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0111000" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicex[ff_ce0_sync_n].ff5[FDS_1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0111010" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicex[ff_ce0_async_p].lut[lut6].lut6" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clb.slicex[ff_ce0_async_p].lut[lut5x2].lut5" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clb.slicex[ff_ce0_async_p].ff[FDC].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0010000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[ff_ce0_async_p].ff[FDP].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0010010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[ff_ce0_async_p].ff5[FDC].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0010000" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicex[ff_ce0_async_p].ff5[FDP].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0010010" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicex[ff_ce0_async_n].lut[lut6].lut6" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clb.slicex[ff_ce0_async_n].lut[lut5x2].lut5" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clb.slicex[ff_ce0_async_n].ff[FDC_1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0110000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[ff_ce0_async_n].ff[FDP_1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0110010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[ff_ce0_async_n].ff5[FDC_1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0110000" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicex[ff_ce0_async_n].ff5[FDP_1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0110010" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicex[ff_ce1_nosr_p].lut[lut6].lut6" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clb.slicex[ff_ce1_nosr_p].lut[lut5x2].lut5" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clb.slicex[ff_ce1_nosr_p].ff[FDE].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0000100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[ff_ce1_nosr_p].ff[FDE_INIT1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0000110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[ff_ce1_nosr_p].ff5[FDE].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0000100" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicex[ff_ce1_nosr_p].ff5[FDE_INIT1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0000110" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicex[ff_ce1_nosr_n].lut[lut6].lut6" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clb.slicex[ff_ce1_nosr_n].lut[lut5x2].lut5" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clb.slicex[ff_ce1_nosr_n].ff[FDE_1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0100100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[ff_ce1_nosr_n].ff[FDE_INIT1_1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0100110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[ff_ce1_nosr_n].ff5[FDE_1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0100100" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicex[ff_ce1_nosr_n].ff5[FDE_INIT1_1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0100110" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicex[ff_ce1_sync_p].lut[lut6].lut6" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clb.slicex[ff_ce1_sync_p].lut[lut5x2].lut5" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clb.slicex[ff_ce1_sync_p].ff[FDRE].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0011100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[ff_ce1_sync_p].ff[FDSE].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0011110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[ff_ce1_sync_p].ff5[FDRE].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0011100" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicex[ff_ce1_sync_p].ff5[FDSE].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0011110" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicex[ff_ce1_sync_n].lut[lut6].lut6" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clb.slicex[ff_ce1_sync_n].lut[lut5x2].lut5" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clb.slicex[ff_ce1_sync_n].ff[FDRE_1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0111100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[ff_ce1_sync_n].ff[FDSE_1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0111110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[ff_ce1_sync_n].ff5[FDRE_1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0111100" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicex[ff_ce1_sync_n].ff5[FDSE_1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0111110" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicex[ff_ce1_async_p].lut[lut6].lut6" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clb.slicex[ff_ce1_async_p].lut[lut5x2].lut5" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clb.slicex[ff_ce1_async_p].ff[FDCE].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0010100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[ff_ce1_async_p].ff[FDPE].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0010110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[ff_ce1_async_p].ff5[FDCE].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0010100" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicex[ff_ce1_async_p].ff5[FDPE].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0010110" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicex[ff_ce1_async_n].lut[lut6].lut6" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clb.slicex[ff_ce1_async_n].lut[lut5x2].lut5" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clb.slicex[ff_ce1_async_n].ff[FDCE_1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0110100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[ff_ce1_async_n].ff[FDPE_1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0110110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[ff_ce1_async_n].ff5[FDCE_1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0110100" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicex[ff_ce1_async_n].ff5[FDPE_1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="0110110" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicex[latch_ce0_nosr_p].lut[lut6].lut6" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clb.slicex[latch_ce0_nosr_p].lut[lut5x2].lut5" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clb.slicex[latch_ce0_nosr_p].ff[LD].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="1000000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[latch_ce0_nosr_p].ff[LD_INIT1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="1000010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[latch_ce0_nosr_n].lut[lut6].lut6" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clb.slicex[latch_ce0_nosr_n].lut[lut5x2].lut5" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clb.slicex[latch_ce0_nosr_n].ff[LD_1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="1100000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[latch_ce0_nosr_n].ff[LD_INIT1_1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="1100010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[latch_ce0_async_p].lut[lut6].lut6" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clb.slicex[latch_ce0_async_p].lut[lut5x2].lut5" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clb.slicex[latch_ce0_async_p].ff[LDC].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="1010000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[latch_ce0_async_p].ff[LDP].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="1010010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[latch_ce0_async_n].lut[lut6].lut6" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clb.slicex[latch_ce0_async_n].lut[lut5x2].lut5" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clb.slicex[latch_ce0_async_n].ff[LDC_1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="1110000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[latch_ce0_async_n].ff[LDP_1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="1110010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[latch_ce1_nosr_p].lut[lut6].lut6" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clb.slicex[latch_ce1_nosr_p].lut[lut5x2].lut5" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clb.slicex[latch_ce1_nosr_p].ff[LDE].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="1000100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[latch_ce1_nosr_p].ff[LDE_INIT1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="1000110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[latch_ce1_nosr_n].lut[lut6].lut6" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clb.slicex[latch_ce1_nosr_n].lut[lut5x2].lut5" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clb.slicex[latch_ce1_nosr_n].ff[LDE_1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="1100100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[latch_ce1_nosr_n].ff[LDE_INIT1_1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="1100110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[latch_ce1_async_p].lut[lut6].lut6" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clb.slicex[latch_ce1_async_p].lut[lut5x2].lut5" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clb.slicex[latch_ce1_async_p].ff[LDCE].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="1010100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[latch_ce1_async_p].ff[LDPE].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="1010110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[latch_ce1_async_n].lut[lut6].lut6" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clb.slicex[latch_ce1_async_n].lut[lut5x2].lut5" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clb.slicex[latch_ce1_async_n].ff[LDCE_1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="1110100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[latch_ce1_async_n].ff[LDPE_1].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="1110110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[gate].lut[lut6].lut6" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clb.slicex[gate].lut[lut5x2].lut5" physical_pb_type_name="clb.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clb.slicex[gate].ff[AND2B1L].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="1010001" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicex[gate].ff[OR2L].prim" physical_pb_type_name="clb.slicex[physical].cell" mode_bits="1010011" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel" physical_mode_name="physical"/>
+    <pb_type name="clb.slicel[physical].lut.frac_lut6" circuit_model_name="frac_lut6" mode_bits="0"/>
+    <pb_type name="clb.slicel[physical].cell" circuit_model_name="s6_cell" mode_bits="0000000"/>
+    <pb_type name="clb.slicel[physical].carry" circuit_model_name="s6_carry1"/>
+    <pb_type name="clb.slicel[logic].carry" physical_pb_type_name="clb.slicel[physical].carry">
+      <port name="cyinit" physical_mode_port="ci"/>
+    </pb_type>
+    <pb_type name="clb.slicel[physical].f7a" circuit_model_name="s6_mux2"/>
+    <pb_type name="clb.slicel[logic].f7a" physical_pb_type_name="clb.slicel[physical].f7a"/>
+    <pb_type name="clb.slicel[physical].f7b" circuit_model_name="s6_mux2"/>
+    <pb_type name="clb.slicel[logic].f7b" physical_pb_type_name="clb.slicel[physical].f7b"/>
+    <pb_type name="clb.slicel[physical].f8" circuit_model_name="s6_mux2"/>
+    <pb_type name="clb.slicel[logic].f8" physical_pb_type_name="clb.slicel[physical].f8"/>
+    <pb_type name="clb.slicel[logic].lut[lut6].lut6" physical_pb_type_name="clb.slicel[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clb.slicel[logic].lut[lut5x2].lut5" physical_pb_type_name="clb.slicel[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clb.slicel[logic].regs[ff_ce0_nosr_p].ff[FD].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0000000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce0_nosr_p].ff[FD_INIT1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0000010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce0_nosr_p].ff5[FD].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0000000" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce0_nosr_p].ff5[FD_INIT1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0000010" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce0_nosr_n].ff[FD_1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0100000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce0_nosr_n].ff[FD_INIT1_1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0100010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce0_nosr_n].ff5[FD_1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0100000" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce0_nosr_n].ff5[FD_INIT1_1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0100010" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce0_sync_p].ff[FDR].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0011000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce0_sync_p].ff[FDS].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0011010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce0_sync_p].ff5[FDR].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0011000" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce0_sync_p].ff5[FDS].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0011010" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce0_sync_n].ff[FDR_1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0111000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce0_sync_n].ff[FDS_1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0111010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce0_sync_n].ff5[FDR_1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0111000" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce0_sync_n].ff5[FDS_1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0111010" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce0_async_p].ff[FDC].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0010000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce0_async_p].ff[FDP].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0010010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce0_async_p].ff5[FDC].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0010000" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce0_async_p].ff5[FDP].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0010010" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce0_async_n].ff[FDC_1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0110000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce0_async_n].ff[FDP_1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0110010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce0_async_n].ff5[FDC_1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0110000" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce0_async_n].ff5[FDP_1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0110010" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce1_nosr_p].ff[FDE].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0000100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce1_nosr_p].ff[FDE_INIT1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0000110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce1_nosr_p].ff5[FDE].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0000100" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce1_nosr_p].ff5[FDE_INIT1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0000110" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce1_nosr_n].ff[FDE_1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0100100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce1_nosr_n].ff[FDE_INIT1_1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0100110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce1_nosr_n].ff5[FDE_1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0100100" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce1_nosr_n].ff5[FDE_INIT1_1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0100110" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce1_sync_p].ff[FDRE].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0011100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce1_sync_p].ff[FDSE].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0011110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce1_sync_p].ff5[FDRE].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0011100" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce1_sync_p].ff5[FDSE].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0011110" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce1_sync_n].ff[FDRE_1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0111100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce1_sync_n].ff[FDSE_1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0111110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce1_sync_n].ff5[FDRE_1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0111100" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce1_sync_n].ff5[FDSE_1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0111110" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce1_async_p].ff[FDCE].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0010100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce1_async_p].ff[FDPE].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0010110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce1_async_p].ff5[FDCE].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0010100" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce1_async_p].ff5[FDPE].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0010110" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce1_async_n].ff[FDCE_1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0110100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce1_async_n].ff[FDPE_1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0110110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce1_async_n].ff5[FDCE_1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0110100" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicel[logic].regs[ff_ce1_async_n].ff5[FDPE_1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="0110110" physical_pb_type_index_offset="4"/>
+    <pb_type name="clb.slicel[logic].regs[latch_ce0_nosr_p].ff[LD].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="1000000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[latch_ce0_nosr_p].ff[LD_INIT1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="1000010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[latch_ce0_nosr_n].ff[LD_1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="1100000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[latch_ce0_nosr_n].ff[LD_INIT1_1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="1100010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[latch_ce0_async_p].ff[LDC].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="1010000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[latch_ce0_async_p].ff[LDP].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="1010010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[latch_ce0_async_n].ff[LDC_1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="1110000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[latch_ce0_async_n].ff[LDP_1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="1110010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[latch_ce1_nosr_p].ff[LDE].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="1000100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[latch_ce1_nosr_p].ff[LDE_INIT1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="1000110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[latch_ce1_nosr_n].ff[LDE_1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="1100100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[latch_ce1_nosr_n].ff[LDE_INIT1_1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="1100110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[latch_ce1_async_p].ff[LDCE].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="1010100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[latch_ce1_async_p].ff[LDPE].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="1010110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[latch_ce1_async_n].ff[LDCE_1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="1110100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[latch_ce1_async_n].ff[LDPE_1].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="1110110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[gate].ff[AND2B1L].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="1010001" physical_pb_type_index_offset="0"/>
+    <pb_type name="clb.slicel[logic].regs[gate].ff[OR2L].prim" physical_pb_type_name="clb.slicel[physical].cell" mode_bits="1010011" physical_pb_type_index_offset="0"/>
+    <!-- SLICEM and SLICEX primitives on the physical cells -->
+    <pb_type name="clbm.slicex" physical_mode_name="physical"/>
+    <pb_type name="clbm.slicex[physical].lut.frac_lut6" circuit_model_name="frac_lut6" mode_bits="0"/>
+    <pb_type name="clbm.slicex[physical].cell" circuit_model_name="s6_cell" mode_bits="0000000"/>
+    <pb_type name="clbm.slicex[ff_ce0_nosr_p].lut[lut6].lut6" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[ff_ce0_nosr_p].lut[lut5x2].lut5" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[ff_ce0_nosr_p].ff[FD].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0000000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[ff_ce0_nosr_p].ff[FD_INIT1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0000010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[ff_ce0_nosr_p].ff5[FD].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0000000" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicex[ff_ce0_nosr_p].ff5[FD_INIT1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0000010" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicex[ff_ce0_nosr_n].lut[lut6].lut6" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[ff_ce0_nosr_n].lut[lut5x2].lut5" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[ff_ce0_nosr_n].ff[FD_1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0100000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[ff_ce0_nosr_n].ff[FD_INIT1_1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0100010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[ff_ce0_nosr_n].ff5[FD_1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0100000" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicex[ff_ce0_nosr_n].ff5[FD_INIT1_1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0100010" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicex[ff_ce0_sync_p].lut[lut6].lut6" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[ff_ce0_sync_p].lut[lut5x2].lut5" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[ff_ce0_sync_p].ff[FDR].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0011000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[ff_ce0_sync_p].ff[FDS].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0011010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[ff_ce0_sync_p].ff5[FDR].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0011000" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicex[ff_ce0_sync_p].ff5[FDS].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0011010" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicex[ff_ce0_sync_n].lut[lut6].lut6" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[ff_ce0_sync_n].lut[lut5x2].lut5" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[ff_ce0_sync_n].ff[FDR_1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0111000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[ff_ce0_sync_n].ff[FDS_1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0111010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[ff_ce0_sync_n].ff5[FDR_1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0111000" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicex[ff_ce0_sync_n].ff5[FDS_1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0111010" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicex[ff_ce0_async_p].lut[lut6].lut6" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[ff_ce0_async_p].lut[lut5x2].lut5" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[ff_ce0_async_p].ff[FDC].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0010000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[ff_ce0_async_p].ff[FDP].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0010010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[ff_ce0_async_p].ff5[FDC].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0010000" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicex[ff_ce0_async_p].ff5[FDP].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0010010" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicex[ff_ce0_async_n].lut[lut6].lut6" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[ff_ce0_async_n].lut[lut5x2].lut5" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[ff_ce0_async_n].ff[FDC_1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0110000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[ff_ce0_async_n].ff[FDP_1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0110010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[ff_ce0_async_n].ff5[FDC_1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0110000" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicex[ff_ce0_async_n].ff5[FDP_1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0110010" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicex[ff_ce1_nosr_p].lut[lut6].lut6" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[ff_ce1_nosr_p].lut[lut5x2].lut5" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[ff_ce1_nosr_p].ff[FDE].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0000100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[ff_ce1_nosr_p].ff[FDE_INIT1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0000110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[ff_ce1_nosr_p].ff5[FDE].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0000100" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicex[ff_ce1_nosr_p].ff5[FDE_INIT1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0000110" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicex[ff_ce1_nosr_n].lut[lut6].lut6" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[ff_ce1_nosr_n].lut[lut5x2].lut5" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[ff_ce1_nosr_n].ff[FDE_1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0100100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[ff_ce1_nosr_n].ff[FDE_INIT1_1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0100110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[ff_ce1_nosr_n].ff5[FDE_1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0100100" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicex[ff_ce1_nosr_n].ff5[FDE_INIT1_1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0100110" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicex[ff_ce1_sync_p].lut[lut6].lut6" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[ff_ce1_sync_p].lut[lut5x2].lut5" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[ff_ce1_sync_p].ff[FDRE].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0011100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[ff_ce1_sync_p].ff[FDSE].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0011110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[ff_ce1_sync_p].ff5[FDRE].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0011100" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicex[ff_ce1_sync_p].ff5[FDSE].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0011110" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicex[ff_ce1_sync_n].lut[lut6].lut6" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[ff_ce1_sync_n].lut[lut5x2].lut5" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[ff_ce1_sync_n].ff[FDRE_1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0111100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[ff_ce1_sync_n].ff[FDSE_1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0111110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[ff_ce1_sync_n].ff5[FDRE_1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0111100" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicex[ff_ce1_sync_n].ff5[FDSE_1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0111110" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicex[ff_ce1_async_p].lut[lut6].lut6" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[ff_ce1_async_p].lut[lut5x2].lut5" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[ff_ce1_async_p].ff[FDCE].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0010100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[ff_ce1_async_p].ff[FDPE].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0010110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[ff_ce1_async_p].ff5[FDCE].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0010100" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicex[ff_ce1_async_p].ff5[FDPE].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0010110" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicex[ff_ce1_async_n].lut[lut6].lut6" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[ff_ce1_async_n].lut[lut5x2].lut5" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[ff_ce1_async_n].ff[FDCE_1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0110100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[ff_ce1_async_n].ff[FDPE_1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0110110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[ff_ce1_async_n].ff5[FDCE_1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0110100" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicex[ff_ce1_async_n].ff5[FDPE_1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="0110110" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicex[latch_ce0_nosr_p].lut[lut6].lut6" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[latch_ce0_nosr_p].lut[lut5x2].lut5" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[latch_ce0_nosr_p].ff[LD].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="1000000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[latch_ce0_nosr_p].ff[LD_INIT1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="1000010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[latch_ce0_nosr_n].lut[lut6].lut6" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[latch_ce0_nosr_n].lut[lut5x2].lut5" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[latch_ce0_nosr_n].ff[LD_1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="1100000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[latch_ce0_nosr_n].ff[LD_INIT1_1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="1100010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[latch_ce0_async_p].lut[lut6].lut6" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[latch_ce0_async_p].lut[lut5x2].lut5" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[latch_ce0_async_p].ff[LDC].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="1010000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[latch_ce0_async_p].ff[LDP].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="1010010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[latch_ce0_async_n].lut[lut6].lut6" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[latch_ce0_async_n].lut[lut5x2].lut5" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[latch_ce0_async_n].ff[LDC_1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="1110000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[latch_ce0_async_n].ff[LDP_1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="1110010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[latch_ce1_nosr_p].lut[lut6].lut6" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[latch_ce1_nosr_p].lut[lut5x2].lut5" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[latch_ce1_nosr_p].ff[LDE].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="1000100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[latch_ce1_nosr_p].ff[LDE_INIT1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="1000110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[latch_ce1_nosr_n].lut[lut6].lut6" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[latch_ce1_nosr_n].lut[lut5x2].lut5" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[latch_ce1_nosr_n].ff[LDE_1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="1100100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[latch_ce1_nosr_n].ff[LDE_INIT1_1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="1100110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[latch_ce1_async_p].lut[lut6].lut6" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[latch_ce1_async_p].lut[lut5x2].lut5" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[latch_ce1_async_p].ff[LDCE].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="1010100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[latch_ce1_async_p].ff[LDPE].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="1010110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[latch_ce1_async_n].lut[lut6].lut6" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[latch_ce1_async_n].lut[lut5x2].lut5" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[latch_ce1_async_n].ff[LDCE_1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="1110100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[latch_ce1_async_n].ff[LDPE_1].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="1110110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[gate].lut[lut6].lut6" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[gate].lut[lut5x2].lut5" physical_pb_type_name="clbm.slicex[physical].lut.frac_lut6" mode_bits="1" physical_pb_type_index_factor="0.5">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clbm.slicex[gate].ff[AND2B1L].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="1010001" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicex[gate].ff[OR2L].prim" physical_pb_type_name="clbm.slicex[physical].cell" mode_bits="1010011" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel" physical_mode_name="physical"/>
+    <pb_type name="clbm.slicel[physical].lut.mlut" circuit_model_name="s6_mlut" mode_bits="00000000"/>
+    <pb_type name="clbm.slicel[physical].cell" circuit_model_name="s6_cell" mode_bits="0000000"/>
+    <pb_type name="clbm.slicel[physical].carry" circuit_model_name="s6_carry1"/>
+    <pb_type name="clbm.slicel[logic].carry" physical_pb_type_name="clbm.slicel[physical].carry">
+      <port name="cyinit" physical_mode_port="ci"/>
+    </pb_type>
+    <pb_type name="clbm.slicel[physical].f7a" circuit_model_name="s6_mux2"/>
+    <pb_type name="clbm.slicel[logic].f7a" physical_pb_type_name="clbm.slicel[physical].f7a"/>
+    <pb_type name="clbm.slicel[physical].f7b" circuit_model_name="s6_mux2"/>
+    <pb_type name="clbm.slicel[logic].f7b" physical_pb_type_name="clbm.slicel[physical].f7b"/>
+    <pb_type name="clbm.slicel[physical].f8" circuit_model_name="s6_mux2"/>
+    <pb_type name="clbm.slicel[logic].f8" physical_pb_type_name="clbm.slicel[physical].f8"/>
+    <pb_type name="clbm.slicel[logic].luta[lut6].lut6" physical_pb_type_name="clbm.slicel[physical].lut.mlut" mode_bits="00000000" physical_pb_type_index_offset="0">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clbm.slicel[logic].luta[lut5x2].lut5" physical_pb_type_name="clbm.slicel[physical].lut.mlut" mode_bits="01000000" physical_pb_type_index_factor="0.5" physical_pb_type_index_offset="0">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clbm.slicel[logic].luta[ram64x1].ram64x1" physical_pb_type_name="clbm.slicel[physical].lut.mlut" mode_bits="10000000" physical_pb_type_index_offset="0">
+      <port name="a" physical_mode_port="in[0:5]"/>
+      <port name="wa" physical_mode_port="wa[0:5]"/>
+      <port name="d" physical_mode_port="di1"/>
+      <port name="we" physical_mode_port="we"/>
+      <port name="o" physical_mode_port="lut6_out"/>
+      <port name="clk" physical_mode_port="clk"/>
+    </pb_type>
+    <pb_type name="clbm.slicel[logic].luta[ram32x2].ram32x2" physical_pb_type_name="clbm.slicel[physical].lut.mlut" mode_bits="11000000" physical_pb_type_index_offset="0">
+      <port name="a" physical_mode_port="in[0:4]"/>
+      <port name="wa" physical_mode_port="wa[0:4]"/>
+      <port name="d1" physical_mode_port="di1"/>
+      <port name="d2" physical_mode_port="di2"/>
+      <port name="we" physical_mode_port="we"/>
+      <port name="o1" physical_mode_port="lut5_out[0:0]"/>
+      <port name="o2" physical_mode_port="lut6_out"/>
+      <port name="clk" physical_mode_port="clk"/>
+    </pb_type>
+    <pb_type name="clbm.slicel[logic].luta[srl32].srl32" physical_pb_type_name="clbm.slicel[physical].lut.mlut" mode_bits="00000001" physical_pb_type_index_offset="0">
+      <port name="a" physical_mode_port="in[0:4]"/>
+      <port name="d" physical_mode_port="di1"/>
+      <port name="ce" physical_mode_port="we"/>
+      <port name="q" physical_mode_port="lut6_out"/>
+      <port name="q31" physical_mode_port="mc31"/>
+      <port name="clk" physical_mode_port="clk"/>
+    </pb_type>
+    <pb_type name="clbm.slicel[logic].luta[srl16x2].srl16x2" physical_pb_type_name="clbm.slicel[physical].lut.mlut" mode_bits="01000001" physical_pb_type_index_offset="0">
+      <port name="a" physical_mode_port="in[0:3]"/>
+      <port name="d1" physical_mode_port="di1"/>
+      <port name="d2" physical_mode_port="di2"/>
+      <port name="ce" physical_mode_port="we"/>
+      <port name="q1" physical_mode_port="lut5_out[0:0]"/>
+      <port name="q2" physical_mode_port="lut6_out"/>
+      <port name="clk" physical_mode_port="clk"/>
+    </pb_type>
+    <pb_type name="clbm.slicel[logic].luta[ram128x1].ram128x1" physical_pb_type_name="clbm.slicel[physical].lut.mlut" mode_bits="10011000" physical_pb_type_index_offset="0">
+      <port name="a" physical_mode_port="in[0:5]"/>
+      <port name="wa" physical_mode_port="wa[0:5]"/>
+      <port name="wa7" physical_mode_port="wa7"/>
+      <port name="d" physical_mode_port="di1"/>
+      <port name="we" physical_mode_port="we"/>
+      <port name="o" physical_mode_port="lut6_out"/>
+      <port name="clk" physical_mode_port="clk"/>
+    </pb_type>
+    <pb_type name="clbm.slicel[logic].luta[ram256x1].ram256x1" physical_pb_type_name="clbm.slicel[physical].lut.mlut" mode_bits="10011110" physical_pb_type_index_offset="0">
+      <port name="a" physical_mode_port="in[0:5]"/>
+      <port name="wa" physical_mode_port="wa[0:5]"/>
+      <port name="wa7" physical_mode_port="wa7"/>
+      <port name="wa8" physical_mode_port="wa8"/>
+      <port name="d" physical_mode_port="di1"/>
+      <port name="we" physical_mode_port="we"/>
+      <port name="o" physical_mode_port="lut6_out"/>
+      <port name="clk" physical_mode_port="clk"/>
+    </pb_type>
+    <pb_type name="clbm.slicel[logic].lutb[lut6].lut6" physical_pb_type_name="clbm.slicel[physical].lut.mlut" mode_bits="00000000" physical_pb_type_index_offset="1">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clbm.slicel[logic].lutb[lut5x2].lut5" physical_pb_type_name="clbm.slicel[physical].lut.mlut" mode_bits="01000000" physical_pb_type_index_factor="0.5" physical_pb_type_index_offset="1">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clbm.slicel[logic].lutb[ram64x1].ram64x1" physical_pb_type_name="clbm.slicel[physical].lut.mlut" mode_bits="10000000" physical_pb_type_index_offset="1">
+      <port name="a" physical_mode_port="in[0:5]"/>
+      <port name="wa" physical_mode_port="wa[0:5]"/>
+      <port name="d" physical_mode_port="di1"/>
+      <port name="we" physical_mode_port="we"/>
+      <port name="o" physical_mode_port="lut6_out"/>
+      <port name="clk" physical_mode_port="clk"/>
+    </pb_type>
+    <pb_type name="clbm.slicel[logic].lutb[ram32x2].ram32x2" physical_pb_type_name="clbm.slicel[physical].lut.mlut" mode_bits="11000000" physical_pb_type_index_offset="1">
+      <port name="a" physical_mode_port="in[0:4]"/>
+      <port name="wa" physical_mode_port="wa[0:4]"/>
+      <port name="d1" physical_mode_port="di1"/>
+      <port name="d2" physical_mode_port="di2"/>
+      <port name="we" physical_mode_port="we"/>
+      <port name="o1" physical_mode_port="lut5_out[0:0]"/>
+      <port name="o2" physical_mode_port="lut6_out"/>
+      <port name="clk" physical_mode_port="clk"/>
+    </pb_type>
+    <pb_type name="clbm.slicel[logic].lutb[srl32].srl32" physical_pb_type_name="clbm.slicel[physical].lut.mlut" mode_bits="00000001" physical_pb_type_index_offset="1">
+      <port name="a" physical_mode_port="in[0:4]"/>
+      <port name="d" physical_mode_port="di1"/>
+      <port name="ce" physical_mode_port="we"/>
+      <port name="q" physical_mode_port="lut6_out"/>
+      <port name="q31" physical_mode_port="mc31"/>
+      <port name="clk" physical_mode_port="clk"/>
+    </pb_type>
+    <pb_type name="clbm.slicel[logic].lutb[srl16x2].srl16x2" physical_pb_type_name="clbm.slicel[physical].lut.mlut" mode_bits="01000001" physical_pb_type_index_offset="1">
+      <port name="a" physical_mode_port="in[0:3]"/>
+      <port name="d1" physical_mode_port="di1"/>
+      <port name="d2" physical_mode_port="di2"/>
+      <port name="ce" physical_mode_port="we"/>
+      <port name="q1" physical_mode_port="lut5_out[0:0]"/>
+      <port name="q2" physical_mode_port="lut6_out"/>
+      <port name="clk" physical_mode_port="clk"/>
+    </pb_type>
+    <pb_type name="clbm.slicel[logic].lutb[ram128x1].ram128x1" physical_pb_type_name="clbm.slicel[physical].lut.mlut" mode_bits="10010000" physical_pb_type_index_offset="1">
+      <port name="a" physical_mode_port="in[0:5]"/>
+      <port name="wa" physical_mode_port="wa[0:5]"/>
+      <port name="wa7" physical_mode_port="wa7"/>
+      <port name="d" physical_mode_port="di1"/>
+      <port name="we" physical_mode_port="we"/>
+      <port name="o" physical_mode_port="lut6_out"/>
+      <port name="clk" physical_mode_port="clk"/>
+    </pb_type>
+    <pb_type name="clbm.slicel[logic].lutb[ram256x1].ram256x1" physical_pb_type_name="clbm.slicel[physical].lut.mlut" mode_bits="10010110" physical_pb_type_index_offset="1">
+      <port name="a" physical_mode_port="in[0:5]"/>
+      <port name="wa" physical_mode_port="wa[0:5]"/>
+      <port name="wa7" physical_mode_port="wa7"/>
+      <port name="wa8" physical_mode_port="wa8"/>
+      <port name="d" physical_mode_port="di1"/>
+      <port name="we" physical_mode_port="we"/>
+      <port name="o" physical_mode_port="lut6_out"/>
+      <port name="clk" physical_mode_port="clk"/>
+    </pb_type>
+    <pb_type name="clbm.slicel[logic].lutc[lut6].lut6" physical_pb_type_name="clbm.slicel[physical].lut.mlut" mode_bits="00000000" physical_pb_type_index_offset="2">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clbm.slicel[logic].lutc[lut5x2].lut5" physical_pb_type_name="clbm.slicel[physical].lut.mlut" mode_bits="01000000" physical_pb_type_index_factor="0.5" physical_pb_type_index_offset="2">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clbm.slicel[logic].lutc[ram64x1].ram64x1" physical_pb_type_name="clbm.slicel[physical].lut.mlut" mode_bits="10000000" physical_pb_type_index_offset="2">
+      <port name="a" physical_mode_port="in[0:5]"/>
+      <port name="wa" physical_mode_port="wa[0:5]"/>
+      <port name="d" physical_mode_port="di1"/>
+      <port name="we" physical_mode_port="we"/>
+      <port name="o" physical_mode_port="lut6_out"/>
+      <port name="clk" physical_mode_port="clk"/>
+    </pb_type>
+    <pb_type name="clbm.slicel[logic].lutc[ram32x2].ram32x2" physical_pb_type_name="clbm.slicel[physical].lut.mlut" mode_bits="11000000" physical_pb_type_index_offset="2">
+      <port name="a" physical_mode_port="in[0:4]"/>
+      <port name="wa" physical_mode_port="wa[0:4]"/>
+      <port name="d1" physical_mode_port="di1"/>
+      <port name="d2" physical_mode_port="di2"/>
+      <port name="we" physical_mode_port="we"/>
+      <port name="o1" physical_mode_port="lut5_out[0:0]"/>
+      <port name="o2" physical_mode_port="lut6_out"/>
+      <port name="clk" physical_mode_port="clk"/>
+    </pb_type>
+    <pb_type name="clbm.slicel[logic].lutc[srl32].srl32" physical_pb_type_name="clbm.slicel[physical].lut.mlut" mode_bits="00000001" physical_pb_type_index_offset="2">
+      <port name="a" physical_mode_port="in[0:4]"/>
+      <port name="d" physical_mode_port="di1"/>
+      <port name="ce" physical_mode_port="we"/>
+      <port name="q" physical_mode_port="lut6_out"/>
+      <port name="q31" physical_mode_port="mc31"/>
+      <port name="clk" physical_mode_port="clk"/>
+    </pb_type>
+    <pb_type name="clbm.slicel[logic].lutc[srl16x2].srl16x2" physical_pb_type_name="clbm.slicel[physical].lut.mlut" mode_bits="01000001" physical_pb_type_index_offset="2">
+      <port name="a" physical_mode_port="in[0:3]"/>
+      <port name="d1" physical_mode_port="di1"/>
+      <port name="d2" physical_mode_port="di2"/>
+      <port name="ce" physical_mode_port="we"/>
+      <port name="q1" physical_mode_port="lut5_out[0:0]"/>
+      <port name="q2" physical_mode_port="lut6_out"/>
+      <port name="clk" physical_mode_port="clk"/>
+    </pb_type>
+    <pb_type name="clbm.slicel[logic].lutc[ram128x1].ram128x1" physical_pb_type_name="clbm.slicel[physical].lut.mlut" mode_bits="10011000" physical_pb_type_index_offset="2">
+      <port name="a" physical_mode_port="in[0:5]"/>
+      <port name="wa" physical_mode_port="wa[0:5]"/>
+      <port name="wa7" physical_mode_port="wa7"/>
+      <port name="d" physical_mode_port="di1"/>
+      <port name="we" physical_mode_port="we"/>
+      <port name="o" physical_mode_port="lut6_out"/>
+      <port name="clk" physical_mode_port="clk"/>
+    </pb_type>
+    <pb_type name="clbm.slicel[logic].lutc[ram256x1].ram256x1" physical_pb_type_name="clbm.slicel[physical].lut.mlut" mode_bits="10011100" physical_pb_type_index_offset="2">
+      <port name="a" physical_mode_port="in[0:5]"/>
+      <port name="wa" physical_mode_port="wa[0:5]"/>
+      <port name="wa7" physical_mode_port="wa7"/>
+      <port name="wa8" physical_mode_port="wa8"/>
+      <port name="d" physical_mode_port="di1"/>
+      <port name="we" physical_mode_port="we"/>
+      <port name="o" physical_mode_port="lut6_out"/>
+      <port name="clk" physical_mode_port="clk"/>
+    </pb_type>
+    <pb_type name="clbm.slicel[logic].lutd[lut6].lut6" physical_pb_type_name="clbm.slicel[physical].lut.mlut" mode_bits="00000000" physical_pb_type_index_offset="3">
+      <port name="in" physical_mode_port="in[0:5]"/>
+      <port name="out" physical_mode_port="lut6_out"/>
+    </pb_type>
+    <pb_type name="clbm.slicel[logic].lutd[lut5x2].lut5" physical_pb_type_name="clbm.slicel[physical].lut.mlut" mode_bits="01000000" physical_pb_type_index_factor="0.5" physical_pb_type_index_offset="3">
+      <port name="in" physical_mode_port="in[0:4]"/>
+      <port name="out" physical_mode_port="lut5_out[0:0]" physical_mode_pin_rotate_offset="1"/>
+    </pb_type>
+    <pb_type name="clbm.slicel[logic].lutd[ram64x1].ram64x1" physical_pb_type_name="clbm.slicel[physical].lut.mlut" mode_bits="10000000" physical_pb_type_index_offset="3">
+      <port name="a" physical_mode_port="in[0:5]"/>
+      <port name="wa" physical_mode_port="wa[0:5]"/>
+      <port name="d" physical_mode_port="di1"/>
+      <port name="we" physical_mode_port="we"/>
+      <port name="o" physical_mode_port="lut6_out"/>
+      <port name="clk" physical_mode_port="clk"/>
+    </pb_type>
+    <pb_type name="clbm.slicel[logic].lutd[ram32x2].ram32x2" physical_pb_type_name="clbm.slicel[physical].lut.mlut" mode_bits="11000000" physical_pb_type_index_offset="3">
+      <port name="a" physical_mode_port="in[0:4]"/>
+      <port name="wa" physical_mode_port="wa[0:4]"/>
+      <port name="d1" physical_mode_port="di1"/>
+      <port name="d2" physical_mode_port="di2"/>
+      <port name="we" physical_mode_port="we"/>
+      <port name="o1" physical_mode_port="lut5_out[0:0]"/>
+      <port name="o2" physical_mode_port="lut6_out"/>
+      <port name="clk" physical_mode_port="clk"/>
+    </pb_type>
+    <pb_type name="clbm.slicel[logic].lutd[srl32].srl32" physical_pb_type_name="clbm.slicel[physical].lut.mlut" mode_bits="00000001" physical_pb_type_index_offset="3">
+      <port name="a" physical_mode_port="in[0:4]"/>
+      <port name="d" physical_mode_port="di1"/>
+      <port name="ce" physical_mode_port="we"/>
+      <port name="q" physical_mode_port="lut6_out"/>
+      <port name="q31" physical_mode_port="mc31"/>
+      <port name="clk" physical_mode_port="clk"/>
+    </pb_type>
+    <pb_type name="clbm.slicel[logic].lutd[srl16x2].srl16x2" physical_pb_type_name="clbm.slicel[physical].lut.mlut" mode_bits="01000001" physical_pb_type_index_offset="3">
+      <port name="a" physical_mode_port="in[0:3]"/>
+      <port name="d1" physical_mode_port="di1"/>
+      <port name="d2" physical_mode_port="di2"/>
+      <port name="ce" physical_mode_port="we"/>
+      <port name="q1" physical_mode_port="lut5_out[0:0]"/>
+      <port name="q2" physical_mode_port="lut6_out"/>
+      <port name="clk" physical_mode_port="clk"/>
+    </pb_type>
+    <pb_type name="clbm.slicel[logic].lutd[ram128x1].ram128x1" physical_pb_type_name="clbm.slicel[physical].lut.mlut" mode_bits="10010000" physical_pb_type_index_offset="3">
+      <port name="a" physical_mode_port="in[0:5]"/>
+      <port name="wa" physical_mode_port="wa[0:5]"/>
+      <port name="wa7" physical_mode_port="wa7"/>
+      <port name="d" physical_mode_port="di1"/>
+      <port name="we" physical_mode_port="we"/>
+      <port name="o" physical_mode_port="lut6_out"/>
+      <port name="clk" physical_mode_port="clk"/>
+    </pb_type>
+    <pb_type name="clbm.slicel[logic].lutd[ram256x1].ram256x1" physical_pb_type_name="clbm.slicel[physical].lut.mlut" mode_bits="10010100" physical_pb_type_index_offset="3">
+      <port name="a" physical_mode_port="in[0:5]"/>
+      <port name="wa" physical_mode_port="wa[0:5]"/>
+      <port name="wa7" physical_mode_port="wa7"/>
+      <port name="wa8" physical_mode_port="wa8"/>
+      <port name="d" physical_mode_port="di1"/>
+      <port name="we" physical_mode_port="we"/>
+      <port name="o" physical_mode_port="lut6_out"/>
+      <port name="clk" physical_mode_port="clk"/>
+    </pb_type>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce0_nosr_p].ff[FD].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0000000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce0_nosr_p].ff[FD_INIT1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0000010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce0_nosr_p].ff5[FD].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0000000" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce0_nosr_p].ff5[FD_INIT1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0000010" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce0_nosr_n].ff[FD_1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0100000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce0_nosr_n].ff[FD_INIT1_1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0100010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce0_nosr_n].ff5[FD_1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0100000" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce0_nosr_n].ff5[FD_INIT1_1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0100010" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce0_sync_p].ff[FDR].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0011000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce0_sync_p].ff[FDS].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0011010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce0_sync_p].ff5[FDR].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0011000" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce0_sync_p].ff5[FDS].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0011010" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce0_sync_n].ff[FDR_1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0111000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce0_sync_n].ff[FDS_1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0111010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce0_sync_n].ff5[FDR_1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0111000" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce0_sync_n].ff5[FDS_1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0111010" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce0_async_p].ff[FDC].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0010000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce0_async_p].ff[FDP].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0010010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce0_async_p].ff5[FDC].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0010000" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce0_async_p].ff5[FDP].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0010010" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce0_async_n].ff[FDC_1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0110000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce0_async_n].ff[FDP_1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0110010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce0_async_n].ff5[FDC_1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0110000" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce0_async_n].ff5[FDP_1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0110010" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce1_nosr_p].ff[FDE].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0000100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce1_nosr_p].ff[FDE_INIT1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0000110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce1_nosr_p].ff5[FDE].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0000100" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce1_nosr_p].ff5[FDE_INIT1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0000110" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce1_nosr_n].ff[FDE_1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0100100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce1_nosr_n].ff[FDE_INIT1_1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0100110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce1_nosr_n].ff5[FDE_1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0100100" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce1_nosr_n].ff5[FDE_INIT1_1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0100110" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce1_sync_p].ff[FDRE].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0011100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce1_sync_p].ff[FDSE].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0011110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce1_sync_p].ff5[FDRE].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0011100" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce1_sync_p].ff5[FDSE].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0011110" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce1_sync_n].ff[FDRE_1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0111100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce1_sync_n].ff[FDSE_1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0111110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce1_sync_n].ff5[FDRE_1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0111100" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce1_sync_n].ff5[FDSE_1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0111110" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce1_async_p].ff[FDCE].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0010100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce1_async_p].ff[FDPE].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0010110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce1_async_p].ff5[FDCE].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0010100" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce1_async_p].ff5[FDPE].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0010110" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce1_async_n].ff[FDCE_1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0110100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce1_async_n].ff[FDPE_1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0110110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce1_async_n].ff5[FDCE_1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0110100" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicel[logic].regs[ff_ce1_async_n].ff5[FDPE_1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="0110110" physical_pb_type_index_offset="4"/>
+    <pb_type name="clbm.slicel[logic].regs[latch_ce0_nosr_p].ff[LD].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="1000000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[latch_ce0_nosr_p].ff[LD_INIT1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="1000010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[latch_ce0_nosr_n].ff[LD_1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="1100000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[latch_ce0_nosr_n].ff[LD_INIT1_1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="1100010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[latch_ce0_async_p].ff[LDC].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="1010000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[latch_ce0_async_p].ff[LDP].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="1010010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[latch_ce0_async_n].ff[LDC_1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="1110000" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[latch_ce0_async_n].ff[LDP_1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="1110010" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[latch_ce1_nosr_p].ff[LDE].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="1000100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[latch_ce1_nosr_p].ff[LDE_INIT1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="1000110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[latch_ce1_nosr_n].ff[LDE_1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="1100100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[latch_ce1_nosr_n].ff[LDE_INIT1_1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="1100110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[latch_ce1_async_p].ff[LDCE].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="1010100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[latch_ce1_async_p].ff[LDPE].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="1010110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[latch_ce1_async_n].ff[LDCE_1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="1110100" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[latch_ce1_async_n].ff[LDPE_1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="1110110" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[gate].ff[AND2B1L].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="1010001" physical_pb_type_index_offset="0"/>
+    <pb_type name="clbm.slicel[logic].regs[gate].ff[OR2L].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="1010011" physical_pb_type_index_offset="0"/>
+    <pb_type name="ramb16" physical_mode_name="physical"/>
+    <pb_type name="ramb16[physical].prim" circuit_model_name="s6_ramb16_block" mode_bits="0000000000000000000000000000000000000"/>
+    <pb_type name="ramb16[ramb16].prim" physical_pb_type_name="ramb16[physical].prim" mode_bits="0000000000000000000000000000000000000">
+      <port name="ena" physical_mode_port="ena[0:0]"/>
+      <port name="wea" physical_mode_port="wea[0:3]"/>
+      <port name="rsta" physical_mode_port="rsta[0:0]"/>
+      <port name="regcea" physical_mode_port="regcea[0:0]"/>
+      <port name="addra" physical_mode_port="addra[0:13]"/>
+      <port name="dia" physical_mode_port="dia[0:31]"/>
+      <port name="dipa" physical_mode_port="dipa[0:3]"/>
+      <port name="doa" physical_mode_port="doa[0:31]"/>
+      <port name="dopa" physical_mode_port="dopa[0:3]"/>
+      <port name="enb" physical_mode_port="enb[0:0]"/>
+      <port name="web" physical_mode_port="web[0:3]"/>
+      <port name="rstb" physical_mode_port="rstb[0:0]"/>
+      <port name="regceb" physical_mode_port="regceb[0:0]"/>
+      <port name="addrb" physical_mode_port="addrb[0:13]"/>
+      <port name="dib" physical_mode_port="dib[0:31]"/>
+      <port name="dipb" physical_mode_port="dipb[0:3]"/>
+      <port name="dob" physical_mode_port="dob[0:31]"/>
+      <port name="dopb" physical_mode_port="dopb[0:3]"/>
+      <port name="clk" physical_mode_port="clk"/>
+    </pb_type>
+    <pb_type name="ramb16[ramb8].lower" physical_pb_type_name="ramb16[physical].prim" mode_bits="0000000000001000000000000000000000000">
+      <port name="ena" physical_mode_port="ena[0:0]"/>
+      <port name="wea" physical_mode_port="wea[0:1]"/>
+      <port name="rsta" physical_mode_port="rsta[0:0]"/>
+      <port name="regcea" physical_mode_port="regcea[0:0]"/>
+      <port name="addra" physical_mode_port="addra[0:12]"/>
+      <port name="dia" physical_mode_port="dia[0:15]"/>
+      <port name="dipa" physical_mode_port="dipa[0:1]"/>
+      <port name="doa" physical_mode_port="doa[0:15]"/>
+      <port name="dopa" physical_mode_port="dopa[0:1]"/>
+      <port name="enb" physical_mode_port="enb[0:0]"/>
+      <port name="web" physical_mode_port="web[0:1]"/>
+      <port name="rstb" physical_mode_port="rstb[0:0]"/>
+      <port name="regceb" physical_mode_port="regceb[0:0]"/>
+      <port name="addrb" physical_mode_port="addrb[0:12]"/>
+      <port name="dib" physical_mode_port="dib[0:15]"/>
+      <port name="dipb" physical_mode_port="dipb[0:1]"/>
+      <port name="dob" physical_mode_port="dob[0:15]"/>
+      <port name="dopb" physical_mode_port="dopb[0:1]"/>
+      <port name="clk" physical_mode_port="clk"/>
+    </pb_type>
+    <pb_type name="ramb16[ramb8].upper" physical_pb_type_name="ramb16[physical].prim" mode_bits="0000000000001000000000000000000000000">
+      <port name="ena" physical_mode_port="ena[1:1]"/>
+      <port name="wea" physical_mode_port="wea[2:3]"/>
+      <port name="rsta" physical_mode_port="rsta[1:1]"/>
+      <port name="regcea" physical_mode_port="regcea[1:1]"/>
+      <port name="addra" physical_mode_port="addra[13:25]"/>
+      <port name="dia" physical_mode_port="dia[16:31]"/>
+      <port name="dipa" physical_mode_port="dipa[2:3]"/>
+      <port name="doa" physical_mode_port="doa[16:31]"/>
+      <port name="dopa" physical_mode_port="dopa[2:3]"/>
+      <port name="enb" physical_mode_port="enb[1:1]"/>
+      <port name="web" physical_mode_port="web[2:3]"/>
+      <port name="rstb" physical_mode_port="rstb[1:1]"/>
+      <port name="regceb" physical_mode_port="regceb[1:1]"/>
+      <port name="addrb" physical_mode_port="addrb[13:25]"/>
+      <port name="dib" physical_mode_port="dib[16:31]"/>
+      <port name="dipb" physical_mode_port="dipb[2:3]"/>
+      <port name="dob" physical_mode_port="dob[16:31]"/>
+      <port name="dopb" physical_mode_port="dopb[2:3]"/>
+      <port name="clk" physical_mode_port="clk"/>
+    </pb_type>
+    <pb_type name="dsp48a1.prim" circuit_model_name="s6_dsp48a1_block" mode_bits="0000000000000"/>
+  </pb_type_annotations>
+</openfpga_architecture>

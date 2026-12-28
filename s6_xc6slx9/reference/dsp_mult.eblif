@@ -1,0 +1,9 @@
+.model dsp_mult
+.inputs clk a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12 b13 b14 b15 b16 b17
+.outputs m0 m1 m2 m3 m4 m5 m6 m7 m8 m9 m10 m11 m12 m13 m14 m15 m16 m17 m18 m19 m20 m21 m22 m23 m24 m25 m26 m27 m28 m29 m30 m31 m32 m33 m34 m35
+.names gnd
+.names vcc
+1
+.subckt DSP48A1 clk=clk a[0]=a0 a[1]=a1 a[2]=a2 a[3]=a3 a[4]=a4 a[5]=a5 a[6]=a6 a[7]=a7 a[8]=a8 a[9]=a9 a[10]=a10 a[11]=a11 a[12]=a12 a[13]=a13 a[14]=a14 a[15]=a15 a[16]=a16 a[17]=a17 b[0]=b0 b[1]=b1 b[2]=b2 b[3]=b3 b[4]=b4 b[5]=b5 b[6]=b6 b[7]=b7 b[8]=b8 b[9]=b9 b[10]=b10 b[11]=b11 b[12]=b12 b[13]=b13 b[14]=b14 b[15]=b15 b[16]=b16 b[17]=b17 c[0]=gnd c[1]=gnd c[2]=gnd c[3]=gnd c[4]=gnd c[5]=gnd c[6]=gnd c[7]=gnd c[8]=gnd c[9]=gnd c[10]=gnd c[11]=gnd c[12]=gnd c[13]=gnd c[14]=gnd c[15]=gnd c[16]=gnd c[17]=gnd c[18]=gnd c[19]=gnd c[20]=gnd c[21]=gnd c[22]=gnd c[23]=gnd c[24]=gnd c[25]=gnd c[26]=gnd c[27]=gnd c[28]=gnd c[29]=gnd c[30]=gnd c[31]=gnd c[32]=gnd c[33]=gnd c[34]=gnd c[35]=gnd c[36]=gnd c[37]=gnd c[38]=gnd c[39]=gnd c[40]=gnd c[41]=gnd c[42]=gnd c[43]=gnd c[44]=gnd c[45]=gnd c[46]=gnd c[47]=gnd d[0]=gnd d[1]=gnd d[2]=gnd d[3]=gnd d[4]=gnd d[5]=gnd d[6]=gnd d[7]=gnd d[8]=gnd d[9]=gnd d[10]=gnd d[11]=gnd d[12]=gnd d[13]=gnd d[14]=gnd d[15]=gnd d[16]=gnd d[17]=gnd opmode[0]=vcc opmode[1]=gnd opmode[2]=gnd opmode[3]=gnd opmode[4]=gnd opmode[5]=gnd opmode[6]=gnd opmode[7]=gnd cea=vcc ceb=vcc cec=vcc ced=vcc cem=vcc cep=vcc ceopmode=vcc cecarryin=vcc rsta=gnd rstb=gnd rstc=gnd rstd=gnd rstm=gnd rstp=gnd rstopmode=gnd rstcarryin=gnd m[0]=m0 m[1]=m1 m[2]=m2 m[3]=m3 m[4]=m4 m[5]=m5 m[6]=m6 m[7]=m7 m[8]=m8 m[9]=m9 m[10]=m10 m[11]=m11 m[12]=m12 m[13]=m13 m[14]=m14 m[15]=m15 m[16]=m16 m[17]=m17 m[18]=m18 m[19]=m19 m[20]=m20 m[21]=m21 m[22]=m22 m[23]=m23 m[24]=m24 m[25]=m25 m[26]=m26 m[27]=m27 m[28]=m28 m[29]=m29 m[30]=m30 m[31]=m31 m[32]=m32 m[33]=m33 m[34]=m34 m[35]=m35
+.param MODE 0000000000000
+.end

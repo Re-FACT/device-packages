@@ -1,0 +1,17 @@
+.model bram_x18
+.inputs clk aad0 aad1 aad2 aad3 atop aen awe0 awe1 ad0 ad1 ad2 ad3 ad4 ad5 ad6 ad7 ad8 ad9 ad10 ad11 ad12 ad13 ad14 ad15 ap0 ap1 bad0 bad1 bad2 bad3 btop ben bwe0 bwe1 bd0 bd1 bd2 bd3 bd4 bd5 bd6 bd7 bd8 bd9 bd10 bd11 bd12 bd13 bd14 bd15 bp0 bp1
+.outputs aq0 aq1 aq2 aq3 aq4 aq5 aq6 aq7 aq8 aq9 aq10 aq11 aq12 aq13 aq14 aq15 aqp0 aqp1 bq0 bq1 bq2 bq3 bq4 bq5 bq6 bq7 bq8 bq9 bq10 bq11 bq12 bq13 bq14 bq15 bqp0 bqp1
+.names gnd
+.names vcc
+1
+.names awe0 atop aw0
+10 1
+.names awe1 atop aw1
+10 1
+.names bwe0 btop bw0
+11 1
+.names bwe1 btop bw1
+11 1
+.subckt RAMB16 clk=clk ena=aen wea[0]=aw0 wea[1]=aw1 wea[2]=gnd wea[3]=gnd rsta=gnd regcea=vcc addra[0]=gnd addra[1]=gnd addra[2]=gnd addra[3]=gnd addra[4]=aad0 addra[5]=aad1 addra[6]=aad2 addra[7]=aad3 addra[8]=gnd addra[9]=gnd addra[10]=gnd addra[11]=gnd addra[12]=gnd addra[13]=atop dia[0]=ad0 dia[1]=ad1 dia[2]=ad2 dia[3]=ad3 dia[4]=ad4 dia[5]=ad5 dia[6]=ad6 dia[7]=ad7 dia[8]=ad8 dia[9]=ad9 dia[10]=ad10 dia[11]=ad11 dia[12]=ad12 dia[13]=ad13 dia[14]=ad14 dia[15]=ad15 dia[16]=gnd dia[17]=gnd dia[18]=gnd dia[19]=gnd dia[20]=gnd dia[21]=gnd dia[22]=gnd dia[23]=gnd dia[24]=gnd dia[25]=gnd dia[26]=gnd dia[27]=gnd dia[28]=gnd dia[29]=gnd dia[30]=gnd dia[31]=gnd dipa[0]=ap0 dipa[1]=ap1 dipa[2]=gnd dipa[3]=gnd enb=ben web[0]=bw0 web[1]=bw1 web[2]=gnd web[3]=gnd rstb=gnd regceb=vcc addrb[0]=gnd addrb[1]=gnd addrb[2]=gnd addrb[3]=gnd addrb[4]=bad0 addrb[5]=bad1 addrb[6]=bad2 addrb[7]=bad3 addrb[8]=gnd addrb[9]=gnd addrb[10]=gnd addrb[11]=gnd addrb[12]=gnd addrb[13]=btop dib[0]=bd0 dib[1]=bd1 dib[2]=bd2 dib[3]=bd3 dib[4]=bd4 dib[5]=bd5 dib[6]=bd6 dib[7]=bd7 dib[8]=bd8 dib[9]=bd9 dib[10]=bd10 dib[11]=bd11 dib[12]=bd12 dib[13]=bd13 dib[14]=bd14 dib[15]=bd15 dib[16]=gnd dib[17]=gnd dib[18]=gnd dib[19]=gnd dib[20]=gnd dib[21]=gnd dib[22]=gnd dib[23]=gnd dib[24]=gnd dib[25]=gnd dib[26]=gnd dib[27]=gnd dib[28]=gnd dib[29]=gnd dib[30]=gnd dib[31]=gnd dipb[0]=bp0 dipb[1]=bp1 dipb[2]=gnd dipb[3]=gnd doa[0]=aq0 doa[1]=aq1 doa[2]=aq2 doa[3]=aq3 doa[4]=aq4 doa[5]=aq5 doa[6]=aq6 doa[7]=aq7 doa[8]=aq8 doa[9]=aq9 doa[10]=aq10 doa[11]=aq11 doa[12]=aq12 doa[13]=aq13 doa[14]=aq14 doa[15]=aq15 dopa[0]=aqp0 dopa[1]=aqp1 dob[0]=bq0 dob[1]=bq1 dob[2]=bq2 dob[3]=bq3 dob[4]=bq4 dob[5]=bq5 dob[6]=bq6 dob[7]=bq7 dob[8]=bq8 dob[9]=bq9 dob[10]=bq10 dob[11]=bq11 dob[12]=bq12 dob[13]=bq13 dob[14]=bq14 dob[15]=bq15 dopb[0]=bqp0 dopb[1]=bqp1
+.param MODE 100100000000
+.end

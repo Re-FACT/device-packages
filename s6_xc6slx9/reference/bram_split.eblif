@@ -1,0 +1,11 @@
+.model bram_split
+.inputs clk a0 a1 a2 b0 b1 b2 we d0 d1 d2 d3 d4 d5 d6 d7 p c0 c1 c2 we20 we21 e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 e11 e12 e13 e14 e15
+.outputs q0 q1 q2 q3 q4 q5 q6 q7 q8 r0 r1 r2 r3 r4 r5 r6 r7 r8 r9 r10 r11 r12 r13 r14 r15
+.names gnd
+.names vcc
+1
+.subckt RAMB8 clk=clk ena=vcc wea[0]=we wea[1]=we rsta=gnd regcea=vcc addra[0]=gnd addra[1]=gnd addra[2]=gnd addra[3]=a0 addra[4]=a1 addra[5]=a2 addra[6]=gnd addra[7]=gnd addra[8]=gnd addra[9]=gnd addra[10]=gnd addra[11]=gnd addra[12]=gnd dia[0]=d0 dia[1]=d1 dia[2]=d2 dia[3]=d3 dia[4]=d4 dia[5]=d5 dia[6]=d6 dia[7]=d7 dia[8]=gnd dia[9]=gnd dia[10]=gnd dia[11]=gnd dia[12]=gnd dia[13]=gnd dia[14]=gnd dia[15]=gnd dipa[0]=p dipa[1]=gnd enb=vcc web[0]=gnd web[1]=gnd rstb=gnd regceb=vcc addrb[0]=gnd addrb[1]=gnd addrb[2]=gnd addrb[3]=b0 addrb[4]=b1 addrb[5]=b2 addrb[6]=gnd addrb[7]=gnd addrb[8]=gnd addrb[9]=gnd addrb[10]=gnd addrb[11]=gnd addrb[12]=gnd dib[0]=gnd dib[1]=gnd dib[2]=gnd dib[3]=gnd dib[4]=gnd dib[5]=gnd dib[6]=gnd dib[7]=gnd dib[8]=gnd dib[9]=gnd dib[10]=gnd dib[11]=gnd dib[12]=gnd dib[13]=gnd dib[14]=gnd dib[15]=gnd dipb[0]=gnd dipb[1]=gnd dob[0]=q0 dob[1]=q1 dob[2]=q2 dob[3]=q3 dob[4]=q4 dob[5]=q5 dob[6]=q6 dob[7]=q7 dopb[0]=q8
+.param MODE 011011000000
+.subckt RAMB8 clk=clk ena=vcc wea[0]=we20 wea[1]=we21 rsta=gnd regcea=vcc addra[0]=gnd addra[1]=gnd addra[2]=gnd addra[3]=gnd addra[4]=c0 addra[5]=c1 addra[6]=c2 addra[7]=gnd addra[8]=gnd addra[9]=gnd addra[10]=gnd addra[11]=gnd addra[12]=gnd dia[0]=e0 dia[1]=e1 dia[2]=e2 dia[3]=e3 dia[4]=e4 dia[5]=e5 dia[6]=e6 dia[7]=e7 dia[8]=e8 dia[9]=e9 dia[10]=e10 dia[11]=e11 dia[12]=e12 dia[13]=e13 dia[14]=e14 dia[15]=e15 dipa[0]=gnd dipa[1]=gnd enb=vcc web[0]=gnd web[1]=gnd rstb=gnd regceb=vcc addrb[0]=gnd addrb[1]=gnd addrb[2]=gnd addrb[3]=gnd addrb[4]=gnd addrb[5]=gnd addrb[6]=gnd addrb[7]=gnd addrb[8]=gnd addrb[9]=gnd addrb[10]=gnd addrb[11]=gnd addrb[12]=gnd dib[0]=gnd dib[1]=gnd dib[2]=gnd dib[3]=gnd dib[4]=gnd dib[5]=gnd dib[6]=gnd dib[7]=gnd dib[8]=gnd dib[9]=gnd dib[10]=gnd dib[11]=gnd dib[12]=gnd dib[13]=gnd dib[14]=gnd dib[15]=gnd dipb[0]=gnd dipb[1]=gnd doa[0]=r0 doa[1]=r1 doa[2]=r2 doa[3]=r3 doa[4]=r4 doa[5]=r5 doa[6]=r6 doa[7]=r7 doa[8]=r8 doa[9]=r9 doa[10]=r10 doa[11]=r11 doa[12]=r12 doa[13]=r13 doa[14]=r14 doa[15]=r15
+.param MODE 100100010000
+.end

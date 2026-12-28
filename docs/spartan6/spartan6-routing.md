@@ -390,7 +390,33 @@ with `--slicem`, and all three checks pass with `--mixed`.
 
 [make_package.py](spartan6_routing/make_package.py) builds the
 [s6_clb_64x64](../../s6_clb_64x64) device package: a 64 x 64 core with mixed
-columns and dummy timing.
+columns and dummy timing. With `--xc6slx9` it builds
+[s6_xc6slx9](../../s6_xc6slx9), with block RAM and DSP columns.
+
+#### Block RAM and DSP
+
+[hard.py](spartan6_routing/hard.py) adds the two column types to the generated
+fabric; the cells are [s6_ramb16.v](spartan6_routing/s6_ramb16.v),
+[s6_ramb8.v](spartan6_routing/s6_ramb8.v),
+[s6_bram.v](spartan6_routing/s6_bram.v) and
+[s6_dsp48a1.v](spartan6_routing/s6_dsp48a1.v). A block is four tiles tall, with
+the channels running through it and one switch block template per row. Netlists
+set its configuration with `.param MODE`.
+
+[make_hard_references.py](spartan6_routing/make_hard_references.py) writes the
+netlists and their check models. [check_hard.py](spartan6_routing/check_hard.py)
+simulates them against the cells in seconds;
+`check_references.py sim` does it through the fabric.
+
+What the tools needed, or lack:
+
+- `through_channel="true"` on the routing layout.
+- `pb_pin_fixup` only corrects the pins of the bottom row of a tall tile
+  (`openfpga_pb_pin_fixup.cpp` looks each pin up at the block's root). So a hard
+  block input is one pin, not two equivalent ones.
+- A multi-bit `<direct>` needs its bit ranges written out: without them OpenFPGA
+  wires bit 0 only.
+- An unused routing mux reads 1, so a netlist drives every input of a block.
 
 #### Connected inputs
 
@@ -443,7 +469,7 @@ Logic:
   so netlists from vendor tools need converting.
 - A constant carry-in is routed to AX from a LUT; the hardware sets 0 or 1 by
   configuration.
-- SLICEM is optional and then in every tile; see [SLICEM](#slicem) for what it lacks.
+- SLICEM is optional: in every tile, or in every other column; see [SLICEM](#slicem) for what it lacks.
 - O5 is available only when the LUT is used as two LUT5.
 
 Routing and array:

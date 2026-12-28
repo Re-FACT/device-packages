@@ -1,0 +1,36 @@
+// check model of bram_x1.eblif, written by make_hard_references.py
+`default_nettype wire
+`timescale 1ns/1ps
+module ref_bram_x1(input clk, input aad0, input aad1, input aad2, input aad3, input atop, input aen, input awe0, input ad0, input bad0, input bad1, input bad2, input bad3, input btop, input ben, input bwe0, input bd0, output aq0_o, output bq0_o);
+  reg [0:0] store [0:31];
+  integer i;
+  initial for (i = 0; i < 32; i = i + 1) store[i] = 0;
+  wire aw0;
+  wire bw0;
+  assign bw0 = bwe0 & btop;
+  assign aw0 = awe0 & !atop;
+  wire [4:0] at_a = {atop, {aad3, aad2, aad1, aad0}};
+  wire [0:0] wd_a = {ad0};
+  wire [0:0] old_a = store[at_a];
+  wire [0:0] new_a = {(aw0 ? wd_a[0:0] : old_a[0:0])};
+  reg [0:0] out_a = 0, late_a = 0;
+  always @(posedge clk) if (aen) begin
+    if (aw0) store[at_a] <= new_a;
+    out_a <= new_a;
+  end
+  wire [0:0] seen_a = out_a;
+  wire aq0 = seen_a[0];
+  wire [4:0] at_b = {btop, {bad3, bad2, bad1, bad0}};
+  wire [0:0] wd_b = {bd0};
+  wire [0:0] old_b = store[at_b];
+  wire [0:0] new_b = {(bw0 ? wd_b[0:0] : old_b[0:0])};
+  reg [0:0] out_b = 0, late_b = 0;
+  always @(posedge clk) if (ben) begin
+    if (bw0) store[at_b] <= new_b;
+    out_b <= new_b;
+  end
+  wire [0:0] seen_b = out_b;
+  wire bq0 = seen_b[0];
+  assign aq0_o = aq0;
+  assign bq0_o = bq0;
+endmodule
