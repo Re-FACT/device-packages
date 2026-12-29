@@ -3,7 +3,7 @@
   "name": "s6_xc6slx9",
   "version": "0.1.0",
   "description": "Spartan-6-like fabric with the columns of an XC6SLX9: logic, block RAM and DSP, dummy timing",
-  "license": "LicenseRef-Undecided",
+  "license": "Apache-2.0",
   "openfpga": {
     "min_version": "1.3.17",
     "max_version": null
@@ -321,6 +321,10 @@
     {
       "type": "x_reference_results",
       "path": "reference/expected.json"
+    },
+    {
+      "type": "x_notice",
+      "path": "NOTICE"
     }
   ],
   "flow_defaults": {
