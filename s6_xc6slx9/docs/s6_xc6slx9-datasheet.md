@@ -1,7 +1,7 @@
 # s6_xc6slx9 device datasheet
 
 Spartan-6-like FPGA fabric with the column mix of an XC6SLX9, packaged for Weft, VPR and OpenFPGA.
-Package version 0.1.0. Datasheet date: 2026-12-28.
+Package version 0.1.0. Datasheet date: 2026-12-29.
 
 > **Read this first.** This is a model for trying out the CAD flow, not a description of any silicon, and not a
 > Xilinx or AMD product. **All timing values are placeholders.** The routing connectivity comes from the
@@ -60,8 +60,8 @@ tiles. Block RAM and DSP sites are four rows tall, 16 to a column, and the routi
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Type | M | L | B | M | L | D | M | L | M | L | M | L | B | M | L |
 
-The bottom row of hard block site *k* (0 to 15) is at y = 2 + 4k. The column order is the model's own; in
-particular it does not claim the exact SLICEM and SLICEL placement of the part.
+The bottom row of hard block site *k* (0 to 15) is at y = 2 + 4k. The column order is the one
+the prjcombine database gives for the part. The model leaves out no sites, where the part has other logic in some.
 
 ## 3. Configurable logic block
 

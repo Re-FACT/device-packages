@@ -1,10 +1,7 @@
 #!/usr/bin/env python3
-"""Write the figures of the s6_xc6slx9 datasheet into s6_xc6slx9/docs/figures (needs Graphviz)."""
+"""The figures of a datasheet (needs Graphviz). datasheet.py calls it."""
 import subprocess
-from pathlib import Path
 
-OUT = Path(__file__).resolve().parents[3] / "s6_xc6slx9/docs/figures"
-COLUMNS = "MLBMLDMLMLMLBML"
 FILL = {"M": "#bcd9f5", "L": "#dcecfb", "B": "#f6d9a8", "D": "#cbe8c4", "IO": "#e4e4e4"}
 FONT = 'font-family="Helvetica, Arial, sans-serif"'
 
@@ -23,27 +20,47 @@ def text(x, y, value, anchor="middle", size=12, weight="normal"):
     return f'<text x="{x}" y="{y}" text-anchor="{anchor}" font-size="{size}" font-weight="{weight}">{value}</text>'
 
 
-def floorplan():
-    cw, ch, left, top = 36, 6, 48, 30
-    rows = 64
-    body = ""
-    xs = list(range(1, 18))
+def grid(name, height, stroke):
+    """A pattern of one tile, to fill a column with: a rectangle for each would be megabytes."""
+    return (f'<pattern id="{name}" width="100" height="{height}" patternUnits="userSpaceOnUse" y="30">'
+            f'<path d="M0 0H100" stroke="#555" stroke-width="{stroke}"/></pattern>')
+
+
+def floorplan(columns, rows):
+    small = len(columns) <= 17 and rows <= 64
+    cw, ch, left, top = (36, 6, 48, 30) if small else (18, 384 / rows, 48, 30)
+    last = len(columns) + 2
+    body = "" if small else f'<defs>{grid("tile", ch, 0.15)}{grid("site", 4 * ch, 0.6)}</defs>'
+    xs = list(range(1, last + 1))
     for i, x in enumerate(xs):
         px = left + i * cw
         body += text(px + cw / 2, top - 8, x, size=10)
         io_top, io_bottom = top, top + (rows + 1) * ch
-        if x in (1, 17):
+        if not small:
+            io = x in (1, last)
+            kind = "IO" if io else columns[x - 2]
+            if not io:
+                body += rect(px, io_top, cw - 3, ch, FILL["IO"]) + rect(px, io_bottom, cw - 3, ch, FILL["IO"])
+                body += text(px + (cw - 3) / 2, top + (rows + 2) * ch + 14, kind, weight="bold")
+            # the pattern starts at y=30, as the rows do; sites start one row further up
+            shift = f' transform="translate(0 {ch})"' if kind in "BD" else ""
+            y = top if shift else top + ch
+            body += rect(px, top + ch, cw - 3, rows * ch, FILL[kind])
+            body += (f'<rect x="{px}" y="{y}" width="{cw - 3}" height="{rows * ch}" '
+                     f'fill="url(#{"site" if kind in "BD" else "tile"})"{shift}/>')
+            continue
+        if x in (1, last):
             for r in range(rows):
                 body += rect(px, top + (r + 1) * ch, cw - 4, ch, FILL["IO"])
             continue
         body += rect(px, io_top, cw - 4, ch, FILL["IO"]) + rect(px, io_bottom, cw - 4, ch, FILL["IO"])
-        kind = COLUMNS[x - 2]
+        kind = columns[x - 2]
         step = 4 if kind in "BD" else 1
         for r in range(0, rows, step):
             body += rect(px, top + (r + 1) * ch, cw - 4, ch * step, FILL[kind])
         body += text(px + (cw - 4) / 2, top + (rows + 2) * ch + 14, kind, weight="bold")
     height = top + (rows + 2) * ch + 70
-    body += text(left - 8, top + ch + 4, "y=65", "end", 10) + text(left - 8, top + (rows + 1) * ch, "y=2", "end", 10)
+    body += text(left - 8, top + ch + 4, f"y={rows + 1}", "end", 10) + text(left - 8, top + (rows + 1) * ch, "y=2", "end", 10)
     legend = [("M", "CLB: SLICEM + SLICEX"), ("L", "CLB: SLICEL + SLICEX"), ("B", "block RAM, 4 rows"),
               ("D", "DSP48A1, 4 rows"), ("IO", "I/O, 8 pads")]
     px = left
@@ -124,13 +141,9 @@ mul -> m; mul -> x; c -> z; x -> post; z -> post; post -> p; post -> co;
 '''
 
 
-def main():
-    OUT.mkdir(exist_ok=True)
-    (OUT / "floorplan.svg").write_text(floorplan())
-    (OUT / "wires.svg").write_text(wires())
+def write(out, columns, rows):
+    (out / "floorplan.svg").write_text(floorplan(columns, rows))
+    (out / "wires.svg").write_text(wires())
     for name, source in (("tile", TILE), ("dsp", DSP)):
-        subprocess.run(["dot", "-Tsvg", "-o", str(OUT / f"{name}.svg")], input=source, text=True, check=True)
+        subprocess.run(["dot", "-Tsvg", "-o", str(out / f"{name}.svg")], input=source, text=True, check=True)
 
-
-if __name__ == "__main__":
-    main()

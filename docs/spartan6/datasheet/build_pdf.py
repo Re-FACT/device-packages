@@ -1,9 +1,6 @@
 #!/usr/bin/env python3
-"""Turn the datasheet in s6_xc6slx9/docs from markdown into PDF with
-Python-Markdown and headless Chrome.
-
-Usage: CHROME=<chrome or chrome-headless-shell> build_pdf.py
-"""
+"""Turn a datasheet from markdown into PDF with Python-Markdown and headless
+Chrome ($CHROME). datasheet.py calls it."""
 import os
 import re
 import subprocess
@@ -12,12 +9,9 @@ from pathlib import Path
 
 import markdown
 
-DOCS = Path(__file__).resolve().parents[3] / "s6_xc6slx9/docs"
-NAME = "s6_xc6slx9-datasheet"
-
 STYLE = """
 @page { size: A4; margin: 16mm 15mm 18mm 15mm;
-  @bottom-left { content: "s6_xc6slx9 datasheet, version 0.1.0"; font: 8pt Helvetica, Arial, sans-serif; color: #666; }
+  @bottom-left { content: "@PACKAGE@ datasheet, version 0.1.0"; font: 8pt Helvetica, Arial, sans-serif; color: #666; }
   @bottom-right { content: counter(page) " / " counter(pages); font: 8pt Helvetica, Arial, sans-serif; color: #666; } }
 body { font: 9.5pt/1.42 Helvetica, Arial, sans-serif; color: #111; margin: 0; }
 h1 { font-size: 21pt; margin: 0 0 6pt; border-bottom: 2.5pt solid #1f5fa8; padding-bottom: 5pt; }
@@ -37,19 +31,18 @@ blockquote p { margin: 3pt 0; }
 """
 
 
-def main():
-    body = markdown.markdown((DOCS / f"{NAME}.md").read_text(), extensions=["tables", "fenced_code", "toc"])
+def build(docs, package):
+    name = f"{package}-datasheet"
+    body = markdown.markdown((docs / f"{name}.md").read_text(), extensions=["tables", "fenced_code", "toc"])
     # a PDF travels without the repository: keep the text of links into it, drop the target
     body = re.sub(r'<a href="(?!https?:)[^"]*">(.*?)</a>', r"\1", body)
-    page = (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>s6_xc6slx9 datasheet</title>'
-            f'<base href="{DOCS.as_uri()}/"><style>{STYLE}</style></head><body>{body}</body></html>')
+    style = STYLE.replace("@PACKAGE@", package)
+    page = (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>{package} datasheet</title>'
+            f'<base href="{docs.as_uri()}/"><style>{style}</style></head><body>{body}</body></html>')
     with tempfile.TemporaryDirectory() as work:
         source = Path(work) / "page.html"
         source.write_text(page)
         subprocess.run([os.environ.get("CHROME", "chromium"), "--headless", "--no-sandbox", "--disable-gpu",
-                        "--no-pdf-header-footer", f"--print-to-pdf={DOCS / NAME}.pdf", source.as_uri()],
+                        "--no-pdf-header-footer", f"--print-to-pdf={docs / name}.pdf", source.as_uri()],
                        check=True)
 
-
-if __name__ == "__main__":
-    main()

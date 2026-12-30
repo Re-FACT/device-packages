@@ -134,6 +134,19 @@ Give it several parts to make them all, `--no-build` to stop after the check, an
 change of the generator; it prints what moved. The figures of the real part, which
 the README of the package compares with, are in `REAL` in `devices.py`.
 
+The datasheet in `docs/` of a package is made by
+[../datasheet/datasheet.py](../datasheet/datasheet.py) from one text for all parts,
+[../datasheet/datasheet.md](../datasheet/datasheet.md). Change that text, not the
+copies. A new part first needs an entry in `FACTS`; its configuration length comes
+from [../datasheet/chain_length.py](../datasheet/chain_length.py). Then:
+
+```bash
+CHROME=<chrome> python3 ../datasheet/datasheet.py xc6slx150
+python3 new_device.py xc6slx150 --openfpga <OpenFPGA tree> --no-build
+```
+
+The second lists the files in the manifest and the README, and writes the checksums.
+
 The cell's own testbench is
 [tb_s6_lut6.v](tb_s6_lut6.v):
 

@@ -337,6 +337,30 @@
     {
       "type": "x_notice",
       "path": "NOTICE"
+    },
+    {
+      "type": "x_datasheet",
+      "path": "docs/figures/dsp.svg"
+    },
+    {
+      "type": "x_datasheet",
+      "path": "docs/figures/floorplan.svg"
+    },
+    {
+      "type": "x_datasheet",
+      "path": "docs/figures/tile.svg"
+    },
+    {
+      "type": "x_datasheet",
+      "path": "docs/figures/wires.svg"
+    },
+    {
+      "type": "x_datasheet",
+      "path": "docs/s6_xc6slx100-datasheet.md"
+    },
+    {
+      "type": "x_datasheet",
+      "path": "docs/s6_xc6slx100-datasheet.pdf"
     }
   ],
   "flow_defaults": {
