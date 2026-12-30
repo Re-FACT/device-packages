@@ -43,8 +43,8 @@ Package version 0.1.0. Datasheet date: 2026-12-28.
 | SRL32 and SRL16 x 2 | Supported | starts at zero |
 | RAMB16 / RAMB8 | Supported | no initial contents, no `SRVAL` |
 | DSP48A1 | Supported | synchronous resets only |
-| Synthesis of logic and flip-flops | Supported | Yosys script in the package |
-| Synthesis of carry, F7/F8, LUT RAM, RAMB, DSP | **Not in the package** | instantiate them |
+| Synthesis of logic, flip-flops, carry, F7/F8, LUT RAM, SRL32, RAMB, DSP48A1 | Supported | Yosys script in the package; section 10.2 |
+| Synthesis of `SRL16X2`, `AND2B1L`, `OR2L`, RAMB output registers | **Not inferred** | instantiate them |
 | I/O standards, I/O registers, DDR, SerDes | **Not modelled** | |
 | Clock network, DCM, PLL | **Not modelled** | |
 | Memory controller, transceivers, PCIe | **Not modelled** | |
@@ -412,25 +412,50 @@ OpenFPGA 1.3.17 or later. The package manifest sets these; a hand-written flow n
 | `--clock_modeling ideal`, `--absorb_buffer_luts off` | |
 | `lut_truth_table_fixup`, `--sort_gsb_chan_node_in_edges`, `--compress_routing` | bitstream and fabric generation |
 
-### 10.2 Design entry
+### 10.2 Design entry and synthesis
 
-- **Verilog**: the package's Yosys script maps to LUT6 and `FD*`/`LD*`. Arithmetic and multipliers become LUTs
-  and memories become flip-flops.
-- **BLIF / EBLIF**: instantiate carry, multiplexer, RAM, shift register, block RAM and DSP primitives.
+- **Verilog**: the package's Yosys script infers the primitives below.
+- **BLIF / EBLIF**: instantiate primitives directly.
 - **Every input of a hard block must be driven**, by a constant if unused: an unused routing multiplexer reads 1.
 
-A separate script in the generator (`synth.py`) also infers carry chains and F7/F8. It is not part of the
-package.
+| Primitive | Inferred from | Limits |
+|---|---|---|
+| LUT6 (two LUT5 by packing) | logic | |
+| `FD*`, `LD*`, with `_1` and `_INIT1` | registers and latches | |
+| `CARRY1` | `+`, `-`, comparisons | chains of 3 to 127 bits; others stay in LUTs |
+| `MUXF7`, `MUXF8` | functions of 7 and 8 inputs | |
+| `RAM64X1`, `RAM32X2` | memory with a clocked write and an unclocked read | one write port; no initial contents |
+| `RAM128X1`, `RAM256X1` | the same, 128 or 256 deep | one address for read and write |
+| `SRL32` | chain of 4 or more flip-flops without reset, also with a variable tap | rising edge, starts at 0; a variable tap up to 32 |
+| `RAMB16`, `RAMB8` | memory with a clocked read; widths 1 to 36, byte enables, the three write modes | no initial contents; output register not used |
+| `DSP48A1` | signed or unsigned multiply of 5 bits and more, with registers, pre-adder, post-adder, accumulator and cascades | synchronous reset only |
+
+**Cannot be inferred** (instantiate them):
+
+| Primitive or feature | Why |
+|---|---|
+| `SRL16X2` | two shift registers with one address share a LUT; Yosys finds them one bit at a time, so each takes an `SRL32` |
+| `AND2B1L`, `OR2L` | a latch used as a gate: no description in a design asks for it |
+| Output register of `RAMB16` and `RAMB8` (`REGCE`) | the memory pass maps one register stage; a second one stays in flip-flops |
+| Initial contents of RAM and ROM | the device has none: such a memory is built of LUTs and flip-flops |
+| Asynchronous reset in a `DSP48A1` | the device has none: the register stays outside the DSP |
+
+A pre-adder is taken into the DSP only when its sum is no wider than the other
+operand of the multiplier. Synthesis does not count the sites: a design with
+more than 16 multipliers or 32 block RAMs of 18 Kb fails in placement. A netlist
+that instantiates `CARRY1` or `MUXF7`/`MUXF8` itself has to follow the slice
+wiring, which synthesis does only for the ones it makes.
 
 ## 11. Verification status
 
-Results as of 2026-12-28.
+Results as of 2026-12-29.
 
 | Check | Fabric | Result |
 |---|---|---|
 | All 31 reference netlists, simulated from their bitstreams against reference models | small array: columns `MLBMLDML`, 8 rows | **31 of 31 pass** |
 | Reference design `counter8` through synthesis, place, route and bitstream | full size | reproduces the recorded bitstream and results |
-| 31 reference netlists through place, route and bitstream | full size | results recorded when the package was built; not re-run for this datasheet |
+| 31 reference netlists through place, route and bitstream | full size | reproduce the recorded results and bitstreams |
+| 15 Verilog designs without primitives, synthesized by the package's script and simulated from their bitstreams | small array | **15 of 15 pass** |
 | Package check (manifest, schema, checksums) | | passes |
 | Simulation of the full-size fabric | | **never run** |
 | Loading the bitstream through the scan chain | | **never simulated**; the simulations force the configuration bits into place |
@@ -444,6 +469,8 @@ The 31 netlists are:
 | Distributed RAM and shift registers | `lutram` `ram128` `ram256` `srl` |
 | Block RAM | `bram_x1` `bram_x2` `bram_x4` `bram_x9` `bram_x18` `bram_x36` `bram_read_first` `bram_no_change` `bram_outreg` `bram_mixed` `bram_pair` `bram_split` |
 | DSP48A1 | `dsp_mult` `dsp_preadd` `dsp_mac` `dsp_opmode` `dsp_pipeline` `dsp_cascade` |
+
+The synthesis designs are in `docs/spartan6/spartan6_routing/synth_designs/`.
 
 Each simulation runs 1500 half cycles and also checks that a deliberately changed reference is reported as a
 mismatch. The reference models were written for this project, so the checks show that the fabric does what the

@@ -13437,8 +13437,10 @@ ${lut5_T}</delay_matrix>
   <directlist>
     <direct name="carry" from_pin="clb.cout" to_pin="clb.cin" x_offset="0" y_offset="1" z_offset="0"/>
     <direct name="carrym" from_pin="clbm.cout" to_pin="clbm.cin" x_offset="0" y_offset="1" z_offset="0"/>
-    <direct name="dsp48a1_bcout" from_pin="dsp48a1.bcout[17:0]" to_pin="dsp48a1.bcin[17:0]" x_offset="0" y_offset="4" z_offset="0"/>
-    <direct name="dsp48a1_pcout" from_pin="dsp48a1.pcout[47:0]" to_pin="dsp48a1.pcin[47:0]" x_offset="0" y_offset="4" z_offset="0"/>
+    <direct name="dsp48a1_bcout" from_pin="dsp48a1.bcout[0:0]" to_pin="dsp48a1.bcin[0:0]" x_offset="0" y_offset="4" z_offset="0"/>
+    <direct name="dsp48a1_bcout_rest" from_pin="dsp48a1.bcout[17:1]" to_pin="dsp48a1.bcin[17:1]" x_offset="0" y_offset="4" z_offset="0"/>
+    <direct name="dsp48a1_pcout" from_pin="dsp48a1.pcout[0:0]" to_pin="dsp48a1.pcin[0:0]" x_offset="0" y_offset="4" z_offset="0"/>
+    <direct name="dsp48a1_pcout_rest" from_pin="dsp48a1.pcout[47:1]" to_pin="dsp48a1.pcin[47:1]" x_offset="0" y_offset="4" z_offset="0"/>
     <direct name="dsp48a1_carryout" from_pin="dsp48a1.carryout[0:0]" to_pin="dsp48a1.carryin[0:0]" x_offset="0" y_offset="4" z_offset="0"/>
   </directlist>
 </architecture>

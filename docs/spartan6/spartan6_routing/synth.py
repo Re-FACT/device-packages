@@ -86,6 +86,7 @@ def script(sources, top, netlist, prims, ffs):
              ("DFF_?P?_", "r"), ("DFFE_?P?P_", "r"), ("DLATCH_?_", "01"), ("DLATCH_?P?_", "r"))
     reads = "".join(f"read_verilog {s}\n" for s in sources)
     return f"""read_verilog -lib {prims}
+read_verilog -lib {HERE / "s6_carry_cells.v"}
 {reads}synth -top {top} -flatten -run begin:fine
 memory_map
 opt -full
@@ -96,7 +97,7 @@ techmap -map {ffs}
 opt -fast
 abc -luts 1,1,1,1,1,1,2,4
 opt_clean
-techmap -map {HERE / "s6_lut_map.v"}
+techmap -map {HERE / "s6_lut_map.v"} -map {HERE / "s6_carry_lut.v"}
 opt_clean
 splitnets -ports -format __
 opt_clean

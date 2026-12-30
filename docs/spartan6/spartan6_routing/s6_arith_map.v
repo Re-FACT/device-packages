@@ -25,19 +25,29 @@ module _80_s6_alu (A, B, CI, BI, X, Y, CO);
 
   assign X = A_buf ^ (BI ? ~B_buf : B_buf);
 
+  // S has to come from a LUT of its own, of at most 5 inputs: a cell per bit that no
+  // pass looks into, until s6_carry_lut.v makes it a LUT
+  (* force_downto *) wire [Y_WIDTH-1:0] S;
+
   (* force_downto *) wire [Y_WIDTH:0] C;
 
   genvar i;
   generate for (i = 0; i < Y_WIDTH; i = i + 1) begin : bits
+    (* keep *) S6_HALF half (.a(A_buf[i]), .b(B_buf[i]), .inv(BI), .y(S[i]));
     if (i == 0) begin : first
-      CARRY1 carry (.cyinit(CI), .s(X[i]), .di(A_buf[i]), .o(Y[i]), .cout(C[i+1]));
+      // the carry in takes the X pin, so DI of this bit comes from a LUT too
+      wire di;
+      (* keep *) S6_THROUGH through (.a(A_buf[i]), .y(di));
+      CARRY1 carry (.cyinit(CI), .s(S[i]), .di(di), .o(Y[i]), .cout(C[i+1]));
     end else begin : next
-      CARRY1 carry (.ci(C[i]), .s(X[i]), .di(A_buf[i]), .o(Y[i]), .cout(C[i+1]));
+      CARRY1 carry (.ci(C[i]), .s(S[i]), .di(A_buf[i]), .o(Y[i]), .cout(C[i+1]));
     end
     if (i < Y_WIDTH - 1) begin : inner
       assign CO[i] = Y[i+1] ^ X[i+1];
     end
   end endgenerate
 
-  CARRY1 top (.ci(C[Y_WIDTH]), .s(1'b0), .o(CO[Y_WIDTH-1]));
+  wire zero;
+  (* keep *) S6_ZERO none (.a(A_buf[0]), .y(zero));
+  CARRY1 top (.ci(C[Y_WIDTH]), .s(zero), .o(CO[Y_WIDTH-1]));
 endmodule

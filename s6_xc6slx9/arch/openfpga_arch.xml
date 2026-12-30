@@ -321,7 +321,9 @@
     <direct name="carry" circuit_model_name="direct_interc"/>
     <direct name="carrym" circuit_model_name="direct_interc"/>
     <direct name="dsp48a1_bcout" circuit_model_name="direct_interc"/>
+    <direct name="dsp48a1_bcout_rest" circuit_model_name="direct_interc"/>
     <direct name="dsp48a1_pcout" circuit_model_name="direct_interc"/>
+    <direct name="dsp48a1_pcout_rest" circuit_model_name="direct_interc"/>
     <direct name="dsp48a1_carryout" circuit_model_name="direct_interc"/>
   </direct_connection>
   <pb_type_annotations>

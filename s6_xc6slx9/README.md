@@ -19,9 +19,41 @@ for trying out the flow, not a description of any silicon.
 
 The real XC6SLX9 has 5720 LUT6: some of its tiles are missing, and are not here.
 
+## Synthesis
+
+`synthesis/synth_script.ys` infers these primitives from Verilog:
+
+| Primitive | Inferred from | Limits |
+|---|---|---|
+| LUT6 (two LUT5 by packing) | logic | |
+| `FD*`, `LD*`, with `_1` and `_INIT1` | registers and latches | |
+| `CARRY1` | `+`, `-`, comparisons | chains of 3 to 127 bits; others stay in LUTs |
+| `MUXF7`, `MUXF8` | functions of 7 and 8 inputs | |
+| `RAM64X1`, `RAM32X2` | memory with a clocked write and an unclocked read | one write port; no initial contents |
+| `RAM128X1`, `RAM256X1` | the same, 128 or 256 deep | one address for read and write |
+| `SRL32` | chain of 4 or more flip-flops without reset, also with a variable tap | rising edge, starts at 0; a variable tap up to 32 |
+| `RAMB16`, `RAMB8` | memory with a clocked read; widths 1 to 36, byte enables, the three write modes | no initial contents; output register not used |
+| `DSP48A1` | signed or unsigned multiply of 5 bits and more, with registers, pre-adder, post-adder, accumulator and cascades | synchronous reset only |
+
+**Cannot be inferred** (instantiate them):
+
+| Primitive or feature | Why |
+|---|---|
+| `SRL16X2` | two shift registers with one address share a LUT; Yosys finds them one bit at a time, so each takes an `SRL32` |
+| `AND2B1L`, `OR2L` | a latch used as a gate: no description in a design asks for it |
+| Output register of `RAMB16` and `RAMB8` (`REGCE`) | the memory pass maps one register stage; a second one stays in flip-flops |
+| Initial contents of RAM and ROM | the device has none: such a memory is built of LUTs and flip-flops |
+| Asynchronous reset in a `DSP48A1` | the device has none: the register stays outside the DSP |
+
+A pre-adder is taken into the DSP only when its sum is no wider than the other
+operand of the multiplier. Synthesis does not count the sites: a design with
+more than 16 multipliers or 32 block RAMs of 18 Kb fails in placement. A netlist
+that instantiates `CARRY1` or `MUXF7`/`MUXF8` itself has to follow the slice
+wiring, which synthesis does only for the ones it makes.
+
 ## Using the hard blocks
 
-No synthesis maps to them yet. A netlist instantiates them in EBLIF:
+A design may also instantiate them, in Verilog (`MODE` is a parameter) or EBLIF:
 
     .subckt RAMB16 clk=clk ena=... wea[0]=... addra[0]=... dia[0]=... doa[0]=...
     .param MODE 100100000000

@@ -27,6 +27,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SIZE, NAME = 64, "s6_clb_64x64"
+# longest carry chain synthesis makes: half a column of s6_xc6slx9
+MAX_CHAIN = 128
 NAME_XC6SLX9 = "s6_xc6slx9"
 
 # name, process, voltage, temperature, RC corner, dummy factors on the typical
@@ -202,6 +204,20 @@ def cell_sim(synth, slices):
     return "".join(text)
 
 
+def hard_cell_sim(hard):
+    """Black boxes of the block RAM and DSP primitives."""
+    ram, dsp = hard.ramb16(), hard.dsp48a1()
+    cells = [(p.model, *hard.primitive_ports(ram, p), 12) for p in ram.primitives if p.pb != "upper"]
+    cells.append(("DSP48A1", dsp.all_inputs(), dsp.all_outputs(), dsp.mode_bits))
+    text = []
+    for name, inputs, outputs, mode in cells:
+        ports = ["input clk"] + [f"{way} {f'[{w - 1}:0] ' if w > 1 else ''}{p}"
+                                 for way, found in (("input", inputs), ("output", outputs)) for p, w in found]
+        text.append(f"(* blackbox *)\nmodule {name} #(parameter [{mode - 1}:0] MODE = 0)\n  ({', '.join(ports)});\n"
+                    "endmodule\n")
+    return "".join(text)
+
+
 def yosys_script(synth):
     """The part of synth.py that a Yosys script can do alone: LUT6 and storage."""
     body = synth.script([], "${TOP_MODULE}", "${OUTPUT_BLIF}", "", "${YOSYS_FF_MAP_VERILOG}")
@@ -228,6 +244,107 @@ opt_clean -purge
 check -assert
 write_blif ${{OUTPUT_BLIF}}
 """
+
+
+# s6_xc6slx9 infers every primitive it can. The values ${...} are filled in by the
+# flow from the files of the package.
+YOSYS_XC6SLX9 = """# Synthesis for s6_xc6slx9: LUT6, flip-flops and latches, CARRY1, MUXF7/8,
+# RAM64X1/32X2/128X1/256X1, SRL32, RAMB8, RAMB16 and DSP48A1.
+read_verilog ${READ_VERILOG_OPTIONS} ${VERILOG_FILES}
+read_verilog -lib ${YOSYS_CELL_SIM_VERILOG}
+hierarchy -check -top ${TOP_MODULE}
+${CONSTRAINT_SYNTHESIS}
+
+proc
+flatten
+opt_expr
+opt_clean
+check
+opt -nodffe -nosdff
+fsm
+opt
+wreduce
+peepopt
+opt_clean
+# again: a registered sum left at its full width loses its sign extension when
+# xilinx_dsp packs the register into the DSP
+wreduce
+opt_clean
+
+# DSP48A1: Yosys works on a cell with the Xilinx ports, which has the name of the
+# one of the device, so that one is set aside meanwhile
+memory_dff
+chtype -map DSP48A1 $__S6_USER_DSP
+delete =DSP48A1
+read_verilog -lib -D S6_XILINX_STUB ${YOSYS_DSP_MAP_VERILOG}
+techmap -map +/mul2dsp.v -map +/xilinx/xc6s_dsp_map.v -D DSP_A_MAXWIDTH=18 -D DSP_B_MAXWIDTH=18 -D DSP_A_MINWIDTH=5 -D DSP_B_MINWIDTH=5 -D DSP_SIGNEDONLY=1 -D DSP_NAME=$__MUL18X18 ${YOSYS_DSP_MAP_PARAMETERS}
+select a:mul2dsp
+setattr -unset mul2dsp
+opt_expr -fine
+wreduce
+select -clear
+xilinx_dsp -family xc6s
+chtype -set $mul t:$__soft_mul
+select -set s6_cascade t:DSP48A1 %co:+[BCOUT] w:* %i %co:+[B] t:DSP48A1 %i
+setparam -set S6_B_CASCADE 1 @s6_cascade
+chtype -map DSP48A1 $__S6_XIL_DSP
+delete =DSP48A1
+read_verilog -lib -nooverwrite ${YOSYS_CELL_SIM_VERILOG}
+chtype -map $__S6_USER_DSP DSP48A1
+techmap -map ${YOSYS_DSP_MAP_VERILOG}
+
+# shift registers with a variable tap, then memories
+opt
+pmux2shiftx
+xilinx_srl -variable -minlen 4
+alumacc
+share
+opt
+memory -nomap
+opt_clean
+memory_libmap -lib ${YOSYS_BRAM_MAP_RULES}
+techmap -map ${YOSYS_BRAM_MAP_VERILOG}
+opt -fast -full
+memory_map
+opt -full
+
+# carry chains, then shift registers of fixed length
+techmap -map +/techmap.v -map ${YOSYS_ADDER_MAP_VERILOG}
+opt -fast
+xilinx_srl -fixed -minlen 4
+techmap -map ${YOSYS_BRAM_MAP_VERILOG}
+techmap
+opt -fast
+
+# storage, then LUTs; functions of 7 and 8 inputs take MUXF7 and MUXF8
+dfflegalize LEGALIZE
+techmap -map ${YOSYS_FF_MAP_VERILOG}
+opt -fast
+abc -luts 1,1,1,1,1,1,2,4
+opt_clean
+techmap -D S6_LUTS -map ${YOSYS_ADDER_MAP_VERILOG}
+opt_clean
+setundef -zero
+splitnets -ports -format __
+opt_clean -purge
+check -assert
+write_blif -param ${OUTPUT_BLIF}
+"""
+
+
+def yosys_xc6slx9(synth):
+    """The script, with the storage elements of yosys_script()."""
+    legalize = next(line for line in yosys_script(synth).splitlines() if line.startswith("dfflegalize "))
+    return YOSYS_XC6SLX9.replace("dfflegalize LEGALIZE", legalize)
+
+
+def adder_map(synth):
+    """The carry chain and, for the LUTs abc finds, the F7 and F8 multiplexers."""
+    return (f"`define S6_MIN_CHAIN {synth.MIN_CHAIN}\n`define S6_MAX_CHAIN {MAX_CHAIN}\n"
+            + (HERE / "s6_arith_map.v").read_text()
+            # applied at the end of the script, which defines S6_LUTS
+            + "`ifdef S6_LUTS\n" + (HERE / "s6_lut_map.v").read_text() + (HERE / "s6_carry_lut.v").read_text()
+            + "`endif\n")
 
 
 REFERENCE = """// an 8 bit counter with enable and reset, and the parity of its value
@@ -403,9 +520,41 @@ for trying out the flow, not a description of any silicon.
 
 The real XC6SLX9 has 5720 LUT6: some of its tiles are missing, and are not here.
 
+## Synthesis
+
+`synthesis/synth_script.ys` infers these primitives from Verilog:
+
+| Primitive | Inferred from | Limits |
+|---|---|---|
+| LUT6 (two LUT5 by packing) | logic | |
+| `FD*`, `LD*`, with `_1` and `_INIT1` | registers and latches | |
+| `CARRY1` | `+`, `-`, comparisons | chains of 3 to 127 bits; others stay in LUTs |
+| `MUXF7`, `MUXF8` | functions of 7 and 8 inputs | |
+| `RAM64X1`, `RAM32X2` | memory with a clocked write and an unclocked read | one write port; no initial contents |
+| `RAM128X1`, `RAM256X1` | the same, 128 or 256 deep | one address for read and write |
+| `SRL32` | chain of 4 or more flip-flops without reset, also with a variable tap | rising edge, starts at 0; a variable tap up to 32 |
+| `RAMB16`, `RAMB8` | memory with a clocked read; widths 1 to 36, byte enables, the three write modes | no initial contents; output register not used |
+| `DSP48A1` | signed or unsigned multiply of 5 bits and more, with registers, pre-adder, post-adder, accumulator and cascades | synchronous reset only |
+
+**Cannot be inferred** (instantiate them):
+
+| Primitive or feature | Why |
+|---|---|
+| `SRL16X2` | two shift registers with one address share a LUT; Yosys finds them one bit at a time, so each takes an `SRL32` |
+| `AND2B1L`, `OR2L` | a latch used as a gate: no description in a design asks for it |
+| Output register of `RAMB16` and `RAMB8` (`REGCE`) | the memory pass maps one register stage; a second one stays in flip-flops |
+| Initial contents of RAM and ROM | the device has none: such a memory is built of LUTs and flip-flops |
+| Asynchronous reset in a `DSP48A1` | the device has none: the register stays outside the DSP |
+
+A pre-adder is taken into the DSP only when its sum is no wider than the other
+operand of the multiplier. Synthesis does not count the sites: a design with
+more than 16 multipliers or 32 block RAMs of 18 Kb fails in placement. A netlist
+that instantiates `CARRY1` or `MUXF7`/`MUXF8` itself has to follow the slice
+wiring, which synthesis does only for the ones it makes.
+
 ## Using the hard blocks
 
-No synthesis maps to them yet. A netlist instantiates them in EBLIF:
+A design may also instantiate them, in Verilog (`MODE` is a parameter) or EBLIF:
 
     .subckt RAMB16 clk=clk ena=... wea[0]=... addra[0]=... dia[0]=... doa[0]=...
     .param MODE 100100000000
@@ -533,8 +682,15 @@ def build(index_html, int_json, openfpga, out, xc6slx9=False):
         for template in sorted((work / "tpl").glob("*.csv")):
             add("crr_sb_template", f"routing/templates/{template.name}", copy=template)
 
-    add("yosys_script", "synthesis/synth_script.ys", yosys_script(synth))
-    add("yosys_cell_sim", "synthesis/techlib/cell_sim.v", cell_sim(synth, slices))
+    add("yosys_script", "synthesis/synth_script.ys", yosys_xc6slx9(synth) if xc6slx9 else yosys_script(synth))
+    if xc6slx9:
+        add("yosys_adder_map", "synthesis/techlib/adder_map.v", adder_map(synth))
+        add("yosys_dsp_map", "synthesis/techlib/dsp_map.v", copy=HERE / "yosys/s6_dsp_map.v")
+        add("yosys_bram_rules", "synthesis/techlib/bram.txt", copy=HERE / "yosys/s6_mem.txt")
+        add("yosys_bram_map", "synthesis/techlib/bram_map.v", copy=HERE / "yosys/s6_mem_map.v")
+    add("yosys_cell_sim", "synthesis/techlib/cell_sim.v",
+        cell_sim(synth, slices)
+        + (hard_cell_sim(hard) + (HERE / "s6_carry_cells.v").read_text() if xc6slx9 else ""))
     add("yosys_ff_map", "synthesis/techlib/ff_map.v", synth.ff_map())
 
     corners = []
@@ -580,6 +736,8 @@ def build(index_html, int_json, openfpga, out, xc6slx9=False):
             "vpr_options": {"clock_modeling": "ideal", "constant_net_method": "route",
                             "absorb_buffer_luts": "off", "annotated_rr_graph": "on",
                             "remove_dangling_nodes": "off",
+                            # the hard blocks of a netlist carry parameters
+                            **({"circuit_format": "eblif"} if xc6slx9 else {}),
                             # VPR's analysis aborts while moving nets between the two
                             # tile pins of a LUT input; pb_pin_fixup below does that move
                             "skip_sync_clustering_and_routing_results": "on"},

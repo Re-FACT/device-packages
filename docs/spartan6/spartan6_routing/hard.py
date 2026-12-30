@@ -286,8 +286,15 @@ def vpr_block(block):
             f'{inner}</pb_type><interconnect>{wires}</interconnect></pb_type>')
 
 
-def direct_name(block, source_out):
-    return f"{block.name}_{source_out}"
+def cascade_directs(block):
+    """(direct name, source port, sink port, bit range) of every cascade. A bus is
+    two directs, bit 0 and the rest: VPR 9 makes no placement macro from a direct
+    of more than one bit, and would put a slice above the one that reads it."""
+    for source_in, source_out, width in block.cascades:
+        name = f"{block.name}_{source_out}"
+        yield name, source_out, source_in, "0:0"
+        if width > 1:
+            yield f"{name}_rest", source_out, source_in, f"{width - 1}:1"
 
 
 def layout(columns, rows):
@@ -310,12 +317,11 @@ def vpr_arch(text, columns, rows, blocks):
         text = g.sub_once("</tiles>", vpr_tile(block) + "</tiles>", text)
         text = g.sub_once("</complexblocklist>", vpr_block(block) + "</complexblocklist>", text)
         text = g.sub_once("</models>", vpr_models(block) + "</models>", text)
-        for source_in, source_out, width in block.cascades:
+        for name, source_out, source_in, bits in cascade_directs(block):
             # OpenFPGA wires only the first bit of a port given without its range
             text = g.sub_once("</directlist>",
-                              f'<direct name="{direct_name(block, source_out)}" '
-                              f'from_pin="{block.name}.{source_out}[{width - 1}:0]" '
-                              f'to_pin="{block.name}.{source_in}[{width - 1}:0]" x_offset="0" y_offset="{HEIGHT}" z_offset="0"/>'
+                              f'<direct name="{name}" from_pin="{block.name}.{source_out}[{bits}]" '
+                              f'to_pin="{block.name}.{source_in}[{bits}]" x_offset="0" y_offset="{HEIGHT}" z_offset="0"/>'
                               "</directlist>", text)
     # the channels run through the four-tall blocks
     return g.sub_once('tileable="true"', 'tileable="true" through_channel="true"', text)
@@ -418,9 +424,9 @@ def openfpga_arch(text, blocks, netlists):
     for block, netlist in zip(blocks, netlists):
         text = g.sub_once("</circuit_library>", circuit_model(block, netlist) + "</circuit_library>", text)
         text = g.sub_once("</pb_type_annotations>", annotations(block) + "</pb_type_annotations>", text)
-        for _, source_out, _ in block.cascades:
+        for name, *_ in cascade_directs(block):
             text = g.sub_once("</direct_connection>",
-                              f'<direct name="{direct_name(block, source_out)}" circuit_model_name="direct_interc"/>'
+                              f'<direct name="{name}" circuit_model_name="direct_interc"/>'
                               "</direct_connection>", text)
     return text
 

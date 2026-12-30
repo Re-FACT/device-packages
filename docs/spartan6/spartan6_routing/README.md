@@ -67,6 +67,16 @@ python3 -I check_logic.py ../prjcombine/interconnect_index.html int.json <OpenFP
 [check_synth.py](check_synth.py) checks it on the fabric with
 [synth_test.v](synth_test.v). It needs `yosys`.
 
+The script of the `s6_xc6slx9` package infers more, without `synth.py`: its
+maps are in [yosys/](yosys), [s6_arith_map.v](s6_arith_map.v) and
+[s6_lut_map.v](s6_lut_map.v). [check_synth_package.py](check_synth_package.py)
+synthesizes each design of [synth_designs/](synth_designs) with that script and
+simulates it on the programmed fabric:
+
+```bash
+python3 -I check_synth_package.py <package directory> ../prjcombine/interconnect_index.html int.json <OpenFPGA tree> <empty work directory>
+```
+
 ```bash
 python3 -I check_synth.py ../prjcombine/interconnect_index.html int.json <OpenFPGA tree> <empty work directory>
 ```
