@@ -390,8 +390,20 @@ with `--slicem`, and all three checks pass with `--mixed`.
 
 [make_package.py](spartan6_routing/make_package.py) builds the
 [s6_clb_64x64](../../s6_clb_64x64) device package: a 64 x 64 core with mixed
-columns and dummy timing. With `--xc6slx9` it builds
-[s6_xc6slx9](../../s6_xc6slx9), with block RAM and DSP columns.
+columns and dummy timing. With `--device <part>` it builds `s6_<part>`, with the
+block RAM and DSP columns and the rows that [devices.py](spartan6_routing/devices.py)
+reads from the database. [new_device.py](spartan6_routing/new_device.py) does that
+and the checks for a part in one step:
+
+| Package | Core grid | LUT6 | Block RAM | DSP48A1 | Real part: LUT6, block RAM, DSP |
+|---|---|---|---|---|---|
+| [s6_xc6slx9](../../s6_xc6slx9) | 15 x 64 | 6144 | 32 | 16 | 5720, 32, 16 |
+| [s6_xc6slx25](../../s6_xc6slx25) | 32 x 80 | 17280 | 60 | 40 | 15032, 52, 38 |
+| [s6_xc6slx45](../../s6_xc6slx45) | 36 x 128 | 30720 | 128 | 64 | 27288, 116, 58 |
+| [s6_xc6slx75](../../s6_xc6slx75) | 41 x 192 | 52224 | 192 | 144 | 46648, 172, 132 |
+| [s6_xc6slx100](../../s6_xc6slx100) | 55 x 192 | 69120 | 288 | 192 | 63288, 268, 180 |
+
+The real parts leave sites out of some columns; the models do not.
 
 #### Block RAM and DSP
 

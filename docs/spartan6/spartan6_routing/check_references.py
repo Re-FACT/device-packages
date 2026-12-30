@@ -4,7 +4,7 @@ the block RAM and the DSP (those two from make_hard_references.py).
 
     check_references.py sim <interconnect index.html> <int.json> <OpenFPGA tree with
                             build/> <empty work directory>
-    check_references.py package <package directory> [--record]
+    check_references.py package <package directory> [--record] [--jobs <n>]
 
 sim builds a small fabric with all column types for every netlist, checks that the packer used
 the feature, and simulates the programmed fabric against references/<name>.v.
@@ -137,6 +137,11 @@ def main(argv):
         only = argv[at + 1]
         del argv[at:at + 2]
     names = [only] if only else list(DESIGNS)
+    jobs_at_once = len(names)
+    if "--jobs" in argv:
+        at = argv.index("--jobs")
+        jobs_at_once = int(argv[at + 1])
+        del argv[at:at + 2]
     record = "--record" in argv
     argv = [a for a in argv if a != "--record"]
     mode, paths = argv[0], [Path(a).resolve() for a in argv[1:]]
@@ -165,7 +170,7 @@ def main(argv):
         names = [n for n in names if (package / "reference" / netlist(n).name).exists()]
         results = package / "reference/expected.json"
         expected = json.loads(results.read_text()) if results.exists() else {}
-        with concurrent.futures.ProcessPoolExecutor(len(names)) as pool:
+        with concurrent.futures.ProcessPoolExecutor(min(len(names), jobs_at_once)) as pool:
             jobs = {pool.submit(run_package, name, package): name for name in names}
             for job in concurrent.futures.as_completed(jobs):
                 name = jobs[job]

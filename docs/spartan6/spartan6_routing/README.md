@@ -116,6 +116,24 @@ PYTHONPATH=<Weft>/build/openfpga:<Weft>/python python3 check_references.py packa
 
 Add `--record` after a change that is meant to move the results.
 
+### Packages of Spartan-6 parts
+
+[new_device.py](new_device.py) makes `s6_<part>` in one step: it reads the columns
+and rows of the part from the database ([devices.py](devices.py)), builds the
+package, writes the checksums, checks it, and records the result of `counter8`.
+Nothing has to be edited for another part; `devices.py` prints those there are.
+
+```bash
+export PYTHONPATH=<Weft>/build/openfpga:<Weft>/python OPENFPGA_PYTHON_PATH=<Weft>/build/openfpga
+python3 devices.py
+python3 new_device.py xc6slx150 --openfpga <OpenFPGA tree>
+```
+
+Give it several parts to make them all, `--no-build` to stop after the check, and
+`--references` to record every netlist of `reference/` too. Run it again after a
+change of the generator; it prints what moved. The figures of the real part, which
+the README of the package compares with, are in `REAL` in `devices.py`.
+
 The cell's own testbench is
 [tb_s6_lut6.v](tb_s6_lut6.v):
 

@@ -41,7 +41,6 @@ TILES = {"M": "clbm", "L": "clb", "B": "ramb16", "D": "dsp48a1"}
 PRIMITIVE = {"ramb16": "RAMB16", "dsp48a1": "DSP48A1"}
 MODE_BITS = {"ramb16": 37, "dsp48a1": 13}   # of the circuit; a primitive's MODE is 12 or 13
 DATABASE = HERE.parent / "prjcombine/spartan6.txt"
-XC6SLX9 = "MLBMLDMLMLMLBML"
 
 
 def database_pins(path, tile):

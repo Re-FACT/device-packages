@@ -1,0 +1,385 @@
+{
+  "format_version": "1.0",
+  "name": "s6_xc6slx75",
+  "version": "0.1.0",
+  "description": "Spartan-6-like fabric with the columns of an XC6SLX75: logic, block RAM and DSP, dummy timing",
+  "license": "Apache-2.0",
+  "openfpga": {
+    "min_version": "1.3.17",
+    "max_version": null
+  },
+  "timing_units": {
+    "time": "ps",
+    "capacitance": "fF",
+    "resistance": "ohm"
+  },
+  "device": {
+    "layout": "41x192",
+    "lut_size": 6,
+    "channel_width": 112,
+    "bitstream": true,
+    "tags": [
+      "tileable",
+      "frac_lut",
+      "carry_chain",
+      "lutram",
+      "bram",
+      "dsp"
+    ]
+  },
+  "corners": {
+    "default": "tt_1p20v_25c_typ",
+    "analysis": [
+      "tt_1p20v_25c_typ",
+      "ss_1p14v_85c_cworst",
+      "ff_1p26v_0c_cbest"
+    ],
+    "list": [
+      {
+        "name": "tt_1p20v_25c_typ",
+        "process": "tt",
+        "voltage": 1.2,
+        "temperature": 25,
+        "rc": "typ"
+      },
+      {
+        "name": "ss_1p14v_85c_cworst",
+        "process": "ss",
+        "voltage": 1.14,
+        "temperature": 85,
+        "rc": "cworst"
+      },
+      {
+        "name": "ff_1p26v_0c_cbest",
+        "process": "ff",
+        "voltage": 1.26,
+        "temperature": 0,
+        "rc": "cbest"
+      }
+    ]
+  },
+  "files": [
+    {
+      "type": "vpr_arch",
+      "path": "arch/vpr_arch.xml"
+    },
+    {
+      "type": "x_cell_library",
+      "path": "arch/cell_library/verilog/dff.v",
+      "license": "MIT"
+    },
+    {
+      "type": "x_cell_library",
+      "path": "arch/cell_library/verilog/gpio.v",
+      "license": "MIT"
+    },
+    {
+      "type": "x_tech_model",
+      "path": "arch/tech/45nm.pm",
+      "license": "MIT"
+    },
+    {
+      "type": "x_cell_library",
+      "path": "arch/cell_library/verilog/s6_cell.v"
+    },
+    {
+      "type": "x_cell_library",
+      "path": "arch/cell_library/verilog/s6_dsp48a1_block.v"
+    },
+    {
+      "type": "x_cell_library",
+      "path": "arch/cell_library/verilog/s6_logic.v"
+    },
+    {
+      "type": "x_cell_library",
+      "path": "arch/cell_library/verilog/s6_mlut.v"
+    },
+    {
+      "type": "x_cell_library",
+      "path": "arch/cell_library/verilog/s6_ramb16_block.v"
+    },
+    {
+      "type": "openfpga_arch",
+      "path": "arch/openfpga_arch.xml"
+    },
+    {
+      "type": "bitstream_setting",
+      "path": "arch/bitstream_setting.xml"
+    },
+    {
+      "type": "simulation_setting",
+      "path": "arch/simulation_setting.xml",
+      "license": "MIT"
+    },
+    {
+      "type": "crr_sb_maps",
+      "path": "routing/sb_maps.yml"
+    },
+    {
+      "type": "crr_sb_template",
+      "path": "routing/templates/EMPTY.csv"
+    },
+    {
+      "type": "crr_sb_template",
+      "path": "routing/templates/clb.csv"
+    },
+    {
+      "type": "crr_sb_template",
+      "path": "routing/templates/clbm.csv"
+    },
+    {
+      "type": "crr_sb_template",
+      "path": "routing/templates/dsp48a1_0.csv"
+    },
+    {
+      "type": "crr_sb_template",
+      "path": "routing/templates/dsp48a1_1.csv"
+    },
+    {
+      "type": "crr_sb_template",
+      "path": "routing/templates/dsp48a1_2.csv"
+    },
+    {
+      "type": "crr_sb_template",
+      "path": "routing/templates/dsp48a1_3.csv"
+    },
+    {
+      "type": "crr_sb_template",
+      "path": "routing/templates/io.csv"
+    },
+    {
+      "type": "crr_sb_template",
+      "path": "routing/templates/ramb16_0.csv"
+    },
+    {
+      "type": "crr_sb_template",
+      "path": "routing/templates/ramb16_1.csv"
+    },
+    {
+      "type": "crr_sb_template",
+      "path": "routing/templates/ramb16_2.csv"
+    },
+    {
+      "type": "crr_sb_template",
+      "path": "routing/templates/ramb16_3.csv"
+    },
+    {
+      "type": "yosys_script",
+      "path": "synthesis/synth_script.ys"
+    },
+    {
+      "type": "yosys_adder_map",
+      "path": "synthesis/techlib/adder_map.v"
+    },
+    {
+      "type": "yosys_dsp_map",
+      "path": "synthesis/techlib/dsp_map.v"
+    },
+    {
+      "type": "yosys_bram_rules",
+      "path": "synthesis/techlib/bram.txt"
+    },
+    {
+      "type": "yosys_bram_map",
+      "path": "synthesis/techlib/bram_map.v"
+    },
+    {
+      "type": "yosys_cell_sim",
+      "path": "synthesis/techlib/cell_sim.v"
+    },
+    {
+      "type": "yosys_ff_map",
+      "path": "synthesis/techlib/ff_map.v"
+    },
+    {
+      "type": "timing_data",
+      "path": "corners/tt_1p20v_25c_typ/timing_data.json",
+      "corner": "tt_1p20v_25c_typ"
+    },
+    {
+      "type": "timing_data",
+      "path": "corners/ss_1p14v_85c_cworst/timing_data.json",
+      "corner": "ss_1p14v_85c_cworst"
+    },
+    {
+      "type": "timing_data",
+      "path": "corners/ff_1p26v_0c_cbest/timing_data.json",
+      "corner": "ff_1p26v_0c_cbest"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/counter8.v"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/carry.blif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/ff.blif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/ff_pair.blif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/gate_latch.blif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/latch.blif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/lut5x2.blif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/lut6.blif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/lutram.blif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/muxf7.blif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/muxf8.blif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/ram128.blif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/ram256.blif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/srl.blif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/bram_mixed.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/bram_no_change.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/bram_outreg.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/bram_pair.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/bram_read_first.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/bram_split.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/bram_x1.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/bram_x18.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/bram_x2.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/bram_x36.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/bram_x4.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/bram_x9.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/dsp_cascade.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/dsp_mac.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/dsp_mult.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/dsp_opmode.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/dsp_pipeline.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/dsp_preadd.eblif"
+    },
+    {
+      "type": "x_notice",
+      "path": "NOTICE"
+    }
+  ],
+  "flow_defaults": {
+    "vpr_options": {
+      "clock_modeling": "ideal",
+      "constant_net_method": "route",
+      "absorb_buffer_luts": "off",
+      "annotated_rr_graph": "on",
+      "remove_dangling_nodes": "off",
+      "circuit_format": "eblif",
+      "skip_sync_clustering_and_routing_results": "on"
+    },
+    "bitstream": {
+      "link_options": [
+        "--sort_gsb_chan_node_in_edges"
+      ],
+      "fixups": [
+        "pb_pin_fixup",
+        "lut_truth_table_fixup"
+      ],
+      "fabric_options": [
+        "--compress_routing"
+      ]
+    }
+  },
+  "reference": {
+    "design": "reference/counter8.v",
+    "top": "counter8",
+    "expected": {
+      "bitstreams": {
+        "build_bitstream": "e517ecaad46527a0e82ec2183680856ca0a56b914726e78cc20001f95efe6ed1"
+      },
+      "channel_width": 112,
+      "critical_path_delay_ns": 1.75427,
+      "fmax_mhz": 570.039,
+      "wirelength": 148,
+      "netlist_blocks": {
+        "io": 12,
+        "clb": 3,
+        "clbm": 0,
+        "ramb16": 0,
+        "dsp48a1": 0
+      }
+    }
+  }
+}
