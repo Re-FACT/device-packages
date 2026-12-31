@@ -80,6 +80,7 @@ OPENFPGA_COMMENTS = [
 ]
 
 
+HARD_BLOCKS = ("ramb16", "dsp48a1")        # tiles with timing values of their own
 HARD_VPR_COMMENTS = [
     ('<model name="s6_bram">', 0, "Physical block RAM site"),
     ('<model name="RAMB16">', 0, "18 Kb true dual port block RAM; configured by the netlist parameter MODE"),
@@ -123,7 +124,7 @@ def variable_name(tag, block, port, attribute):
     if tag == "switch":
         base = {"0": "sb_mux", "ipin_cblock": "cb_mux"}[port]
         return {"Tdel": f"{base}_T", "R": f"{base}_R", "Cin": f"{base}_in_C", "Cout": f"{base}_out_C"}[attribute]
-    if block.startswith(("ramb16", "dsp48a1")):
+    if block.startswith(HARD_BLOCKS):
         kind = block.split("/")[0]
         return f"{kind}_setup_T" if tag == "T_setup" else f"{kind}_clk_to_q_T"
     if tag == "segment":
@@ -176,7 +177,7 @@ def parameterize(arch):
                 blocks.pop()
             elif not empty:
                 name = given["name"]
-                blocks.append(f"{blocks[-1]}/{name}" if blocks and blocks[-1] in ("ramb16", "dsp48a1") else name)
+                blocks.append(f"{blocks[-1]}/{name}" if blocks and blocks[-1] in HARD_BLOCKS else name)
         names = {"switch": ("Tdel", "R", "Cin", "Cout"), "segment": ("Rmetal", "Cmetal"),
                  "delay_constant": ("max", "min"), "T_setup": ("value",), "T_hold": ("value",),
                  "T_clock_to_Q": ("max", "min")}.get(tag, ())
@@ -210,6 +211,11 @@ def hard_cell_sim(hard):
     ram, dsp = hard.ramb16(), hard.dsp48a1()
     cells = [(p.model, *hard.primitive_ports(ram, p), 12) for p in ram.primitives if p.pb != "upper"]
     cells.append(("DSP48A1", dsp.all_inputs(), dsp.all_outputs(), dsp.mode_bits))
+    return mode_cells(cells)
+
+
+def mode_cells(cells):
+    """Black boxes with a parameter MODE: (name, inputs, outputs, bits of MODE)."""
     text = []
     for name, inputs, outputs, mode in cells:
         ports = ["input clk"] + [f"{way} {f'[{w - 1}:0] ' if w > 1 else ''}{p}"
@@ -556,7 +562,7 @@ A design may also instantiate them, in Verilog (`MODE` is a parameter) or EBLIF:
     .param MODE 100100000000
 
 Every input has to be driven, by a constant if it is not used: an unused routing
-multiplexer reads 1. `clk` is the one global clock. `MODE`, first bit first:
+multiplexer reads 0. `clk` is the one global clock. `MODE`, first bit first:
 
 | `RAMB16` bits | Meaning |
 |---|---|

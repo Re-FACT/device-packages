@@ -14,7 +14,7 @@ pb_pin_fixup only corrects the pins of a tile's bottom row, so a net the router
 moves to the other pin of an upper row is lost in the bitstream. Bounces and the
 block's own outputs as mux inputs are left out. Every clock pin is the one
 global clock. A design must drive every input of a block: an unused routing mux
-reads 1.
+reads 0.
 
 A block RAM site is one RAMB16 or two RAMB8, one on each 9 Kb half with that
 half's pins. The database gives the pins of the halves, not how a 16 Kb port
@@ -41,11 +41,24 @@ TILES = {"M": "clbm", "L": "clb", "B": "ramb16", "D": "dsp48a1"}
 PRIMITIVE = {"ramb16": "RAMB16", "dsp48a1": "DSP48A1"}
 MODE_BITS = {"ramb16": 37, "dsp48a1": 13}   # of the circuit; a primitive's MODE is 12 or 13
 DATABASE = HERE.parent / "prjcombine/spartan6.txt"
+# another family (docs/spartan7) sets these too: the input wires a block can have, and
+# the files of the circuit of a block, the top module last
+INPUT_KINDS = ("IMUX_LOGICIN", "IMUX_SR")
+SOURCES = {"ramb16": [HERE / f"s6_{c}.v" for c in ("ramb16", "ramb8", "bram")], "dsp48a1": [HERE / "s6_dsp48a1.v"]}
+
+
+def mux_name(kind, number):
+    """The mux behind an input wire of a block."""
+    return f"{kind}[{number}]"
 
 
 def database_pins(path, tile):
     """{(bel, pin): (row, mux kind, number)} of a tile class of the database."""
-    lines = Path(path).read_text().split("\n")
+    return read_pins(Path(path).read_text(), tile)
+
+
+def read_pins(text, tile):
+    lines = text.split("\n")
     start = next(i for i, line in enumerate(lines) if line.strip() == f"tile_class {tile} {{")
     depth, bel, pins = 0, None, {}
     for line in lines[start:]:
@@ -357,8 +370,8 @@ def row_templates(block, model, muxes, out):
                 templates[row].output(f"{block.name}.{port}[{bit}]", g.start_column(wire))
     used = collections.Counter()
     for signal, _, _, (row, kind, number) in block.signals():
-        assert kind in ("IMUX_LOGICIN", "IMUX_SR"), (block.name, signal, kind)
-        sources = [s for s in sorted(model._sources(muxes[f"{kind}[{number}]"], "hard block pin"), key=str)
+        assert kind in INPUT_KINDS, (block.name, signal, kind)
+        sources = [s for s in sorted(model._sources(muxes[mux_name(kind, number)], "hard block pin"), key=str)
                    if s[0] not in ("out", "bounce") and not g.unreachable(s)]
         # the side whose channel the mux hears more, by the wires per pin of the row
         heard = {side: sum(s[0] in g.PIN_CHANNEL[side] for s in sources) for side in ("top", "right")}
@@ -377,9 +390,8 @@ def row_templates(block, model, muxes, out):
 
 def block_netlist(block):
     """The circuit of the block: its cell, with the fabric's one clock."""
-    cells = ("ramb16", "ramb8", "bram") if block.primitives else (block.name,)
-    cell = "".join((HERE / f"s6_{c}.v").read_text() for c in cells)
-    top = cells[-1]
+    cell = "".join(source.read_text() for source in SOURCES[block.name])
+    top = SOURCES[block.name][-1].stem.split("_", 1)[1]
     ports = [f"input [0:0] clk", "input [0:0] gsr"]
     ports += [f"input [0:{w - 1}] {p}" for p, w in block.all_inputs()]
     ports += [f"output [0:{w - 1}] {p}" for p, w in block.all_outputs()]
