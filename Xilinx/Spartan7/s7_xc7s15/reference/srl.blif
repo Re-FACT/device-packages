@@ -1,0 +1,24 @@
+# Shift registers: two SRL32 chained through q31 into 64 bits, and an SRL16X2.
+.model srl
+.inputs clk a0 a1 a2 a3 a4 d0 d1 ce
+.outputs t0 t1 last u0 u1 r0
+.subckt SRL32 a[0]=a0 a[1]=a1 a[2]=a2 a[3]=a3 a[4]=a4 d=d0 ce=ce clk=clk q=t0 q31=link
+.subckt SRL32 a[0]=a0 a[1]=a1 a[2]=a2 a[3]=a3 a[4]=a4 d=link ce=ce clk=clk q=t1 q31=last
+.subckt SRL16X2 a[0]=a0 a[1]=a1 a[2]=a2 a[3]=a3 d1=d0 d2=d1 ce=ce clk=clk q1=u0 q2=u1
+.subckt FD d=t1 clk=clk q=r0
+.end
+.model FD
+.inputs d clk
+.outputs q
+.blackbox
+.end
+.model SRL32
+.inputs a[0] a[1] a[2] a[3] a[4] d ce clk
+.outputs q q31
+.blackbox
+.end
+.model SRL16X2
+.inputs a[0] a[1] a[2] a[3] d1 d2 ce clk
+.outputs q1 q2
+.blackbox
+.end

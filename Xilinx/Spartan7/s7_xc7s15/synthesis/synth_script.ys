@@ -1,0 +1,55 @@
+# Synthesis for s7_xc7s15: LUT6, flip-flops and latches, CARRY1, MUXF7/8,
+# RAM64X1/32X2/128X1/256X1 and SRL32. No block RAM or DSP yet.
+read_verilog ${READ_VERILOG_OPTIONS} ${VERILOG_FILES}
+read_verilog -lib ${YOSYS_CELL_SIM_VERILOG}
+hierarchy -check -top ${TOP_MODULE}
+${CONSTRAINT_SYNTHESIS}
+
+proc
+flatten
+opt_expr
+opt_clean
+check
+opt -nodffe -nosdff
+fsm
+opt
+wreduce
+peepopt
+opt_clean
+
+# shift registers with a variable tap, then memories
+opt
+pmux2shiftx
+xilinx_srl -variable -minlen 4
+alumacc
+share
+opt
+memory -nomap
+opt_clean
+memory_libmap -lib ${YOSYS_BRAM_MAP_RULES}
+techmap -map ${YOSYS_BRAM_MAP_VERILOG}
+opt -fast -full
+memory_map
+opt -full
+
+# carry chains, then shift registers of fixed length
+techmap -map +/techmap.v -map ${YOSYS_ADDER_MAP_VERILOG}
+opt -fast
+xilinx_srl -fixed -minlen 4
+techmap -map ${YOSYS_BRAM_MAP_VERILOG}
+techmap
+opt -fast
+
+# storage, then LUTs; functions of 7 and 8 inputs take MUXF7 and MUXF8
+dfflegalize -cell $_DFF_?_ 01 -cell $_DFFE_?P_ 01 -cell $_SDFF_?P?_ 01 -cell $_SDFFE_?P?P_ 01 -cell $_DFF_?P?_ 01 -cell $_DFFE_?P?P_ 01 -cell $_DLATCH_?_ 01 -cell $_DLATCH_?P?_ 01
+techmap -map ${YOSYS_FF_MAP_VERILOG}
+opt -fast
+abc -luts 1,1,1,1,1,1,2,4
+opt_clean
+techmap -D S7_LUTS -map ${YOSYS_ADDER_MAP_VERILOG}
+opt_clean
+setundef -zero
+splitnets -ports -format __
+opt_clean -purge
+check -assert
+write_blif -param ${OUTPUT_BLIF}

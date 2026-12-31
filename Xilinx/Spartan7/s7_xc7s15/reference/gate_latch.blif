@@ -1,0 +1,23 @@
+# AND2B1L (d and not sr) and OR2L (d or sr): a latch held open used as a gate.
+.model gate_latch
+.inputs clk d0 d1 rs0 rs1
+.outputs q0 q1 r0
+.subckt AND2B1L d=d0 sr=rs0 q=q0
+.subckt OR2L d=d1 sr=rs1 q=q1
+.subckt FD d=q0 clk=clk q=r0
+.end
+.model FD
+.inputs d clk
+.outputs q
+.blackbox
+.end
+.model AND2B1L
+.inputs d sr
+.outputs q
+.blackbox
+.end
+.model OR2L
+.inputs d sr
+.outputs q
+.blackbox
+.end
