@@ -1,0 +1,34 @@
+# Deep distributed RAM: 1 x 256 x 1, single port. One RAM256X1 per LUT, read through
+# MUXF7 and MUXF8; the position of each LUT sets the upper address that writes it.
+.model ram256
+.inputs clk a0 a1 a2 a3 a4 a5 a6 a7 d0 we
+.outputs q0 r0
+.subckt RAM256X1 a[0]=a0 a[1]=a1 a[2]=a2 a[3]=a3 a[4]=a4 a[5]=a5 wa[0]=a0 wa[1]=a1 wa[2]=a2 wa[3]=a3 wa[4]=a4 wa[5]=a5 wa7=a6 wa8=a7 d=d0 we=we clk=clk o=m0_0
+.subckt RAM256X1 a[0]=a0 a[1]=a1 a[2]=a2 a[3]=a3 a[4]=a4 a[5]=a5 wa[0]=a0 wa[1]=a1 wa[2]=a2 wa[3]=a3 wa[4]=a4 wa[5]=a5 wa7=a6 wa8=a7 d=d0 we=we clk=clk o=m0_1
+.subckt RAM256X1 a[0]=a0 a[1]=a1 a[2]=a2 a[3]=a3 a[4]=a4 a[5]=a5 wa[0]=a0 wa[1]=a1 wa[2]=a2 wa[3]=a3 wa[4]=a4 wa[5]=a5 wa7=a6 wa8=a7 d=d0 we=we clk=clk o=m0_2
+.subckt RAM256X1 a[0]=a0 a[1]=a1 a[2]=a2 a[3]=a3 a[4]=a4 a[5]=a5 wa[0]=a0 wa[1]=a1 wa[2]=a2 wa[3]=a3 wa[4]=a4 wa[5]=a5 wa7=a6 wa8=a7 d=d0 we=we clk=clk o=m0_3
+.subckt MUXF7 i0=m0_0 i1=m0_1 s=a6 o=l0
+.subckt MUXF7 i0=m0_2 i1=m0_3 s=a6 o=h0
+.subckt MUXF8 i0=l0 i1=h0 s=a7 o=q0
+.subckt FD d=q0 clk=clk q=r0
+.end
+.model RAM256X1
+.inputs a[0] a[1] a[2] a[3] a[4] a[5] wa[0] wa[1] wa[2] wa[3] wa[4] wa[5] wa7 wa8 d we clk
+.outputs o
+.blackbox
+.end
+.model MUXF7
+.inputs i0 i1 s
+.outputs o
+.blackbox
+.end
+.model MUXF8
+.inputs i0 i1 s
+.outputs o
+.blackbox
+.end
+.model FD
+.inputs d clk
+.outputs q
+.blackbox
+.end

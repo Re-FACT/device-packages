@@ -1,0 +1,578 @@
+{
+  "carry": {
+    "bitstreams": {
+      "build_bitstream": "c23439a728b795833834c7b406ee558ef04b25cbc513760f17943d132638c69e"
+    },
+    "channel_width": 192,
+    "critical_path_delay_ns": 1.77552,
+    "fmax_mhz": 563.217,
+    "wirelength": 154,
+    "netlist_blocks": {
+      "io": 29,
+      "clb": 4,
+      "clbm": 0,
+      "ramb36": 0,
+      "dsp48e1": 0
+    }
+  },
+  "dsp_cascade": {
+    "bitstreams": {
+      "build_bitstream": "34ffe97f64eea6994a462a98ec16f9fdea3e1871eb40a454d60ca1b46e2ad3ff"
+    },
+    "channel_width": 192,
+    "critical_path_delay_ns": 1.78857,
+    "fmax_mhz": 559.105,
+    "wirelength": 895,
+    "netlist_blocks": {
+      "io": 79,
+      "clb": 1,
+      "clbm": 0,
+      "ramb36": 0,
+      "dsp48e1": 2
+    }
+  },
+  "dsp_logic": {
+    "bitstreams": {
+      "build_bitstream": "27b9f806a5b8a78b559d34b982fbffcde1e35add001ddac972abb55131cc17d2"
+    },
+    "channel_width": 192,
+    "critical_path_delay_ns": 1.58858,
+    "fmax_mhz": 629.495,
+    "wirelength": 1281,
+    "netlist_blocks": {
+      "io": 149,
+      "clb": 1,
+      "clbm": 0,
+      "ramb36": 0,
+      "dsp48e1": 1
+    }
+  },
+  "dsp_mac": {
+    "bitstreams": {
+      "build_bitstream": "6895c529990e27a95a9672ea819b1e825bd888ea37b14cb53ad38a7c4dda912f"
+    },
+    "channel_width": 192,
+    "critical_path_delay_ns": 1.58082,
+    "fmax_mhz": 632.583,
+    "wirelength": 527,
+    "netlist_blocks": {
+      "io": 71,
+      "clb": 1,
+      "clbm": 0,
+      "ramb36": 0,
+      "dsp48e1": 1
+    }
+  },
+  "dsp_mult": {
+    "bitstreams": {
+      "build_bitstream": "b97f9217c9adaa8085f156f1adefad5353481d2adf4dc3eb5aa90c9a7bd991dd"
+    },
+    "channel_width": 192,
+    "critical_path_delay_ns": 1.57849,
+    "fmax_mhz": 633.517,
+    "wirelength": 584,
+    "netlist_blocks": {
+      "io": 87,
+      "clb": 1,
+      "clbm": 0,
+      "ramb36": 0,
+      "dsp48e1": 1
+    }
+  },
+  "dsp_pattern": {
+    "bitstreams": {
+      "build_bitstream": "316ad38a661bce12453a4d42a654c0c77499ef377f4c44b9527d109fc3ef68dd"
+    },
+    "channel_width": 192,
+    "critical_path_delay_ns": 1.46953,
+    "fmax_mhz": 680.491,
+    "wirelength": 69,
+    "netlist_blocks": {
+      "io": 10,
+      "clb": 1,
+      "clbm": 0,
+      "ramb36": 0,
+      "dsp48e1": 1
+    }
+  },
+  "dsp_pipeline": {
+    "bitstreams": {
+      "build_bitstream": "efee5072b87d25695fc399aaacbdb16539f99ffbaf57eae069612e617692bbc3"
+    },
+    "channel_width": 192,
+    "critical_path_delay_ns": 1.60187,
+    "fmax_mhz": 624.27,
+    "wirelength": 897,
+    "netlist_blocks": {
+      "io": 99,
+      "clb": 1,
+      "clbm": 0,
+      "ramb36": 0,
+      "dsp48e1": 1
+    }
+  },
+  "dsp_preadd": {
+    "bitstreams": {
+      "build_bitstream": "ebe49a19cc1a79327affade77ed69c77adde8809f7d29c9393611130d808144e"
+    },
+    "channel_width": 192,
+    "critical_path_delay_ns": 1.58952,
+    "fmax_mhz": 629.122,
+    "wirelength": 1577,
+    "netlist_blocks": {
+      "io": 164,
+      "clb": 1,
+      "clbm": 0,
+      "ramb36": 0,
+      "dsp48e1": 1
+    }
+  },
+  "dsp_simd": {
+    "bitstreams": {
+      "build_bitstream": "17966bc6c9781b58fec20b5e957b8653172e4f044941648b62400b357a322fb3"
+    },
+    "channel_width": 192,
+    "critical_path_delay_ns": 1.72375,
+    "fmax_mhz": 580.131,
+    "wirelength": 2096,
+    "netlist_blocks": {
+      "io": 197,
+      "clb": 1,
+      "clbm": 0,
+      "ramb36": 0,
+      "dsp48e1": 1
+    }
+  },
+  "dsp_wide": {
+    "bitstreams": {
+      "build_bitstream": "2ff7c5396c007c6155560de8603dcab3f76d16a4e0b4822c940cec84e46d87f1"
+    },
+    "channel_width": 192,
+    "critical_path_delay_ns": 1.70528,
+    "fmax_mhz": 586.413,
+    "wirelength": 2127,
+    "netlist_blocks": {
+      "io": 205,
+      "clb": 1,
+      "clbm": 0,
+      "ramb36": 0,
+      "dsp48e1": 1
+    }
+  },
+  "ff": {
+    "bitstreams": {
+      "build_bitstream": "79c8ecd2fdb54e62e8bc68103db171fafbe862ecce2259828369d463d0028444"
+    },
+    "channel_width": 192,
+    "critical_path_delay_ns": 0.481074,
+    "fmax_mhz": 2078.68,
+    "wirelength": 60,
+    "netlist_blocks": {
+      "io": 19,
+      "clb": 5,
+      "clbm": 0,
+      "ramb36": 0,
+      "dsp48e1": 0
+    }
+  },
+  "ff_pair": {
+    "bitstreams": {
+      "build_bitstream": "fa7863b4a558064211aa5f68de8413118358a5bfb3c933c9582e3afa8c39c2c4"
+    },
+    "channel_width": 192,
+    "critical_path_delay_ns": 1.10755,
+    "fmax_mhz": 902.897,
+    "wirelength": 116,
+    "netlist_blocks": {
+      "io": 19,
+      "clb": 1,
+      "clbm": 0,
+      "ramb36": 0,
+      "dsp48e1": 0
+    }
+  },
+  "gate_latch": {
+    "bitstreams": {
+      "build_bitstream": "090178933fa7e3349ba5301194d116ee76fb565629f5121c382e7580b81ce1f5"
+    },
+    "channel_width": 192,
+    "critical_path_delay_ns": 0.981348,
+    "fmax_mhz": 1019.01,
+    "wirelength": 21,
+    "netlist_blocks": {
+      "io": 8,
+      "clb": 2,
+      "clbm": 0,
+      "ramb36": 0,
+      "dsp48e1": 0
+    }
+  },
+  "latch": {
+    "bitstreams": {
+      "build_bitstream": "b467d1ccfd858a27e3dd55e90a82bc958e03bbcb7f8ba039a3d9a64945bc09c2"
+    },
+    "channel_width": 192,
+    "critical_path_delay_ns": 0.561946,
+    "fmax_mhz": 1779.53,
+    "wirelength": 45,
+    "netlist_blocks": {
+      "io": 13,
+      "clb": 3,
+      "clbm": 0,
+      "ramb36": 0,
+      "dsp48e1": 0
+    }
+  },
+  "lut5x2": {
+    "bitstreams": {
+      "build_bitstream": "c98bf146f1d7cbe53430da10adc118076668a219ab199c9371719492795106ac"
+    },
+    "channel_width": 192,
+    "critical_path_delay_ns": 1.18301,
+    "fmax_mhz": 845.303,
+    "wirelength": 85,
+    "netlist_blocks": {
+      "io": 18,
+      "clb": 1,
+      "clbm": 0,
+      "ramb36": 0,
+      "dsp48e1": 0
+    }
+  },
+  "lut6": {
+    "bitstreams": {
+      "build_bitstream": "716ac52eced67b7e67a741b1262db6f756459c5210ccb9f541bfd5e596e5ede9"
+    },
+    "channel_width": 192,
+    "critical_path_delay_ns": 1.06465,
+    "fmax_mhz": 939.278,
+    "wirelength": 73,
+    "netlist_blocks": {
+      "io": 18,
+      "clb": 1,
+      "clbm": 0,
+      "ramb36": 0,
+      "dsp48e1": 0
+    }
+  },
+  "lutram": {
+    "bitstreams": {
+      "build_bitstream": "0c0ab2058e0e2269a17aad3c18e7a4fd11785f7c7f8af313e710dd26a5ff18d3"
+    },
+    "channel_width": 192,
+    "critical_path_delay_ns": 1.11646,
+    "fmax_mhz": 895.689,
+    "wirelength": 110,
+    "netlist_blocks": {
+      "io": 21,
+      "clb": 0,
+      "clbm": 1,
+      "ramb36": 0,
+      "dsp48e1": 0
+    }
+  },
+  "muxf7": {
+    "bitstreams": {
+      "build_bitstream": "9a95357d52a39482110268cca72340acb1da2ef95887a83759f8d0b0ccea54f9"
+    },
+    "channel_width": 192,
+    "critical_path_delay_ns": 1.24826,
+    "fmax_mhz": 801.117,
+    "wirelength": 87,
+    "netlist_blocks": {
+      "io": 15,
+      "clb": 1,
+      "clbm": 0,
+      "ramb36": 0,
+      "dsp48e1": 0
+    }
+  },
+  "muxf8": {
+    "bitstreams": {
+      "build_bitstream": "2c2aa350c52ebca82e183c95305d50412ba996a73cbb6b0ac24b3387ab335801"
+    },
+    "channel_width": 192,
+    "critical_path_delay_ns": 1.22696,
+    "fmax_mhz": 815.025,
+    "wirelength": 88,
+    "netlist_blocks": {
+      "io": 23,
+      "clb": 1,
+      "clbm": 0,
+      "ramb36": 0,
+      "dsp48e1": 0
+    }
+  },
+  "ram128": {
+    "bitstreams": {
+      "build_bitstream": "b290fa0b33d572dbda5c193254f8ba200a417147485c3af4973faf3f67f60a33"
+    },
+    "channel_width": 192,
+    "critical_path_delay_ns": 1.13419,
+    "fmax_mhz": 881.689,
+    "wirelength": 108,
+    "netlist_blocks": {
+      "io": 14,
+      "clb": 0,
+      "clbm": 2,
+      "ramb36": 0,
+      "dsp48e1": 0
+    }
+  },
+  "ram18_pair": {
+    "bitstreams": {
+      "build_bitstream": "f8cfc465a592c796299b6c28f2a94dc765f92b46b953345766b922e8f9354ac5"
+    },
+    "channel_width": 192,
+    "critical_path_delay_ns": 1.57677,
+    "fmax_mhz": 634.207,
+    "wirelength": 1035,
+    "netlist_blocks": {
+      "io": 147,
+      "clb": 2,
+      "clbm": 0,
+      "ramb36": 2,
+      "dsp48e1": 0
+    }
+  },
+  "ram18_x1": {
+    "bitstreams": {
+      "build_bitstream": "3a1d789b7eedede5cbc0f8c903a46dc37d539f713555969207db6705a5f9f31d"
+    },
+    "channel_width": 192,
+    "critical_path_delay_ns": 1.44669,
+    "fmax_mhz": 691.235,
+    "wirelength": 97,
+    "netlist_blocks": {
+      "io": 21,
+      "clb": 1,
+      "clbm": 0,
+      "ramb36": 1,
+      "dsp48e1": 0
+    }
+  },
+  "ram18_x9_x36": {
+    "bitstreams": {
+      "build_bitstream": "b5d428806fe13350c0cc89f39f7d0e5ac8b7f250d9fb02ca63d316daf12eacef"
+    },
+    "channel_width": 192,
+    "critical_path_delay_ns": 1.57428,
+    "fmax_mhz": 635.209,
+    "wirelength": 405,
+    "netlist_blocks": {
+      "io": 58,
+      "clb": 1,
+      "clbm": 0,
+      "ramb36": 1,
+      "dsp48e1": 0
+    }
+  },
+  "ram256": {
+    "bitstreams": {
+      "build_bitstream": "81661f5d2b7211637222a0a70d7cb363dff6c031aa10e4dcc6d0945ba808267a"
+    },
+    "channel_width": 192,
+    "critical_path_delay_ns": 1.3021,
+    "fmax_mhz": 767.99,
+    "wirelength": 87,
+    "netlist_blocks": {
+      "io": 13,
+      "clb": 0,
+      "clbm": 1,
+      "ramb36": 0,
+      "dsp48e1": 0
+    }
+  },
+  "ram36_x1": {
+    "bitstreams": {
+      "build_bitstream": "fcdc2a2f532f10d4ea08fe847ecb609e84db207acf8a87c37019675c6e2b97bc"
+    },
+    "channel_width": 192,
+    "critical_path_delay_ns": 1.27853,
+    "fmax_mhz": 782.148,
+    "wirelength": 109,
+    "netlist_blocks": {
+      "io": 21,
+      "clb": 1,
+      "clbm": 0,
+      "ramb36": 1,
+      "dsp48e1": 0
+    }
+  },
+  "ram36_x18": {
+    "bitstreams": {
+      "build_bitstream": "8a60bddd1e70617490861df876f285962ccad91576696a18da2f91af7be85861"
+    },
+    "channel_width": 192,
+    "critical_path_delay_ns": 1.57668,
+    "fmax_mhz": 634.244,
+    "wirelength": 626,
+    "netlist_blocks": {
+      "io": 91,
+      "clb": 1,
+      "clbm": 0,
+      "ramb36": 1,
+      "dsp48e1": 0
+    }
+  },
+  "ram36_x2": {
+    "bitstreams": {
+      "build_bitstream": "7d0572865a406a7dc843697577aaa3eb5e9333177563990588456cac7c91a2fb"
+    },
+    "channel_width": 192,
+    "critical_path_delay_ns": 1.38795,
+    "fmax_mhz": 720.488,
+    "wirelength": 131,
+    "netlist_blocks": {
+      "io": 25,
+      "clb": 1,
+      "clbm": 0,
+      "ramb36": 1,
+      "dsp48e1": 0
+    }
+  },
+  "ram36_x36": {
+    "bitstreams": {
+      "build_bitstream": "6c97fd707b944997792b19885ecab5511cb49cde403cba00e5969c639abafbba"
+    },
+    "channel_width": 192,
+    "critical_path_delay_ns": 1.60878,
+    "fmax_mhz": 621.588,
+    "wirelength": 1548,
+    "netlist_blocks": {
+      "io": 167,
+      "clb": 1,
+      "clbm": 0,
+      "ramb36": 1,
+      "dsp48e1": 0
+    }
+  },
+  "ram36_x4": {
+    "bitstreams": {
+      "build_bitstream": "dc0105f9f9ebeb29c744b8089d47e40885522be344cfdaf2b6e2b3d78c8b9b5d"
+    },
+    "channel_width": 192,
+    "critical_path_delay_ns": 1.46538,
+    "fmax_mhz": 682.417,
+    "wirelength": 194,
+    "netlist_blocks": {
+      "io": 33,
+      "clb": 1,
+      "clbm": 0,
+      "ramb36": 1,
+      "dsp48e1": 0
+    }
+  },
+  "ram36_x72": {
+    "bitstreams": {
+      "build_bitstream": "87edb589256d748aeaec1579c73fa1359797159023a40136c71eeca52aea91ef"
+    },
+    "channel_width": 192,
+    "critical_path_delay_ns": 1.61346,
+    "fmax_mhz": 619.787,
+    "wirelength": 1456,
+    "netlist_blocks": {
+      "io": 162,
+      "clb": 1,
+      "clbm": 0,
+      "ramb36": 1,
+      "dsp48e1": 0
+    }
+  },
+  "ram36_x72_x18": {
+    "bitstreams": {
+      "build_bitstream": "7ab1f69c31e24058a8eab523b01727aeb97c731ebd2b1f0025c97a58d1721060"
+    },
+    "channel_width": 192,
+    "critical_path_delay_ns": 1.52271,
+    "fmax_mhz": 656.724,
+    "wirelength": 792,
+    "netlist_blocks": {
+      "io": 110,
+      "clb": 1,
+      "clbm": 0,
+      "ramb36": 1,
+      "dsp48e1": 0
+    }
+  },
+  "ram36_x9": {
+    "bitstreams": {
+      "build_bitstream": "89c4161e6d991ea5ad864019062ab0702adccfc9f69b4b17558505661c8beef3"
+    },
+    "channel_width": 192,
+    "critical_path_delay_ns": 1.52359,
+    "fmax_mhz": 656.343,
+    "wirelength": 299,
+    "netlist_blocks": {
+      "io": 53,
+      "clb": 1,
+      "clbm": 0,
+      "ramb36": 1,
+      "dsp48e1": 0
+    }
+  },
+  "ram_mixed": {
+    "bitstreams": {
+      "build_bitstream": "7af9b3d61f6659836601fd93369d7e6d1c69dc54407cec0d56a573d11c5e6e4e"
+    },
+    "channel_width": 192,
+    "critical_path_delay_ns": 1.46538,
+    "fmax_mhz": 682.417,
+    "wirelength": 276,
+    "netlist_blocks": {
+      "io": 48,
+      "clb": 1,
+      "clbm": 0,
+      "ramb36": 1,
+      "dsp48e1": 0
+    }
+  },
+  "ram_no_change": {
+    "bitstreams": {
+      "build_bitstream": "44bdb0e4fa4fffe3e8d1c9d2fe4fd9c3266a3de9db739c2d15e04dfad09aba43"
+    },
+    "channel_width": 192,
+    "critical_path_delay_ns": 1.57668,
+    "fmax_mhz": 634.244,
+    "wirelength": 626,
+    "netlist_blocks": {
+      "io": 91,
+      "clb": 1,
+      "clbm": 0,
+      "ramb36": 1,
+      "dsp48e1": 0
+    }
+  },
+  "ram_outreg": {
+    "bitstreams": {
+      "build_bitstream": "6aeab352997b482f6fe2fe69949492cb7bc012180faab4dcc7a1dadc30f46249"
+    },
+    "channel_width": 192,
+    "critical_path_delay_ns": 1.46386,
+    "fmax_mhz": 683.127,
+    "wirelength": 323,
+    "netlist_blocks": {
+      "io": 57,
+      "clb": 1,
+      "clbm": 0,
+      "ramb36": 1,
+      "dsp48e1": 0
+    }
+  },
+  "srl": {
+    "bitstreams": {
+      "build_bitstream": "f93a8f12fa42e216b585ec94e4273a981dc419bc8f7f0d23db4619ec5154472e"
+    },
+    "channel_width": 192,
+    "critical_path_delay_ns": 1.09183,
+    "fmax_mhz": 915.898,
+    "wirelength": 79,
+    "netlist_blocks": {
+      "io": 15,
+      "clb": 0,
+      "clbm": 2,
+      "ramb36": 0,
+      "dsp48e1": 0
+    }
+  }
+}

@@ -1,0 +1,79 @@
+# Synthesis for s7_xc7s100: LUT6, flip-flops and latches, CARRY1, MUXF7/8,
+# RAM64X1/32X2/128X1/256X1, SRL32, RAMB18, RAMB36 and DSP48E1.
+read_verilog ${READ_VERILOG_OPTIONS} ${VERILOG_FILES}
+read_verilog -lib ${YOSYS_CELL_SIM_VERILOG}
+hierarchy -check -top ${TOP_MODULE}
+${CONSTRAINT_SYNTHESIS}
+
+proc
+flatten
+opt_expr
+opt_clean
+check
+opt -nodffe -nosdff
+fsm
+opt
+wreduce
+peepopt
+opt_clean
+# again: a registered sum left at its full width loses its sign extension when
+# xilinx_dsp packs the register into the DSP
+wreduce
+opt_clean
+
+# DSP48E1: Yosys works on a cell with the Xilinx ports, which has the name of the
+# one of the device, so that one is set aside meanwhile
+memory_dff
+chtype -map DSP48E1 $__S7_USER_DSP
+delete =DSP48E1
+read_verilog -lib -D S7_XILINX_STUB ${YOSYS_DSP_MAP_VERILOG}
+techmap -map +/mul2dsp.v -map +/xilinx/xc7_dsp_map.v -D DSP_A_MAXWIDTH=25 -D DSP_A_MAXWIDTH_PARTIAL=18 -D DSP_B_MAXWIDTH=18 -D DSP_A_MINWIDTH=5 -D DSP_B_MINWIDTH=5 -D DSP_SIGNEDONLY=1 -D DSP_NAME=$__MUL25X18 ${YOSYS_DSP_MAP_PARAMETERS}
+select a:mul2dsp
+setattr -unset mul2dsp
+opt_expr -fine
+wreduce
+select -clear
+xilinx_dsp -family xc7
+chtype -set $mul t:$__soft_mul
+chtype -map DSP48E1 $__S7_XIL_DSP
+delete =DSP48E1
+read_verilog -lib -nooverwrite ${YOSYS_CELL_SIM_VERILOG}
+chtype -map $__S7_USER_DSP DSP48E1
+techmap -map ${YOSYS_DSP_MAP_VERILOG}
+
+# shift registers with a variable tap, then memories
+opt
+pmux2shiftx
+xilinx_srl -variable -minlen 4
+alumacc
+share
+opt
+memory -nomap
+opt_clean
+memory_libmap -lib ${YOSYS_BRAM_MAP_RULES}
+techmap -map ${YOSYS_BRAM_MAP_VERILOG}
+opt -fast -full
+memory_map
+opt -full
+
+# carry chains, then shift registers of fixed length
+techmap -map +/techmap.v -map ${YOSYS_ADDER_MAP_VERILOG}
+opt -fast
+xilinx_srl -fixed -minlen 4
+techmap -map ${YOSYS_BRAM_MAP_VERILOG}
+techmap
+opt -fast
+
+# storage, then LUTs; functions of 7 and 8 inputs take MUXF7 and MUXF8
+dfflegalize -cell $_DFF_?_ 01 -cell $_DFFE_?P_ 01 -cell $_SDFF_?P?_ 01 -cell $_SDFFE_?P?P_ 01 -cell $_DFF_?P?_ 01 -cell $_DFFE_?P?P_ 01 -cell $_DLATCH_?_ 01 -cell $_DLATCH_?P?_ 01
+techmap -map ${YOSYS_FF_MAP_VERILOG}
+opt -fast
+abc -luts 1,1,1,1,1,1,2,4
+opt_clean
+techmap -D S7_LUTS -map ${YOSYS_ADDER_MAP_VERILOG}
+opt_clean
+setundef -zero
+splitnets -ports -format __
+opt_clean -purge
+check -assert
+write_blif -param ${OUTPUT_BLIF}

@@ -1,0 +1,11 @@
+.model ram18_x9_x36
+.inputs clk wad0 wad1 wad2 rad0 rad1 rad2 ws0 ws1 we0 wen ren rs d0 d1 d2 d3 d4 d5 d6 d7 p0
+.outputs q0 q1 q2 q3 q4 q5 q6 q7 q8 q9 q10 q11 q12 q13 q14 q15 q16 q17 q18 q19 q20 q21 q22 q23 q24 q25 q26 q27 q28 q29 q30 q31 qp0 qp1 qp2 qp3
+.names gnd
+.names vcc
+1
+.names  zero
+
+.subckt RAMB18 clk=clk ena=ren enb=wen rstrama=rs wea[0]=zero wea[1]=zero web[0]=we0 web[1]=we0 web[2]=we0 web[3]=we0 addrb[3]=ws0 addrb[4]=ws1 addrb[5]=wad0 addrb[6]=wad1 addrb[7]=wad2 addra[5]=rad0 addra[6]=rad1 addra[7]=rad2 dib[0]=d0 dib[1]=d1 dib[2]=d2 dib[3]=d3 dib[4]=d4 dib[5]=d5 dib[6]=d6 dib[7]=d7 dipb[0]=p0 doa[0]=q0 doa[1]=q1 doa[2]=q2 doa[3]=q3 doa[4]=q4 doa[5]=q5 doa[6]=q6 doa[7]=q7 doa[8]=q8 doa[9]=q9 doa[10]=q10 doa[11]=q11 doa[12]=q12 doa[13]=q13 doa[14]=q14 doa[15]=q15 dob[0]=q16 dob[1]=q17 dob[2]=q18 dob[3]=q19 dob[4]=q20 dob[5]=q21 dob[6]=q22 dob[7]=q23 dob[8]=q24 dob[9]=q25 dob[10]=q26 dob[11]=q27 dob[12]=q28 dob[13]=q29 dob[14]=q30 dob[15]=q31 dopa[0]=qp0 dopa[1]=qp1 dopb[0]=qp2 dopb[1]=qp3
+.param MODE 10100000001101010000000111
+.end

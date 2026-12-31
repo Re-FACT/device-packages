@@ -1,0 +1,43 @@
+# Fractured LUT6: four pairs of functions with the same five inputs, one LUT per pair (O5, O6).
+.model lut5x2
+.inputs clk x0 x1 x2 x3 x4 x5 x6 x7
+.outputs p0 q0 p1 q1 p2 q2 p3 q3 r0
+.names x0 x1 x2 x3 x4 p0
+11--- 1
+--11- 1
+----1 1
+.names x0 x1 x2 x3 x4 q0
+10--- 1
+--101 1
+0---0 1
+.names x2 x3 x4 x5 x6 p1
+11--- 1
+--11- 1
+----1 1
+.names x2 x3 x4 x5 x6 q1
+10--- 1
+--101 1
+0---0 1
+.names x4 x5 x6 x7 x0 p2
+11--- 1
+--11- 1
+----1 1
+.names x4 x5 x6 x7 x0 q2
+10--- 1
+--101 1
+0---0 1
+.names x6 x7 x0 x1 x2 p3
+11--- 1
+--11- 1
+----1 1
+.names x6 x7 x0 x1 x2 q3
+10--- 1
+--101 1
+0---0 1
+.subckt FD d=p0 clk=clk q=r0
+.end
+.model FD
+.inputs d clk
+.outputs q
+.blackbox
+.end
