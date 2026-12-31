@@ -62,6 +62,11 @@ def ff_map():
                     "  wire _TECHMAP_REMOVEINIT_Q_ = 1;\n" + body + "endmodule\n")
 
     name = slices.primitive_name
+
+    def reset(latch, ce, sr, edge, v):
+        """The primitives that a set or reset to v makes, for an initial value of 0 and of 1."""
+        return [name(latch, ce, sr, edge, v, start if slices.OWN_INIT else None) for start in (0, 1)]
+
     for edge, clock in ((0, "P"), (1, "N")):
         base = ".d(D), .clk(C), .q(Q)"
         rule(f"DFF_{clock}", ["D", "C"], base, [name(0, 0, None, edge, v) for v in (0, 1)])
@@ -70,13 +75,13 @@ def ff_map():
         rule(f"DLATCH_{clock}", ["E", "D"], gate, [name(1, 0, None, edge, v) for v in (0, 1)])
         for v in (0, 1):
             sr = ", .sr(R)"
-            rule(f"SDFF_{clock}P{v}", ["D", "C", "R"], base + sr, [name(0, 0, "sync", edge, v)] * 2)
+            rule(f"SDFF_{clock}P{v}", ["D", "C", "R"], base + sr, reset(0, 0, "sync", edge, v))
             rule(f"SDFFE_{clock}P{v}P", ["D", "C", "R", "E"], base + sr + ", .ce(E)",
-                 [name(0, 1, "sync", edge, v)] * 2)
-            rule(f"DFF_{clock}P{v}", ["D", "C", "R"], base + sr, [name(0, 0, "async", edge, v)] * 2)
+                 reset(0, 1, "sync", edge, v))
+            rule(f"DFF_{clock}P{v}", ["D", "C", "R"], base + sr, reset(0, 0, "async", edge, v))
             rule(f"DFFE_{clock}P{v}P", ["D", "C", "R", "E"], base + sr + ", .ce(E)",
-                 [name(0, 1, "async", edge, v)] * 2)
-            rule(f"DLATCH_{clock}P{v}", ["E", "R", "D"], gate + sr, [name(1, 0, "async", edge, v)] * 2)
+                 reset(0, 1, "async", edge, v))
+            rule(f"DLATCH_{clock}P{v}", ["E", "R", "D"], gate + sr, reset(1, 0, "async", edge, v))
     return "".join(text)
 
 
@@ -84,6 +89,8 @@ def script(sources, top, netlist, prims, ffs):
     # 01: any initial value; r: the initial value is the reset value
     legal = (("DFF_?_", "01"), ("DFFE_?P_", "01"), ("SDFF_?P?_", "r"), ("SDFFE_?P?P_", "r"),
              ("DFF_?P?_", "r"), ("DFFE_?P?P_", "r"), ("DLATCH_?_", "01"), ("DLATCH_?P?_", "r"))
+    if slices.OWN_INIT:
+        legal = [(kind, "01") for kind, _ in legal]
     reads = "".join(f"read_verilog {s}\n" for s in sources)
     return f"""read_verilog -lib {prims}
 read_verilog -lib {HERE / "s6_carry_cells.v"}

@@ -88,13 +88,18 @@ def simulate(name, index_html, int_json, openfpga, work):
     spec = importlib.util.spec_from_file_location("check_seq", HERE / "check_seq.py")
     seq = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(seq)
-    wanted, mutation = DESIGNS[name]
     work.mkdir(parents=True)
     hard_spec = importlib.util.spec_from_file_location("hard", HERE / "hard.py")
     hard = importlib.util.module_from_spec(hard_spec)
     hard_spec.loader.exec_module(hard)
     hard.generate(index_html, int_json, openfpga, work, COLUMNS, ROWS)
     os.chdir(work)
+    check_netlist(name, openfpga, seq)
+
+
+def check_netlist(name, openfpga, seq):
+    """Program the fabric in this directory with a netlist, and simulate it. seq: check_seq."""
+    wanted, mutation = DESIGNS[name]
     source = netlist(name)
     shutil.copyfile(source, source.name)
     shutil.copyfile(NETLISTS / f"{name}.v", "ref.v")

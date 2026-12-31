@@ -130,7 +130,7 @@ def variable_name(tag, block, port, attribute):
         return f"wire_{port.lower()}_{attribute[0]}"
     if block == "io":
         return {"outpad": "io_out_T", "inpad": "io_in_T"}[port]
-    if block in ("cell", "prim"):
+    if block in ("cell", "cell5", "prim"):
         if tag == "T_setup":
             return {"d": "ff_setup_T", "ce": "ff_ce_setup_T", "sr": "ff_sr_setup_T"}[port]
         return "ff_clk_to_q_T" if tag == "T_clock_to_Q" else "latch_d_to_q_T"

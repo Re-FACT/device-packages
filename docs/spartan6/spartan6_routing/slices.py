@@ -15,10 +15,21 @@ primitives in the packing mode, as a deep RAM depends on the LUT's position.
 """
 import functools
 import itertools
+import re
 
 # the two slices in block output order: name, SLICE number in the hardware
 SLICES = (("slicex", 1), ("slicel", 0))
 LETTERS = "ABCD"
+# what differs in another family (docs/spartan7): the slices with a carry chain and
+# wide muxes, those of them a SLICEM tile has as its SLICEM, and whether an element
+# starts at a value of its own instead of at its reset value
+CARRY_KINDS = {"slicel"}
+MEMORY_KINDS = {"slicel"}
+OWN_INIT = False
+# whether the O5 flip-flops are physical cells of their own type. OpenFPGA numbers a
+# primitive through the whole tile, so a tile with two slices of one type needs as
+# many physical cells of a type in a slice as there are primitives
+SPLIT_CELLS = False
 
 # ---------------------------------------------------------------------------
 # storage element behaviour
@@ -30,8 +41,9 @@ def bits(**config):
     return "".join(str(int(config.get(field, 0))) for field in FIELDS)
 
 
-def primitive_name(latch, ce, sr, edge, init):
-    """Xilinx primitive name; _INIT1 marks an element without SR that starts at 1."""
+def primitive_name(latch, ce, sr, edge, init, start=None):
+    """Xilinx primitive name; _INIT1 marks an element without SR that starts at 1.
+    start: the initial value where it is not the reset value init (OWN_INIT)."""
     name = "LD" if latch else "FD"
     if sr == "sync":
         name += "RS"[init]
@@ -39,6 +51,7 @@ def primitive_name(latch, ce, sr, edge, init):
         name += "CP"[init]
     name += "E" if ce else ""
     name += "_INIT1" if sr is None and init else ""
+    name += f"_INIT{start}" if sr and start not in (None, init) else ""
     return name + ("_1" if edge else "")
 
 
@@ -48,9 +61,10 @@ def primitives():
     for latch, ce, sr, edge, init in itertools.product((0, 1), (0, 1), (None, "sync", "async"), (0, 1), (0, 1)):
         if latch and sr == "sync":
             continue
-        found[primitive_name(latch, ce, sr, edge, init)] = (
-            bits(latch=latch, clk_inv=edge, sr_en=sr is not None, sr_sync=sr == "sync", ce_en=ce, srval=init),
-            True, bool(ce), sr is not None)
+        for start in (0, 1) if OWN_INIT and sr else (init,):
+            found[primitive_name(latch, ce, sr, edge, init, start)] = (
+                bits(latch=latch, clk_inv=edge, sr_en=sr is not None, sr_sync=sr == "sync", ce_en=ce, srval=init,
+                     init=start), True, bool(ce), sr is not None)
     for name, init in (("AND2B1L", 0), ("OR2L", 1)):
         found[name] = (bits(latch=1, sr_en=1, srval=init, open=1), False, False, True)
     return found
@@ -189,7 +203,8 @@ def slice_modes():
     for latch, ce, sr, edge in itertools.product((0, 1), (0, 1), (None, "sync", "async"), (0, 1)):
         if latch and sr == "sync":
             continue
-        names = [primitive_name(latch, ce, sr, edge, init) for init in (0, 1)]
+        names = [primitive_name(latch, ce, sr, edge, init, start) for init in (0, 1)
+                 for start in ((0, 1) if OWN_INIT and sr else (init,))]
         kind = f"{'latch' if latch else 'ff'}_ce{ce}_{sr or 'nosr'}_{'n' if edge else 'p'}"
         # latches leave the four O5 flip-flops unusable
         yield kind, names, [] if latch else names
@@ -318,7 +333,7 @@ def element(pb, names, has_ce, has_sr, has_clock):
 def data_sources(kind, i, carry, wide):
     """Flip-flop data inputs of letter i. carry, wide: instance names."""
     sources = [f"lut[{i}:{i}].o6", f"{kind}.X[{i}:{i}]"]
-    if kind == "slicel":
+    if kind in CARRY_KINDS:
         sources += [f"lut[{i}:{i}].o5", f"{carry}[{i}:{i}].o", f"{carry}[{i}:{i}].co"]
         sources += [f"{wide[i]}.o"] if i in wide else []
     return sources
@@ -327,7 +342,7 @@ def data_sources(kind, i, carry, wide):
 def output_sources(kind, i, carry, wide, five, memory=False):
     """Inputs of the AMUX..DMUX output of letter i."""
     sources = [f"lut[{i}:{i}].o5"] + ([five] if five else [])
-    if kind == "slicel":
+    if kind in CARRY_KINDS:
         sources += [f"lut[{i}:{i}].o6", f"{carry}[{i}:{i}].o", f"{carry}[{i}:{i}].co"]
         sources += [f"{wide[i]}.o"] if i in wide else []
         # the end of the shift register chain leaves on DMUX
@@ -408,7 +423,7 @@ def slice_ports(kind, memory=False):
     ports = "".join(f'<input name="{letter}" num_pins="6"/>' for letter in LETTERS)
     ports += ('<input name="X" num_pins="4"/><input name="CE" num_pins="1"/><input name="SR" num_pins="1"/>'
               '<clock name="clk" num_pins="1"/><output name="O" num_pins="12"/>')
-    if kind == "slicel":
+    if kind in CARRY_KINDS:
         ports += '<input name="cin" num_pins="1"/><output name="cout" num_pins="1"/>'
         if memory:
             ports += '<input name="DI" num_pins="4"/><input name="WE" num_pins="1"/>'
@@ -441,6 +456,11 @@ OPERATING = {"carry": "CARRY1", "f7a": "MUXF7", "f7b": "MUXF7", "f8": "MUXF8"}
 PHYSICAL = {"carry": "s6_carry1", "f7a": "s6_mux2", "f7b": "s6_mux2", "f8": "s6_mux2"}
 
 
+def five_cell(i):
+    """The physical cell of O5 flip-flop i."""
+    return f"cell5[{i}:{i}]" if SPLIT_CELLS else f"cell[{i + 4}:{i + 4}]"
+
+
 def physical_mode(kind, memory=False):
     """What the fabric is built from: fracturable LUTs and configurable elements."""
     lut = ('<pb_type name="lut" num_pb="4"><input name="in" num_pins="6"/>'
@@ -462,25 +482,27 @@ def physical_mode(kind, memory=False):
                + mux("o6", ["mlut.lut6_out", "mlut.lut5_out[1:1]"], "lut.o6")
                + direct("o5", "mlut.lut5_out[0:0]", "lut.o5") + direct("mc31", "mlut.mc31", "lut.mc31")
                + '</interconnect></pb_type>')
-    cell = ('<pb_type name="cell" blif_model=".subckt s6_cell" num_pb="8">'
+    cell = (f'<pb_type name="cell" blif_model=".subckt s6_cell" num_pb="{4 if SPLIT_CELLS else 8}">'
             '<input name="d" num_pins="1"/><input name="ce" num_pins="1"/><input name="sr" num_pins="1"/>'
             '<output name="q" num_pins="1"/><clock name="clk" num_pins="1"/>'
             + "".join(f'<T_setup value="66e-12" port="cell.{p}" clock="clk"/>' for p in ("d", "ce", "sr"))
             + '<T_clock_to_Q max="124e-12" port="cell.q" clock="clk"/></pb_type>')
-    wires = carry_wiring(kind, False) if kind == "slicel" else []
+    cell += re.sub(r"\bcell(?=[.\"])", "cell5", cell) if SPLIT_CELLS else ""
+    wires = carry_wiring(kind, False) if kind in CARRY_KINDS else []
     if memory:
         wires += memory_wiring(kind)
     for i, letter in enumerate(LETTERS):
         wires.append(direct(f"lut{i}", f"{kind}.{letter}", f"lut[{i}:{i}].in"))
         wires.append(mux(f"ffmux{i}", data_sources(kind, i, "carry", WIDE_OUT), f"cell[{i}:{i}].d"))
-        wires.append(o5_data(kind, i, f"cell[{i + 4}:{i + 4}].d"))
+        wires.append(o5_data(kind, i, f"{five_cell(i)}.d"))
         wires.append(direct(f"o{i}", f"lut[{i}:{i}].o6", f"{kind}.O[{3 * i}:{3 * i}]"))
-        wires.append(mux(f"outmux{i}", output_sources(kind, i, "carry", WIDE_OUT, f"cell[{i + 4}:{i + 4}].q", memory),
+        wires.append(mux(f"outmux{i}", output_sources(kind, i, "carry", WIDE_OUT, f"{five_cell(i)}.q", memory),
                          f"{kind}.O[{3 * i + 1}:{3 * i + 1}]"))
         wires.append(direct(f"q{i}", f"cell[{i}:{i}].q", f"{kind}.O[{3 * i + 2}:{3 * i + 2}]"))
     for source, port in (("CE", "ce"), ("SR", "sr"), ("clk", "clk")):
-        wires.append(f'<complete name="{port}" input="{kind}.{source}" output="cell[7:0].{port}"/>')
-    extra = carry_pbs(PHYSICAL) if kind == "slicel" else ""
+        cells = f"cell[3:0].{port} cell5[3:0].{port}" if SPLIT_CELLS else f"cell[7:0].{port}"
+        wires.append(f'<complete name="{port}" input="{kind}.{source}" output="{cells}"/>')
+    extra = carry_pbs(PHYSICAL) if kind in CARRY_KINDS else ""
     return f'<mode name="physical" disable_packing="true">{lut}{cell}{extra}<interconnect>{"".join(wires)}</interconnect></mode>'
 
 
@@ -498,26 +520,26 @@ def storage_modes(wiring):
     return text
 
 
-def logic_mode(memory=False):
-    """The SLICEL packing mode. The carry chain, the wide muxes and their packing patterns
+def logic_mode(kind="slicel", memory=False):
+    """The packing mode of a slice with carry. The carry chain, the wide muxes and their packing patterns
     are here once: VPR takes no pattern on wiring repeated in several modes."""
     storage = ('<pb_type name="regs" num_pb="1"><input name="d" num_pins="4"/><input name="d5" num_pins="4"/>'
                '<input name="CE" num_pins="1"/><input name="SR" num_pins="1"/><output name="q" num_pins="4"/>'
                '<output name="q5" num_pins="4"/><clock name="clk" num_pins="1"/>')
     storage += "".join(f'<mode name="{mode}">{body}</mode>'
                        for mode, body in storage_modes(storage_wiring)) + "</pb_type>"
-    text = carry_wiring("slicel", True, memory)
+    text = carry_wiring(kind, True, memory)
     if memory:
-        text += memory_wiring("slicel")
+        text += memory_wiring(kind)
     for i, letter in enumerate(LETTERS):
-        text += lut_wiring("slicel", i, letter)
-        text.append(mux(f"ffmux{i}", data_sources("slicel", i, "carry", WIDE_OUT), f"regs.d[{i}:{i}]"))
-        text.append(mux(f"outmux{i}", output_sources("slicel", i, "carry", WIDE_OUT, f"regs.q5[{i}:{i}]", memory),
-                        f"slicel.O[{3 * i + 1}:{3 * i + 1}]"))
-        text.append(direct(f"q{i}", f"regs.q[{i}:{i}]", f"slicel.O[{3 * i + 2}:{3 * i + 2}]"))
-        text.append(o5_data("slicel", i, f"regs.d5[{i}:{i}]"))
+        text += lut_wiring(kind, i, letter)
+        text.append(mux(f"ffmux{i}", data_sources(kind, i, "carry", WIDE_OUT), f"regs.d[{i}:{i}]"))
+        text.append(mux(f"outmux{i}", output_sources(kind, i, "carry", WIDE_OUT, f"regs.q5[{i}:{i}]", memory),
+                        f"{kind}.O[{3 * i + 1}:{3 * i + 1}]"))
+        text.append(direct(f"q{i}", f"regs.q[{i}:{i}]", f"{kind}.O[{3 * i + 2}:{3 * i + 2}]"))
+        text.append(o5_data(kind, i, f"regs.d5[{i}:{i}]"))
     for port in ("CE", "SR", "clk"):
-        text.append(direct(port, f"slicel.{port}", f"regs.{port}"))
+        text.append(direct(port, f"{kind}.{port}", f"regs.{port}"))
     wires = "".join(text)
     if memory:
         luts = "".join(operating_lut(("f7", "f8"), ("chain",), True, i) for i in range(4))
@@ -528,11 +550,11 @@ def logic_mode(memory=False):
             f'<interconnect>{wires}</interconnect></mode>')
 
 
-def slice_pb(kind, memory=False):
-    memory = memory and kind == "slicel"
-    text = f'<pb_type name="{kind}" num_pb="1">{slice_ports(kind, memory)}{physical_mode(kind, memory)}'
-    if kind == "slicel":
-        text += logic_mode(memory)
+def slice_pb(kind, memory=False, count=1):
+    memory = memory and kind in MEMORY_KINDS
+    text = f'<pb_type name="{kind}" num_pb="{count}">{slice_ports(kind, memory)}{physical_mode(kind, memory)}'
+    if kind in CARRY_KINDS:
+        text += logic_mode(kind, memory)
     else:
         for mode, body in storage_modes(functools.partial(slice_wiring, kind)):
             text += f'<mode name="{mode}">{operating_lut()}{body}</mode>'
@@ -602,11 +624,13 @@ def annotations(memory=False):
         text.append(f'<pb_type name="{base}" physical_mode_name="physical"/>')
         text.append(f'<pb_type name="{frac}" circuit_model_name="frac_lut6" mode_bits="0"/>')
         text.append(f'<pb_type name="{cell}" circuit_model_name="s6_cell" mode_bits="{bits()}"/>')
-        slicel = kind == "slicel"
-        slicem = memory and slicel
+        if SPLIT_CELLS:
+            text.append(f'<pb_type name="{cell}5" circuit_model_name="s6_cell" mode_bits="{bits()}"/>')
+        slicel = kind in CARRY_KINDS
+        slicem = memory and kind in MEMORY_KINDS
         if slicem:
             frac = f"{base}[physical].lut.mlut"
-            text[-2] = f'<pb_type name="{frac}" circuit_model_name="s6_mlut" mode_bits="{"0" * 8}"/>'
+            text[-3 if SPLIT_CELLS else -2] = f'<pb_type name="{frac}" circuit_model_name="s6_mlut" mode_bits="{"0" * 8}"/>'
         single, double = ("0" * 8, SPLIT) if slicem else ("0", "1")
         if slicel:
             for name, model in PHYSICAL.items():
@@ -643,8 +667,9 @@ def annotations(memory=False):
             path = f"{base}[logic].regs[{mode}]" if slicel else f"{base}[{mode}]"
             if not slicel:
                 lut(path)
-            for pb, names, offset in (("ff", main, 0), ("ff5", o5, 4)):
+            for pb, names, offset in (("ff", main, 0), ("ff5", o5, 0 if SPLIT_CELLS else 4)):
+                five = "5" if SPLIT_CELLS and pb == "ff5" else ""
                 for name in names:
-                    text.append(f'<pb_type name="{path}.{pb}[{name}].prim" physical_pb_type_name="{cell}" '
+                    text.append(f'<pb_type name="{path}.{pb}[{name}].prim" physical_pb_type_name="{cell}{five}" '
                                 f'mode_bits="{PRIMITIVES[name][0]}" physical_pb_type_index_offset="{offset}"/>')
     return "".join(text)

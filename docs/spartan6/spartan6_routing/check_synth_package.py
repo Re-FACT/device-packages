@@ -130,7 +130,11 @@ def check(name, package, index_html, int_json, openfpga, work, synth_only):
     if synth_only:
         return
     os.chdir(work)
-    seq = load("check_seq")
+    check_fabric(name, openfpga, inputs, outputs, load("check_seq"))
+
+
+def check_fabric(name, openfpga, inputs, outputs, seq):
+    """Program the fabric in this directory with <name>.eblif, and simulate it. seq: check_seq."""
     seq.run_openfpga(openfpga, f"{name}.eblif")
     inputs.sort(key=lambda p: p != "clk")
     Path("ref.v").write_text(reference(name, inputs, outputs))

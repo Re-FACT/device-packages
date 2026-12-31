@@ -26,7 +26,9 @@ spec.loader.exec_module(g)
 PRIMITIVES = g.slices.PRIMITIVES
 
 SIZE = 8
+PREFIX = "s6"     # of the cells
 PER_PRIMITIVE = 3
+CELL = HERE / "s6_cell.v"
 HALF_CYCLES = 1500
 
 
@@ -37,14 +39,16 @@ def reference_model(name):
     head = f"module ref_{name}({', '.join('input ' + p for p in ports)}, output "
     if name in ("AND2B1L", "OR2L"):
         return head + f"q);\n  assign q = {'d & ~sr' if name == 'AND2B1L' else 'd | sr'};\nendmodule\n"
-    core = name.replace("_INIT1", "").replace("_1", "")
+    given = re.search(r"_INIT(\d)", name)
+    core = re.sub(r"_INIT\d", "", name).replace("_1", "")
     latch, kind = core[:2] == "LD", core[2:].rstrip("E")
-    value = int(kind in ("S", "P") or "_INIT1" in name)
+    value = int(kind in ("S", "P"))
+    start = int(given[1]) if given else value
     falling = name.endswith("_1")
     enable = "ce" if has_ce else "1'b1"
     # the second assignment stands in for the global set/reset: it undoes any
     # edge the simulator makes of the clock's own initialisation
-    text = head + f"reg q);\n  initial q = 1'b{value};\n  initial #2 q = 1'b{value};\n"
+    text = head + f"reg q);\n  initial q = 1'b{start};\n  initial #2 q = 1'b{start};\n"
     if latch:
         gate = "!clk" if falling else "clk"
         clear = f"if (sr) q = 1'b{value}; else " if has_sr else ""
@@ -83,8 +87,8 @@ def check_cell():
         text += f"  wire r_{name}, c_{name};\n"
         text += f"  ref_{name} m_{name}({', '.join('.' + p for p in ports)}, .q(r_{name}));\n"
         # unused CE and SR get the live signals: the cell must ignore them
-        text += (f"  s6_cell u_{name}(.d(d), .ce(ce), .sr(sr), .clk(clk), .gsr(gsr), .q(c_{name}), "
-                 f".mode(7'b{config}));\n")
+        text += (f"  {PREFIX}_cell u_{name}(.d(d), .ce(ce), .sr(sr), .clk(clk), .gsr(gsr), .q(c_{name}), "
+                 f".mode({len(config)}'b{config}));\n")
         compare.append(f'    if (c_{name} !== r_{name}) begin errors = errors + 1; '
                        f'if (errors < 10) $display("MISMATCH {name} at %0t", $time); end\n')
     text += ("  initial begin\n    #1 gsr = 1; #1 gsr = 0;\n    #9;\n"
@@ -95,7 +99,7 @@ def check_cell():
              '    $display("errors=%0d", errors); $finish;\n  end\n'
              "  task check; begin\n" + "".join(compare) + "  end endtask\nendmodule\n")
     Path("tb_cell.v").write_text(text)
-    out = simulate(["tb_cell.v", HERE / "s6_cell.v"], "tb_cell", "tb_cell.log")
+    out = simulate(["tb_cell.v", CELL], "tb_cell", "tb_cell.log")
     assert "errors=0" in out, out[:2000]
     print(f"cell: {len(PRIMITIVES)} primitives match their reference models over 20000 random steps")
 
@@ -243,12 +247,12 @@ def check_fabric(openfpga, inputs, outputs, reference="ref_seq", mutation=None):
     start = text.index("module frac_lut6(")
     end = text.index("endmodule", start)
     luts.write_text(text[:end] + kick + text[end + len("endmodule"):])
-    mlut = Path("s6_mlut.v")    # the SLICEM LUT, when the fabric has one
+    mlut = Path(f"{PREFIX}_mlut.v")    # the SLICEM LUT, when the fabric has one
     if mlut.exists():
         text = mlut.read_text()
         kick = ("initial begin force lut5_out = 0; force lut6_out = 0; #1.5; "
                 "release lut5_out; release lut6_out; end\nendmodule")
-        end = text.index("endmodule", text.index("module s6_mlut ("))
+        end = text.index("endmodule", text.index(f"module {PREFIX}_mlut ("))
         mlut.write_text(text[:end] + kick + text[end + len("endmodule"):])
     netlists = ["verilog/fabric_netlists.v", next(Path("verilog").rglob("*top_formal_verification.v"))]
     out = simulate([*netlists, "ref.v", "tb.v"], "tb", "tb.log")

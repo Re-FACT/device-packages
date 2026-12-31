@@ -44,6 +44,7 @@ WIDTH = sum(2 * length * lanes for length, lanes in LANES.items())
 IO_CAPACITY = 8
 PIN_CHANNEL = {"top": "EW", "right": "NS"}
 SIDES = ("left", "right", "top", "bottom")
+CHAINS = 1      # carry chains through a tile
 # template side of a wire with this heading, seen arriving and seen leaving
 ARRIVE = {"E": "left", "W": "right", "N": "bottom", "S": "top"}
 LEAVE = {"E": "right", "W": "left", "N": "top", "S": "bottom"}
@@ -338,9 +339,11 @@ def templates(model):
         for length in LENGTHS:
             for lane in range(pad + 1, LANES[length] + 1, IO_CAPACITY):
                 for heading in "EWNS":
-                    if (heading, length, lane) not in model.halves:
+                    if (heading, length, lane) in model.wires and (heading, length, lane) not in model.halves:
                         io.output(f"io[{pad}].inpad[0]", start_column((heading, length, lane)))
                 for heading in "EW":
+                    if (heading, length, lane) not in model.wires and (heading, length, lane) not in model.bends:
+                        continue        # a lane this direction does not use
                     for tap in range(1, length + 1):
                         io.block_input(f"io[{pad}].outpad[0]", "top", (heading, length, lane, tap))
     return {"clb": clb, "io": io, "EMPTY": base}
@@ -350,6 +353,16 @@ def sub_once(pattern, new, text):
     text, count = re.subn(pattern, lambda m: new, text, count=1, flags=re.S)
     assert count == 1, pattern
     return text
+
+
+def slice_pbs(memory):
+    """The slices of a tile."""
+    return slices.slice_pb("slicex") + slices.slice_pb("slicel", memory)
+
+
+def carry_directs(tile, name):
+    """(name, bit range) of the links from each carry output of a tile to the tile above."""
+    return [(name, "")] if CHAINS == 1 else [(f"{name}{i}", f"[{i}:{i}]") for i in range(CHAINS)]
 
 
 def slice_output(number):
@@ -391,7 +404,7 @@ def vpr_arch(text, size, model, memory=False):
                     for n in sorted(model.pins, key=str))
     ports += "".join(f'<input name="in{n}" num_pins="1" equivalent="none"/>' for n in sorted(model.bypass))
     ports += f'<output name="O" num_pins="{OUTPUTS}" equivalent="none"/><clock name="clk" num_pins="1"/>'
-    ports += '<input name="cin" num_pins="1"/><output name="cout" num_pins="1"/>'
+    ports += f'<input name="cin" num_pins="{CHAINS}"/><output name="cout" num_pins="{CHAINS}"/>'
     top, right = ["clb.clk", "clb.cout"], ["clb.cin"]
     for pin, side, _ in tile_pins(model):
         (top if side == "top" else right).append(f"clb.{pin}")
@@ -433,13 +446,15 @@ def vpr_arch(text, size, model, memory=False):
         '</segment>' for n in LENGTHS)
     text = sub_once(r"<segmentlist>.*?</segmentlist>", f"<segmentlist>{segments}</segmentlist>", text)
 
-    cluster = (f'<pb_type name="clb">{ports}{slices.slice_pb("slicex")}{slices.slice_pb("slicel", memory)}'
+    cluster = (f'<pb_type name="clb">{ports}{slice_pbs(memory)}'
                f'<interconnect>{cluster_interconnect(model)}</interconnect></pb_type>')
     text = sub_once(r'<pb_type name="clb">.*</pb_type>(?=\s*<!-- Define general purpose logic block \(CLB\) ends)',
                     cluster, text)
     text = sub_once(r"</complexblocklist>",
-                    '</complexblocklist><directlist><direct name="carry" from_pin="clb.cout" to_pin="clb.cin" '
-                    'x_offset="0" y_offset="1" z_offset="0"/></directlist>', text)
+                    "</complexblocklist><directlist>" + "".join(
+                        f'<direct name="{name}" from_pin="clb.cout{bits}" to_pin="clb.cin{bits}" '
+                        'x_offset="0" y_offset="1" z_offset="0"/>' for name, bits in carry_directs("clb", "carry"))
+                    + "</directlist>", text)
     assert text.count("</models>") == 1
     models = slices.models() + (slices.memory_models() if memory else "")
     return text.replace("</models>", models + "</models>")
@@ -453,7 +468,8 @@ def openfpga_arch(text, cell, logic, mlut=None):
         text = sub_once(r'<circuit_model type="lut" name="frac_lut6"',
                         '<circuit_model type="lut" name="frac_lut6" is_default="true"', text)
     text = sub_once(r"<pb_type_annotations>",
-                    '<direct_connection><direct name="carry" circuit_model_name="direct_interc"/></direct_connection>'
+                    "<direct_connection>" + "".join(f'<direct name="{name}" circuit_model_name="direct_interc"/>'
+                                                    for name, _ in carry_directs("clb", "carry")) + "</direct_connection>"
                     "<pb_type_annotations>", text)
     text = sub_once(r'<pb_type name="clb">.*(?=</pb_type_annotations>)', slices.annotations(bool(mlut)), text)
     text = sub_once(r'<segment name="L4" circuit_model_name="chan_segment"/>',
