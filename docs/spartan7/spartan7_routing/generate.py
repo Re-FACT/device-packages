@@ -241,8 +241,9 @@ def tile_architecture(base, memory, rows):
     return model, g.vpr_arch(base, rows, model, memory)
 
 
-def generate(openfpga, out, columns, rows, quiet=False):
-    """Write the fabric with these column types into out and return the two models."""
+def generate(openfpga, out, columns, rows, quiet=False, holes=()):
+    """Write the fabric with these column types into out and return the two models.
+    holes: areas with routing only, as in database.Device."""
     assert set(columns) <= set(hard.TILES) and {"M", "L"} <= set(columns), columns
     assert not set(columns) & set("BD") or rows % blocks.HEIGHT == 0, rows
     check_steps()
@@ -263,7 +264,7 @@ def generate(openfpga, out, columns, rows, quiet=False):
     for name, template in g.templates(model).items():
         template.write(out / "tpl" / f"{name}.csv")
     annotations = slices.annotations(False)
-    (out / "maps.yml").write_text(hard.switch_block_map(columns, rows))
+    (out / "maps.yml").write_text(hard.switch_block_map(columns, rows, holes))
 
     # the clbm tile, its block, its carry chains and the RAM primitives
     for pattern in (r'<tile name="clb".*?</tile>',
@@ -274,7 +275,7 @@ def generate(openfpga, out, columns, rows, quiet=False):
                       'x_offset="0" y_offset="1" z_offset="0"/>' for name, bits in g.carry_directs("clbm", "carrym"))
     arch = g.sub_once("</directlist>", directs + "</directlist>", arch)
     arch = g.sub_once("</models>", slices.memory_models() + "</models>", arch)
-    arch = g.sub_once(r"<fixed_layout.*?</fixed_layout>", hard.layout(columns, rows), arch)
+    arch = g.sub_once(r"<fixed_layout.*?</fixed_layout>", hard.layout(columns, rows, holes), arch)
 
     cells = {"s7_cell.v": (HERE / "s7_cell.v").read_text(),
              "s7_logic.v": (SPARTAN6 / "s6_logic.v").read_text(),
@@ -323,5 +324,6 @@ if __name__ == "__main__":
     options = parser.parse_args()
     if options.part:
         found = database.device(options.part)
-        options.columns, options.rows = found.columns, found.rows
-    generate(options.openfpga, options.out, options.columns, options.rows)
+        generate(options.openfpga, options.out, found.columns, found.rows, holes=found.holes)
+    else:
+        generate(options.openfpga, options.out, options.columns, options.rows)

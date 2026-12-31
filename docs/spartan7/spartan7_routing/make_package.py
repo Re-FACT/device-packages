@@ -1,22 +1,12 @@
 #!/usr/bin/env python3
-"""Build the device package of a Spartan-7 part (openspec/specs/device-package/spec.md).
+"""Write the device package of a Spartan-7 part (openspec/specs/device-package/spec.md).
 
-Usage: make_package.py <part>... --openfpga <OpenFPGA tree>
-                       [--out <directory>]     Xilinx/Spartan7 by default
-                       [--no-build]            do not take counter8 to a bitstream
-                       [--references]          record every netlist of reference/ too
-                       [--jobs <n>]            netlists at once, by default 4
-
-Writes <out>/s7_<part> with its checksums, runs "weft package check" and records
-the result of counter8. The parts that have a floorplan are those that database.py
-prints. Needs the Python that has weft, and xmllint. All timing values are dummies.
+new_device.py calls build(). All timing values are dummies. Needs xmllint.
 """
-import argparse
 import importlib.util
 import json
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -95,14 +85,19 @@ def family(text):
 
 
 def yosys_script(package):
-    """The script of the Spartan-6 parts without its block RAM and DSP."""
-    text = cut(s6.YOSYS_PART, "# DSP48A1: Yosys works", "# shift registers with a variable tap")
-    text = cut(text, "# again: a registered sum", "\n# shift registers with a variable tap")
-    header = "# RAM64X1/32X2/128X1/256X1, SRL32, RAMB8, RAMB16 and DSP48A1."
-    assert header in text
-    text = text.replace(header, "# RAM64X1/32X2/128X1/256X1 and SRL32. RAMB36, RAMB18 and\n# DSP48E1 are not inferred yet: instantiate them.")
+    """The script of the Spartan-6 parts, with the DSP48E1 in place of the DSP48A1."""
+    text = s6.YOSYS_PART
+    for old, new in (
+            ("SRL32, RAMB8, RAMB16 and DSP48A1.", "SRL32, RAMB18, RAMB36 and DSP48E1."),
+            ("+/xilinx/xc6s_dsp_map.v -D DSP_A_MAXWIDTH=18 ",
+             "+/xilinx/xc7_dsp_map.v -D DSP_A_MAXWIDTH=25 -D DSP_A_MAXWIDTH_PARTIAL=18 "),
+            ("$__MUL18X18", "$__MUL25X18"), ("xilinx_dsp -family xc6s", "xilinx_dsp -family xc7"),
+            ("select -set s6_cascade t:DSP48A1 %co:+[BCOUT] w:* %i %co:+[B] t:DSP48A1 %i\n"
+             "setparam -set S6_B_CASCADE 1 @s6_cascade\n", "")):
+        assert text.count(old) == 1, old
+        text = text.replace(old, new)
     legalize = next(line for line in s6.yosys_script(synth).splitlines() if line.startswith("dfflegalize "))
-    return family(text.replace("@PACKAGE@", package).replace("dfflegalize LEGALIZE", legalize))
+    return family(text.replace("DSP48A1", "DSP48E1").replace("@PACKAGE@", package).replace("dfflegalize LEGALIZE", legalize))
 
 
 def reused(name, *pieces):
@@ -124,10 +119,9 @@ def hard_cells():
 README = """# @PACKAGE@
 
 A fabric with the CLBs, block RAM, DSP, switch box and floorplan of the Spartan-7
-@PART@, for the VPR and OpenFPGA flow. **All timing values are placeholders, and
-synthesis does not infer block RAM and DSP yet.** It is a model for trying out the
-flow, not a description of the silicon.
-
+@PART@, for the VPR and OpenFPGA flow. **All timing values are placeholders.** It is
+a model for trying out the flow, not a description of the silicon.
+@DIE@
 | | This package | @PART@ |
 |---|---|---|
 | Core grid | @NCOLUMNS@ columns x @ROWS@ rows | the same columns, and more for clocks, I/O and configuration |
@@ -144,9 +138,8 @@ flow, not a description of the silicon.
 Columns, from x = 2, as in the prjcombine database: `@COLUMNS@`
 (L CLBLL, M CLBLM, B block RAM, D DSP). A site of B is five rows tall, and so is one
 of D, which holds two slices.
-The six CLB columns that the configuration block covers are left out.
-
-## Primitives
+@HOLES@
+@DATASHEET@## Primitives
 
 | Primitive | Inferred from Verilog | Notes |
 |---|---|---|
@@ -157,17 +150,29 @@ The six CLB columns that the configuration block covers are left out.
 | `RAM64X1`, `RAM32X2`, `RAM128X1`, `RAM256X1` | memory with an asynchronous read | no initial contents |
 | `SRL32` | chain of 4 or more flip-flops without reset | starts at 0 |
 | `SRL16X2`, `AND2B1L`, `OR2L` | no | instantiate them |
-| `RAMB36`, `RAMB18` | no | instantiate them; a memory with a clocked read becomes LUT RAM and flip-flops |
-| `DSP48E1` | no | instantiate it; a multiplier becomes LUTs |
+| `RAMB18`, `RAMB36` | memory with a clocked read; true dual port x1 to x36, simple dual port to x72, byte enables, the three write modes | one clock; no initial contents; output register not used |
+| `DSP48E1` | multiply of 5 bits and more, with registers, pre-adder, post-adder, accumulator and cascades | synchronous reset only |
 
-## Using the hard blocks
+- A memory with initial contents is built of LUTs and flip-flops. So is
+  the output register of a block RAM, and an asynchronous reset stays outside the DSP.
+- The pre-adder is on the 25 bit side of the multiplier: its sum is taken in when it is
+  the wider operand.
+- Four adders of up to 12 bits, or two of up to 24, share a DSP when their sums are
+  wires with the attribute `use_dsp = "simd"`; their registers stay outside. Other
+  adders use carry chains.
+- Instantiate a DSP for its logic functions, pattern detector or rounding.
+- Synthesis does not count the sites: a design with more multipliers or memories than
+  the part has fails in placement.
 
-Instantiate them in Verilog (`MODE` is a parameter) or EBLIF:
+## Using the hard blocks directly
+
+A design may also instantiate them, in Verilog (`MODE` is a parameter) or EBLIF:
 
     .subckt RAMB18 clk=clk ena=... wea[0]=... addra[0]=... dia[0]=... doa[0]=...
     .param MODE 01101101101100000000011111
 
-`clk` is the one global clock. **An input that is left open reads 1**, as in the
+`clk` is the one global clock; give it a constant 1, not 0, on a DSP without registers in a
+design without a clock. **An input that is left open reads 1**, as in the
 hardware. The enables, resets and mode inputs that the hardware can invert have a bit
 for that in `MODE`, so they need no net for a constant. The write enables, the resets
 of the DSP and `carryinsel` have none and need a net with 0. So does the write enable
@@ -205,12 +210,13 @@ writes, and the low half of the word is on the data pins of A. The data ports of
 | 43-90, 91-138 | PATTERN, MASK, bit 0 first |
 
 The cascade ports (`acin`, `bcin`, `pcin`, `carrycascin`, `multsignin`) reach only the
-next slice above.
+next slice above. Packing follows `pcin`: slices linked by another cascade have to be
+linked by that one too.
 
 ## Limits
 
 - VPR puts a carry chain of more than 4 bits only into CLBLL tiles, one per tile. That
-  is @LONG_CARRY@ carry bits in all. A design that needs more does not pack.
+  is @LONG_CARRY@ carry bits in all, at most. A design that needs more does not pack.
 - Block RAM: no initial contents, no INIT or SRVAL other than 0, no FIFO, ECC or 64K
   cascade, and one clock for both ports. A `RAMB36` takes its address and controls from
   the pins of the lower half.
@@ -224,7 +230,10 @@ next slice above.
   (`skip_sync_clustering_and_routing_results`), as in the Spartan-6 packages.
 - The fabric was simulated on small arrays with all column types, not at full size.
 
-The files are generated by `docs/spartan7/spartan7_routing/make_package.py`; the
+The netlists in `reference/` each use one feature of the slices (`*.blif`) or of the
+block RAM and DSP (`*.eblif`); @RESULTS@.
+
+The files are generated by `docs/spartan7/spartan7_routing/new_device.py`; the
 notes on the model are in `docs/spartan7/spartan7.md`.
 
 ## License
@@ -235,14 +244,28 @@ not a Xilinx or AMD product.
 """
 
 
-def fill(text, device):
+def fill(text, device, datasheet=False, results=False):
     luts, ram_luts, brams, dsps = device.real
-    values = {"PACKAGE": device.package, "PART": device.part.upper(), "COLUMNS": device.columns,
+    xs = [f"x = {x0 + 2} to {x1 + 2}, y = {y0 + 2} to {y1 + 2}" for x0, x1, y0, y1 in device.holes]
+    holes = ("" if device.die != "xc7s15" else "The six CLB columns that the configuration block covers are left out.\n")
+    if xs:
+        holes += ("\nThese areas have routing only, as the part has no logic there. They are under the\n"
+                  "configuration block, or hold the PCIe block and the transceivers of the Artix-7 part\n"
+                  "on the same die:\n\n" + "".join(f"- {area}\n" for area in xs))
+    die = ("" if device.die == device.part else
+           f"\nThe {device.part.upper()} is an {device.die.upper()} with less of it enabled. Which part of the die that is, is not\n"
+           f"known, so this package has all of it, and **a design that fits here may not fit the real\npart**. "
+           f"Only the name differs from `s7_{device.die}`.\n")
+    values = {"DATASHEET": (f"## Datasheet\n\n[docs/{device.package}-datasheet.pdf](docs/{device.package}-datasheet.pdf), also in\n"
+                      f"[markdown](docs/{device.package}-datasheet.md).\n\n" if datasheet else ""),
+              "RESULTS": ("their results on this part are in `reference/expected.json`" if results else
+                          "they were not run on this part at full size"),
+              "DIE": die, "HOLES": holes, "PACKAGE": device.package, "PART": device.part.upper(), "COLUMNS": device.columns,
               "NCOLUMNS": len(device.columns), "ROWS": device.rows, "CLBS": device.luts // 8,
-              "CLBLL": device.count["L"] * device.rows, "CLBLM": device.count["M"] * device.rows,
+              "CLBLL": device.count["L"], "CLBLM": device.count["M"],
               "LUTS": device.luts, "RAM_LUTS": device.ram_luts, "FLIP_FLOPS": device.flip_flops,
-              "BRAMS": device.brams, "DSPS": device.dsps, "WIDTH": s7.WIDTH, "MAX_CHAIN": MAX_CHAIN, 
-              "LONG_CARRY": 4 * device.count["L"] * device.rows,
+              "BRAMS": device.brams, "DSPS": device.dsps, "WIDTH": s7.WIDTH, "MAX_CHAIN": MAX_CHAIN,
+              "LONG_CARRY": 4 * device.count["L"],
               "REAL_CLBS": luts // 8, "REAL_LUTS": luts, "REAL_RAM_LUTS": ram_luts, "REAL_FLIP_FLOPS": 2 * luts,
               "REAL_BRAMS": brams, "REAL_DSPS": dsps, "REAL_IO": "3.3 V I/O with SERDES and delay lines"}
     return re.sub(r"@([A-Z_]+)@", lambda word: str(values[word[1]]), text)
@@ -255,17 +278,20 @@ def build(part, openfpga, out):
     manifest, results = package / "device_package.json", package / "reference/expected.json"
     expected = json.loads(manifest.read_text())["reference"].get("expected") if manifest.exists() else None
     results = results.read_text() if results.exists() else None
+    # the datasheet is kept in the package itself, so carry it over
+    docs = {p.relative_to(package).as_posix(): p.read_bytes()
+            for p in sorted((package / "docs").rglob("*")) if p.is_file()}
     shutil.rmtree(package, ignore_errors=True)
     listed = []
 
-    def add(kind, path, text=None, copy=None, **more):
+    def add(kind, path, text=None, copy=None, data=None, **more):
         (package / path).parent.mkdir(parents=True, exist_ok=True)
-        (package / path).write_bytes(Path(copy).read_bytes() if copy else text.encode())
+        (package / path).write_bytes(data or (Path(copy).read_bytes() if copy else text.encode()))
         listed.append(dict(type=kind, path=path, **more))
 
     with tempfile.TemporaryDirectory() as work:
         work = Path(work)
-        s7.generate(openfpga, work, device.columns, device.rows, quiet=True)
+        s7.generate(openfpga, work, device.columns, device.rows, quiet=True, holes=device.holes)
         arch, typical = s6.parameterize((work / "arch.xml").read_text())
         arch = s7.g.sub_once('<fixed_layout name="t"', f'<fixed_layout name="{device.layout}"', arch)
         add("vpr_arch", "arch/vpr_arch.xml", s6.tidy(arch, VPR_COMMENTS))
@@ -289,9 +315,11 @@ def build(part, openfpga, out):
 
     add("yosys_script", "synthesis/synth_script.ys", yosys_script(device.package))
     add("yosys_adder_map", "synthesis/techlib/adder_map.v", family(s6.adder_map(synth)))
-    add("yosys_bram_rules", "synthesis/techlib/bram.txt", reused("s6_mem.txt", ("# RAMB8 (OPTION_SIZE", None)))
+    add("yosys_bram_rules", "synthesis/techlib/bram.txt", reused("s6_mem.txt", ("# RAMB8 (OPTION_SIZE", None)) + (HERE / "yosys/s7_bram.txt").read_text())
     add("yosys_bram_map", "synthesis/techlib/bram_map.v",
-        reused("s6_mem_map.v", ("// Both ports are on the one clock", "// A chain of flip-flops as SRL32")))
+        reused("s6_mem_map.v", ("// Both ports are on the one clock", "// A chain of flip-flops as SRL32"))
+        + "\n" + (HERE / "yosys/s7_bram_map.v").read_text())
+    add("yosys_dsp_map", "synthesis/techlib/dsp_map.v", copy=HERE / "yosys/s7_dsp_map.v")
     add("yosys_cell_sim", "synthesis/techlib/cell_sim.v",
         family(s6.cell_sim(synth, s7.slices)) + hard_cells() + family((s7.SPARTAN6 / "s6_carry_cells.v").read_text()))
     add("yosys_ff_map", "synthesis/techlib/ff_map.v", synth.ff_map())
@@ -306,11 +334,13 @@ def build(part, openfpga, out):
         add("reference_design", f"reference/{netlist.name}", copy=netlist)
     if results:
         add("x_reference_results", "reference/expected.json", results)
-    (package / "README.md").write_text(fill(README, device))
+    (package / "README.md").write_text(fill(README, device, f"docs/{device.package}-datasheet.md" in docs, bool(results)))
     (package / "LICENSE").write_text(s6.APACHE.read_text())
     assert "Spartan-6 database" in s6.NOTICE
     add("x_notice", "NOTICE", s6.NOTICE.replace("@PACKAGE@", device.package)
         .replace("Spartan-6 database", "7-series database"))
+    for path, data in docs.items():
+        add("x_datasheet", path, data=data)
 
     manifest.write_text(json.dumps({
         "format_version": "1.0",
@@ -337,30 +367,3 @@ def build(part, openfpga, out):
         "reference": {"design": "reference/counter8.v", "top": "counter8", **({"expected": expected} if expected else {})},
     }, indent=2) + "\n")
     return package
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("parts", nargs="+", metavar="part")
-    parser.add_argument("--openfpga", required=True, type=Path)
-    parser.add_argument("--out", type=Path, default=HERE.parents[2] / "Xilinx/Spartan7")
-    parser.add_argument("--no-build", action="store_true")
-    parser.add_argument("--references", action="store_true")
-    parser.add_argument("--jobs", type=int, default=4)
-    options = parser.parse_args()
-    for part in options.parts:
-        package = build(part, options.openfpga, options.out)
-        new_device.check(package)
-        print(f"{package.name}: written", flush=True)
-        if not options.no_build:
-            new_device.record(package)
-            new_device.check(package)
-        if options.references:
-            if new_device.check_references.main(["package", str(package), "--record", "--jobs", str(options.jobs)]):
-                return 1
-            new_device.check(package)
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())

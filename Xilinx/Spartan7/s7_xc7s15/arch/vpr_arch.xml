@@ -13261,29 +13261,17 @@ ${lut5_T}</delay_matrix>
         <direct name="o_s1_patternbdetect" input="prim[1:1].patternbdetect" output="dsp48e1.s1_patternbdetect"/>
         <direct name="o_s1_overflow" input="prim[1:1].overflow" output="dsp48e1.s1_overflow"/>
         <direct name="o_s1_underflow" input="prim[1:1].underflow" output="dsp48e1.s1_underflow"/>
-        <direct name="c0_acin" input="dsp48e1.acin[0:0]" output="prim[0:0].acin[0:0]">
-          <pack_pattern name="dsp_a" in_port="dsp48e1.acin[0:0]" out_port="prim[0:0].acin[0:0]"/>
-        </direct>
+        <direct name="c0_acin" input="dsp48e1.acin[0:0]" output="prim[0:0].acin[0:0]"/>
         <direct name="c0_acin_rest" input="dsp48e1.acin[29:1]" output="prim[0:0].acin[29:1]"/>
-        <direct name="c1_acin" input="prim[0:0].acout[0:0]" output="prim[1:1].acin[0:0]">
-          <pack_pattern name="dsp_a" in_port="prim[0:0].acout[0:0]" out_port="prim[1:1].acin[0:0]"/>
-        </direct>
+        <direct name="c1_acin" input="prim[0:0].acout[0:0]" output="prim[1:1].acin[0:0]"/>
         <direct name="c1_acin_rest" input="prim[0:0].acout[29:1]" output="prim[1:1].acin[29:1]"/>
-        <direct name="c2_acin" input="prim[1:1].acout[0:0]" output="dsp48e1.acout[0:0]">
-          <pack_pattern name="dsp_a" in_port="prim[1:1].acout[0:0]" out_port="dsp48e1.acout[0:0]"/>
-        </direct>
+        <direct name="c2_acin" input="prim[1:1].acout[0:0]" output="dsp48e1.acout[0:0]"/>
         <direct name="c2_acin_rest" input="prim[1:1].acout[29:1]" output="dsp48e1.acout[29:1]"/>
-        <direct name="c0_bcin" input="dsp48e1.bcin[0:0]" output="prim[0:0].bcin[0:0]">
-          <pack_pattern name="dsp_b" in_port="dsp48e1.bcin[0:0]" out_port="prim[0:0].bcin[0:0]"/>
-        </direct>
+        <direct name="c0_bcin" input="dsp48e1.bcin[0:0]" output="prim[0:0].bcin[0:0]"/>
         <direct name="c0_bcin_rest" input="dsp48e1.bcin[17:1]" output="prim[0:0].bcin[17:1]"/>
-        <direct name="c1_bcin" input="prim[0:0].bcout[0:0]" output="prim[1:1].bcin[0:0]">
-          <pack_pattern name="dsp_b" in_port="prim[0:0].bcout[0:0]" out_port="prim[1:1].bcin[0:0]"/>
-        </direct>
+        <direct name="c1_bcin" input="prim[0:0].bcout[0:0]" output="prim[1:1].bcin[0:0]"/>
         <direct name="c1_bcin_rest" input="prim[0:0].bcout[17:1]" output="prim[1:1].bcin[17:1]"/>
-        <direct name="c2_bcin" input="prim[1:1].bcout[0:0]" output="dsp48e1.bcout[0:0]">
-          <pack_pattern name="dsp_b" in_port="prim[1:1].bcout[0:0]" out_port="dsp48e1.bcout[0:0]"/>
-        </direct>
+        <direct name="c2_bcin" input="prim[1:1].bcout[0:0]" output="dsp48e1.bcout[0:0]"/>
         <direct name="c2_bcin_rest" input="prim[1:1].bcout[17:1]" output="dsp48e1.bcout[17:1]"/>
         <direct name="c0_pcin" input="dsp48e1.pcin[0:0]" output="prim[0:0].pcin[0:0]">
           <pack_pattern name="dsp_p" in_port="dsp48e1.pcin[0:0]" out_port="prim[0:0].pcin[0:0]"/>

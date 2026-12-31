@@ -7,9 +7,18 @@ A part is a row of column types over 50 rows per clock region:
   L  CLBLL, two SLICEL            B  block RAM, one RAMB36 site per 5 rows
   M  CLBLM, a SLICEM and a SLICEL D  DSP, two DSP48E1 per 5 rows
 The I/O, clock management, clock spine and configuration columns are left out.
-The configuration block takes up more than its own column: no logic exists in
-the CLB columns next to it, in the regions it covers. In a part of one region those
-columns are empty from top to bottom, so they are left out too.
+
+Some areas inside have no logic. The model has routing only there:
+  - the configuration block covers the six CLB columns to the left of its own, in the
+    region the database names (reg_cfg) and the one below
+  - the PCIe block of the Artix-7 part on the same die, where the database has it (pcie2)
+  - its transceivers, which take the last block RAM column and all to the right of it, in
+    their region (gt)
+A column that is empty from top to bottom is left out.
+
+The database does not say how far the first and the last reach. The rules are those of
+the XC7S50, XC7A100T and XC7A200T in the prjxray database, and with them every die has
+the CLBs, block RAMs and DSPs of its largest part (Xilinx DS180), which device() checks.
 """
 import functools
 import gzip
@@ -21,12 +30,13 @@ KINDS = {"clbll": "L", "clblm": "M", "bram": "B", "dsp": "D"}
 LEFT_OUT = ("io", "cmt", "clk", "cfg")
 REGION = 50     # rows of a clock region
 HEIGHT = 5      # rows of a block RAM or DSP site
-# CLB columns to the left of the configuration column that its block covers. The
-# database does not say so; this gives the CLB count of the real part.
-HOLE = {"xc7s15": 6}
+CFG_COLUMNS = 6             # CLB columns the configuration block covers
 
 # LUT6, LUT6 usable as RAM, 36 Kb block RAMs and DSP48E1 of the real part (Xilinx DS180)
-REAL = {"xc7s15": (8000, 2400, 10, 20)}
+REAL = {"xc7s6": (3750, 1120, 5, 10), "xc7s15": (8000, 2400, 10, 20), "xc7s25": (14600, 5000, 45, 80),
+        "xc7s50": (32600, 9600, 75, 120), "xc7s75": (48000, 13312, 90, 140), "xc7s100": (64000, 17600, 120, 160)}
+# parts that are a larger one with less of it enabled: which part of it is not known, so the model is the whole die
+SAME_DIE = {"xc7s6": "xc7s15", "xc7s75": "xc7s100"}
 
 
 @functools.lru_cache
@@ -47,17 +57,24 @@ def body(header, inside=None):
 # parts
 
 class Device:
-    def __init__(self, part, columns, rows):
-        self.part, self.columns, self.rows = part, columns, rows
+    """columns: a letter each. holes: areas without logic, as (first column, last column,
+    first row, last row), all counted from 0."""
+    def __init__(self, part, columns, rows, holes=()):
+        self.part, self.columns, self.rows, self.holes = part, columns, rows, tuple(holes)
         self.package = f"s7_{part}"
         self.layout = f"{len(columns)}x{rows}"
         self.real = REAL.get(part)
-        self.count = {kind: columns.count(kind) for kind in "MLBD"}
-        self.luts = (self.count["M"] + self.count["L"]) * rows * 8
-        self.ram_luts = self.count["M"] * rows * 4
+        self.die = SAME_DIE.get(part, part)
+        # tiles of each kind with logic in them
+        self.count = {kind: columns.count(kind) * rows for kind in "MLBD"}
+        for x0, x1, y0, y1 in self.holes:
+            for kind in columns[x0:x1 + 1]:
+                self.count[kind] -= y1 - y0 + 1
+        self.luts = (self.count["M"] + self.count["L"]) * 8
+        self.ram_luts = self.count["M"] * 4
         self.flip_flops = 2 * self.luts
-        self.brams = self.count["B"] * rows // HEIGHT
-        self.dsps = 2 * self.count["D"] * rows // HEIGHT
+        self.brams = self.count["B"] // HEIGHT
+        self.dsps = 2 * self.count["D"] // HEIGHT
 
 
 def parts():
@@ -67,18 +84,35 @@ def parts():
 def device(part):
     if part not in parts():
         raise ValueError(f"unknown part {part}: one of {', '.join(parts())}")
-    if part not in HOLE:
-        raise ValueError(f"{part}: the area of its configuration block is not worked out yet; done: {', '.join(HOLE)}")
     chip = body("chip " + re.search(r"chip (\w+);", body(f"device {part}"))[1])
-    columns = re.findall(r"^\t\t(\w+)(?:,| \{)", chip, re.M)
+    columns = re.findall(r"^\t\t(\w+)(?: \+ gt)?(?:,| \{)", chip, re.M)
     rows = REGION * int(re.search(r"^\tregs (\d+);", chip, re.M)[1])
     if set(columns) - set(KINDS) - set(LEFT_OUT):
         raise ValueError(f"{part}: unknown column types {sorted(set(columns) - set(KINDS) - set(LEFT_OUT))}")
-    at = columns.index("cfg")
-    hole = columns[at - HOLE[part]:at]
-    assert rows == REGION and set(hole) == {"clbll"}, (part, rows, hole)
-    columns = columns[:at - HOLE[part]] + columns[at:]
-    return Device(part, "".join(KINDS[c] for c in columns if c in KINDS), rows)
+
+    holes = []          # with the columns of the database
+    region, at = int(re.search(r"^\treg_cfg REG(\d+)", chip, re.M)[1]), columns.index("cfg")
+    assert set(columns[at - CFG_COLUMNS:at]) == {"clbll"}, part
+    holes.append((at - CFG_COLUMNS, at - 1, REGION * max(region - 1, 0), min(REGION * (region + 1), rows) - 1))
+    for x0, x1, y0, y1 in re.findall(r"^\tpcie2 E X(\d+):X(\d+) Y(\d+):Y(\d+);", chip, re.M):
+        holes.append((int(x0), int(x1) - 1, int(y0), int(y1) - 1))
+    for inside in re.findall(r"^\t\tbram \+ gt \{\n(.*?)\n\t\t\}", chip, re.M | re.S):
+        x = max(i for i, kind in enumerate(columns) if kind == "bram")
+        holes += [(x, len(columns) - 1, int(y), int(y) + REGION - 1) for y in re.findall(r"gt Y(\d+)", inside)]
+
+    # leave out the columns without logic, and count again
+    empty = {x for x0, x1, y0, y1 in holes if y1 - y0 + 1 == rows for x in range(x0, x1 + 1)}
+    kept = [x for x, kind in enumerate(columns) if kind in KINDS and x not in empty]
+    place = {x: i for i, x in enumerate(kept)}
+    inside = []
+    for x0, x1, y0, y1 in holes:
+        xs = [place[x] for x in range(x0, x1 + 1) if x in place]
+        if xs:
+            assert xs == list(range(xs[0], xs[-1] + 1)) and y0 % HEIGHT == (y1 + 1) % HEIGHT == 0, (part, xs)
+            inside.append((xs[0], xs[-1], y0, y1))
+    found = Device(part, "".join(KINDS[columns[x]] for x in kept), rows, inside)
+    assert (found.luts, found.ram_luts, found.brams, found.dsps) == REAL[found.die], (part, vars(found))
+    return found
 
 
 # ---------------------------------------------------------------------------
@@ -123,4 +157,4 @@ if __name__ == "__main__":
             print(f"{name:10} {error}")
             continue
         print(f"{name:10} {d.layout:>7}  LUT6 {d.luts:6} ({d.ram_luts} RAM) RAMB36 {d.brams:4} DSP48E1 {d.dsps:4}  "
-              f"real {d.real}  {d.columns}")
+              f"real {d.real}  {d.columns} {d.holes}")

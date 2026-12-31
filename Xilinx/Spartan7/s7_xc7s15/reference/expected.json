@@ -145,18 +145,18 @@
   },
   "dsp_wide": {
     "bitstreams": {
-      "build_bitstream": "7704f9a635b7b78c48f482dcd3b8ebb9394cc69b55a48111bc9b3d15729d0506"
+      "build_bitstream": "1cb58f685bce6d90673ea2fe40758e2ce401cc76c228df4555aadc4707847eeb"
     },
     "channel_width": 192,
-    "critical_path_delay_ns": 2.61091,
-    "fmax_mhz": 383.008,
-    "wirelength": 2690,
+    "critical_path_delay_ns": 2.70379,
+    "fmax_mhz": 369.851,
+    "wirelength": 2076,
     "netlist_blocks": {
       "io": 205,
       "clb": 1,
       "clbm": 0,
       "ramb36": 0,
-      "dsp48e1": 2
+      "dsp48e1": 1
     }
   },
   "ff": {

@@ -188,6 +188,10 @@
       "path": "synthesis/techlib/bram_map.v"
     },
     {
+      "type": "yosys_dsp_map",
+      "path": "synthesis/techlib/dsp_map.v"
+    },
+    {
       "type": "yosys_cell_sim",
       "path": "synthesis/techlib/cell_sim.v"
     },
@@ -365,6 +369,30 @@
     {
       "type": "x_notice",
       "path": "NOTICE"
+    },
+    {
+      "type": "x_datasheet",
+      "path": "docs/figures/dsp.svg"
+    },
+    {
+      "type": "x_datasheet",
+      "path": "docs/figures/floorplan.svg"
+    },
+    {
+      "type": "x_datasheet",
+      "path": "docs/figures/tile.svg"
+    },
+    {
+      "type": "x_datasheet",
+      "path": "docs/figures/wires.svg"
+    },
+    {
+      "type": "x_datasheet",
+      "path": "docs/s7_xc7s15-datasheet.md"
+    },
+    {
+      "type": "x_datasheet",
+      "path": "docs/s7_xc7s15-datasheet.pdf"
     }
   ],
   "flow_defaults": {

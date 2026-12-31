@@ -1,13 +1,13 @@
 # Spartan-7 modelling
 
-A model of the Spartan-7 CLB, block RAM, DSP, switch box and floorplan for VPR and OpenFPGA,
-starting with the XC7S15. It is built on the generator of the
+A model of the Spartan-7 CLB, block RAM, DSP, switch box and floorplan for VPR and OpenFPGA.
+There are packages for the four dies: XC7S15, XC7S25, XC7S50 and XC7S100. It is built on the generator of the
 [Spartan-6 model](../spartan6/spartan6-routing.md), which explains the method:
 one switch block template per tile type, block input muxes split into two tile
 pins and a mux in the cluster, diagonal wires as bends of 0 ps.
 
-Status: CLBs, routing, synthesis of logic, block RAM and DSP. Block RAM and DSP have
-to be instantiated; synthesis does not infer them yet.
+Status: CLBs, routing, block RAM and DSP, with synthesis that infers all of them. Each
+package has a datasheet in its `docs/`.
 
 ## Sources
 
@@ -18,37 +18,54 @@ to be instantiated; synthesis does not infer them yet.
   the switch box of the XC7S50: of the 172 muxes, the 166 that do not drive a long line
   have the same number of sources of every wire class. It has no XC7S15. It also has measured mux and wire
   delays, which this model does not use yet.
+- The areas without logic were worked out from the XC7S50, XC7A100T and XC7A200T in prjxray.
 - Resource counts of the real parts are from Xilinx DS180.
 
-## XC7S15 floorplan
+## Floorplans
 
-One clock region: 50 rows. The core columns, from x = 2:
+`python3 database.py` prints them. L is CLBLL (two SLICEL), M is CLBLM (SLICEM and SLICEL),
+B block RAM, D DSP. A clock region is 50 rows. The columns start at x = 2 of the VPR grid.
 
-| x | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Type | L | M | L | M | L | M | L | M | L | M | L | M | M | M | D | M | M | B | L | M | L | M |
-
-L is CLBLL (two SLICEL), M is CLBLM (SLICEM and SLICEL), B block RAM, D DSP.
-
-| | Model | XC7S15 |
+| Part | Columns x rows | Columns |
 |---|---|---|
-| CLBs | 1000 | 1000 |
-| LUT6 | 8000 | 8000 |
-| LUT6 usable as RAM | 2400 | 2400 |
-| 36 Kb block RAM sites | 10 | 10 |
-| DSP48E1 | 20 | 20 |
+| XC7S15 | 22 x 50 | `LMLMLMLMLMLMMMDMMBLMLM` |
+| XC7S25 | 26 x 100 | `LMLMBMMDMMLMLMBLMMDMMBLMLM` |
+| XC7S50 | 38 x 150 | `LMLMBMMDMMLLLLLLLMLMLMLMLMBLMMDMMBLMLM` |
+| XC7S100 | 48 x 200 | `LMLMBMMDMMLLLLLLLMLMLMLMLMLMLMLMLMLMBLMMDMMBLMLM` |
 
-The database lists 26 CLB columns, 1300 CLBs. The part has 1000: the configuration
-block covers the six CLBLL columns to the left of its own column. The database
-does not record that area. It was worked out from the CLB count, and from the
-floorplan of the XC7S50 in prjxray, where the six CLBLL columns next to the
-configuration column are there in only one of its three regions. The model leaves those columns out, together
-with the I/O, clock management, clock spine and configuration columns, so wires
-cross their place as if it had no width.
+| | LUT6 | LUT6 usable as RAM | 36 Kb block RAM | DSP48E1 |
+|---|---|---|---|---|
+| XC7S15 | 8,000 | 2,400 | 10 | 20 |
+| XC7S25 | 14,600 | 5,000 | 45 | 80 |
+| XC7S50 | 32,600 | 9,600 | 75 | 120 |
+| XC7S100 | 64,000 | 17,600 | 120 | 160 |
 
-In larger parts the block covers those columns in some regions only (two of three in
-the XC7S50), so the grid is not uniform. [database.py](spartan7_routing/database.py)
-refuses such parts until that is modelled.
+These are the counts of the model and of the part: they are equal, and `database.py`
+stops if they are not.
+
+The XC7S6 is an XC7S15 and the XC7S75 an XC7S100 with less of it enabled. Which part of
+the die that is, is not known. `new_device.py` makes a package for them too, with the
+whole die, so a design that fits there may not fit the part. The repository has none.
+
+### Areas without logic
+
+The columns of the database go from the bottom to the top of the die, but some blocks
+cover a part of them:
+
+| Block | Area | Source |
+|---|---|---|
+| Configuration block | the six CLBLL columns left of its own, in the region `reg_cfg` and the one below | worked out |
+| PCIe block | as `pcie2` in the database says | database |
+| Transceivers | the last block RAM column and all to the right of it, in the regions with `gt` | regions from the database, columns worked out |
+
+A Spartan-7 has no PCIe or transceivers, but the XC7S25 and XC7S50 are on the die of an
+Artix-7 part that does. The worked-out areas are those of the larger dies in prjxray, and
+with them every die has the counts of DS180.
+
+The model has only routing there: tiles of type `EMPTY` with their own switch block
+template, in which every wire goes on as elsewhere. A column that is empty from bottom to
+top is left out, as are the I/O, clock management, clock spine and configuration columns,
+so wires cross their place as if it had no width.
 
 ## Against the Spartan-6 model
 
@@ -160,11 +177,32 @@ pre-adder, multiplier, ALU with SIMD and logic functions, pattern detector, all 
 pipeline registers and all five cascades.
 
 The cascades run from slice 0 to slice 1 inside the tile and from slice 1 to slice 0 of
-the tile above. Bit 0 of the A, B and P cascades has a pack pattern each, so VPR packs
-and places connected slices as a chain. The netlist `dsp_cascade` is one of three slices:
+the tile above. Bit 0 of the P cascade has a pack pattern, so VPR packs and places
+connected slices as a chain. Only one cascade can have one: VPR makes a chain of the first
+pattern out of every slice, also of one that does not use that cascade, and leaves none
+for the others. So slices with an A or B cascade have to be linked by the P cascade too.
+Yosys infers the A and B cascades only between such slices. The netlist `dsp_cascade` is one of three slices:
 it takes both slices of a tile and slice 0 of the tile above.
 
 CARRYOUT bits that UG479 calls invalid in a mode are not masked.
+
+## Inference
+
+The script of the packages follows the one of the Spartan-6 packages. The files are in
+[yosys](spartan7_routing/yosys).
+
+- **Block RAM**: `memory_libmap` with `s7_bram.txt`. It picks a RAMB18 or RAMB36, as true
+  dual port up to x36 or simple dual port up to x72. Both ports have to be on one clock.
+- **DSP**: `mul2dsp` with the Yosys map of the family, then `xilinx_dsp -family xc7`, which
+  takes in registers, the pre-adder, the post-adder and cascades. `s7_dsp_map.v` turns the
+  vendor cell into the one of this model and its parameters into `MODE`.
+- An input that is constant 1 or unused stays open and reads 1. Where the pin can be
+  inverted, a constant 0 is an open pin with its bit in `MODE`, so neither takes a wire.
+- A DSP without registers has a constant 1 for its clock. VPR takes the net at a clock pin for
+  a clock and does not route it, so the other pins on it stay open and read 1. With a
+  constant 0 there, every other 0 of the design would read 1 too.
+- Not inferred: the output register of a block RAM, initial contents, and the logic
+  functions and pattern detector of the DSP.
 
 ## Checks of the blocks
 
@@ -173,6 +211,8 @@ CARRYOUT bits that UG479 calls invalid in a mode are not masked.
 | `check_vendor.py` | the cells against the Xilinx UNISIM models, random configurations and inputs | 40 RAMB36, 48 RAMB18 and 96 DSP48E1 configurations agree |
 | `check_references.py` | 23 netlists on the cells against check models written from their purpose | all agree |
 | `check.py` | the same netlists on a programmed fabric | all agree, with 1,500 half cycles of random inputs |
+| `check.py` | 24 Verilog designs without primitives, synthesized by the script of the package | all infer what they should, and all agree |
+| `check.py` | a block RAM and a DSP netlist on an array with an area without logic | both agree |
 
 `check_vendor.py` needs `RAMB36E1.v`, `RAMB18E1.v`, `DSP48E1.v` and `glbl.v` of the
 [UNISIM library](https://github.com/Xilinx/XilinxUnisimLibrary) (Apache-2.0), which are
@@ -192,19 +232,22 @@ python3 make_references.py                                   # block RAM and DSP
 python3 check_references.py <work directory>                 # the netlists on the cells
 python3 check_vendor.py <vendor directory> <work directory>  # the cells against UNISIM
 python3 check.py <OpenFPGA tree> <empty work directory>      # simulation
-python3 make_package.py xc7s15 --openfpga <OpenFPGA tree>    # the package
+python3 new_device.py xc7s25 --openfpga <OpenFPGA tree>      # a package, for any part
 ```
 
-With `--references` it also takes the 13 slice netlists and the 23 of the block RAM and
-DSP to a bitstream on the full-size part; all pass for the XC7S15 and `reference/expected.json` has the results.
+`new_device.py` works as the one for Spartan-6: it writes the package, checks it, and takes
+`counter8` to a bitstream at full size. `--no-build` leaves out the last step. With
+`--references` it also takes the 13 slice netlists and the 23 of the block RAM and DSP to a
+bitstream; all pass for the XC7S15 and the XC7S25, and `reference/expected.json` has the
+results. It needs `weft` on `PYTHONPATH`.
 
-`make_package.py` needs `weft` on `PYTHONPATH`, as `new_device.py` does.
+The datasheets come from [datasheet](datasheet): `chain_length.py` measures the
+configuration chain, and `datasheet.py <part>` writes the markdown, figures and PDF. Run
+`new_device.py <part> --no-build` afterwards to list them in the package.
 
 ## Next steps
 
-1. Inference of block RAM and DSP in synthesis.
-2. Initial contents of block RAM.
+1. Initial contents and the output register of block RAM.
+2. Carry chains in the CLBLM tiles, which takes a change in VPR.
 3. Long lines.
 4. Delays from prjxray in place of the dummy values.
-5. XC7S25 and XC7S50: a grid with the hole of the configuration block, and the
-   Spartan-7 parts XC7S75 and XC7S100.

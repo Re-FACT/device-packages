@@ -9,6 +9,7 @@
          programmed fabric against its Verilog model
   <name> each block RAM and DSP netlist of references/, likewise; without a fabric
          they are checked by check_references.py
+  holes_ram, holes_dsp  one netlist of each block, on an array with an area without logic
   <name>.v  each design that holds no primitive, synthesized with the script of the
          package, on a programmed fabric against its source
 Every fabric check is repeated with a broken model, which it has to notice.
@@ -37,12 +38,13 @@ hard = s7.load(s7.SPARTAN6 / "check_references.py")
 hard.DESIGNS, hard.NETLISTS = s7.load(HERE / "check_references.py").DESIGNS, HERE / "references"
 
 synthesis = s7.load(s7.SPARTAN6 / "check_synth_package.py")
-PACKAGE = HERE.parents[2] / "Xilinx/Spartan7/s7_xc7s15"
+PACKAGE = HERE.parents[2] / "Xilinx/Spartan7/s7_xc7s15"      # for its synthesis files
 
 JOBS = 12       # each needs 2 GB; the simulations among them wait for a license
 COLUMNS, ROWS = "LMBDML", 5       # a site of block RAM and one of DSP
 TALL = 10                       # for two sites, and for the pads of a wide netlist
 PADS = 150
+HOLES = {"holes_ram": "ram36_x9", "holes_dsp": "dsp_mac"}
 FF_COLUMNS = "LMLMMLMLM"        # seq needs room for its many control sets
 NETLISTS = [name for name in references.DESIGNS if references.netlist(name).suffix == ".blif"]
 
@@ -51,16 +53,32 @@ OWN = {
     "init": ({"FDRE_INIT1": 2, "FDSE_INIT0": 2, "FDC_INIT1": 2, "FDPE_INIT0": 2, "FD_INIT1_1": 1},
              ("if (rs) q_s0 <= 3;", "if (rs) q_s0 <= 0;")),
     "chains": ({"CARRY1": 52}, ("total + {a, b}", "total + {b, a}")),
+    "bram_wide": ({"RAMB36": 1}, ("if (rs) q <= 0;", "if (0) q <= 0;")),
+    "bram_asym": ({"RAMB18": 1}, ("if (we) mem", "mem")),
+    "dsp_mult25": ({"DSP48E1": 1}, ("m <= a2 * b2", "m <= a1 * b2")),
+    "dsp_preadd25": ({"DSP48E1": 1}, ("a1 + d1", "a1 - d1")),
+    "dsp_simd": ({"DSP48E1": 1}, ("a1 + b1", "a1 - b1")),
+    "dsp_clockless": ({"DSP48E1": 1, "RAMB18": 1, "CARRY1": 12}, ("a * b", "a * a")),
+    "dsp_filter": ({"DSP48E1": 5}, ("p2 <= p1 +", "p2 <= p0 +")),
 }
+# of the Spartan-6 designs with block RAM or DSP: what they become here
+HARD = {"bram_sp": {"RAMB18": 1}, "bram_small": {"RAMB18": 1}, "bram_bytes": {"RAMB18": 1}, "bram_tdp": {"RAMB18": 1},
+        "bram_narrow": {"RAMB18": 2}, "dsp_mult": {"DSP48E1": 1}, "dsp_wide": {"DSP48E1": 1}, "dsp_mac": {"DSP48E1": 1},
+        "dsp_preadd": {"DSP48E1": 1}, "dsp_fir": {"DSP48E1": 2}, "dsp_bcas": {"DSP48E1": 2}}
+for name, least in HARD.items():
+    synthesis.DESIGNS[name] = (least, synthesis.DESIGNS[name][1])
 synthesis.DESIGNS.update(OWN)
-DESIGNS = ["slice_logic", "lutram", "lutram_deep", "srl", *OWN]
+# the pre-adder is on the wider operand here, which dsp_preadd is not made for
+synthesis.NO_CARRY = {"dsp_mac", "dsp_fir", "dsp_bcas", "dsp_mult25", "dsp_preadd25", "dsp_simd", "dsp_filter"}
+synthesis.MEMORIES.update({"bram_wide": {"mem": 512}, "bram_asym": {"mem": 512}, "dsp_clockless": {"mem": 512}})
+DESIGNS = ["slice_logic", "lutram", "lutram_deep", "srl", *HARD, *OWN]
 
 
 def with_license(simulate):
     """Few simulations at a time, over all the processes of this script, and patience when
     other users hold the licenses."""
     def run(*arguments):
-        for attempt in range(20):
+        for attempt in range(120):        # half an hour
             for slot in itertools.cycle(range(references.LICENSES)):
                 with open(Path(tempfile.gettempdir()) / f"s7_check_{os.getuid()}_{slot}", "w") as lock:
                     try:
@@ -96,6 +114,11 @@ def check(name, openfpga, work, synth_only=False):
     if name.endswith(".v"):
         check_design(name[:-2], openfpga, work, seq, synth_only)
         return
+    if name in HOLES:           # one site of block RAM and of DSP, both above the hole
+        name, holes = HOLES[name], ((1, 3, 0, 4),)
+        s7.generate(openfpga, work, COLUMNS, TALL, quiet=True, holes=holes)
+        hard.check_netlist(name, openfpga, seq)
+        return
     columns, rows = (FF_COLUMNS, 8) if name == "seq" else (COLUMNS, ROWS)
     if name in hard.DESIGNS and (sum(map(len, hard.ports(name))) > PADS or hard.DESIGNS[name][0].get("dsp48e1", 1) > 1):
         rows = TALL
@@ -120,7 +143,8 @@ def check_design(name, openfpga, work, seq, synth_only):
     if synth_only:
         return
     # VPR puts carry chains in columns L only, and chains needs more of those
-    s7.generate(openfpga, work, *((FF_COLUMNS, 8) if name == "chains" else (COLUMNS, ROWS)), quiet=True)
+    rows = 15 if name == "dsp_filter" else TALL if len(inputs + outputs) > PADS else ROWS
+    s7.generate(openfpga, work, *((FF_COLUMNS, 8) if name == "chains" else (COLUMNS, rows)), quiet=True)
     synthesis.check_fabric(name, openfpga, inputs, outputs, seq)
     slices = re.findall(r'instance="(slice[lm]\[\d\])" mode="logic">(.*?)(?=instance="slice|\Z)',
                         Path(f"{name}.net").read_text(), re.S)
@@ -143,7 +167,7 @@ def main(argv):
         done = subprocess.run([sys.executable, "-B", __file__, *argv, "--only", name] + ["--synth"] * synth_only, capture_output=True, text=True)
         return done.returncode, done.stdout + done.stderr
 
-    names = argv[2:] or ([] if synth_only else ["cell", "seq", *NETLISTS, *hard.DESIGNS]) + [f"{d}.v" for d in DESIGNS]
+    names = argv[2:] or ([] if synth_only else ["cell", "seq", *NETLISTS, *hard.DESIGNS, *HOLES]) + [f"{d}.v" for d in DESIGNS]
     argv, failed = argv[:2], []
     with concurrent.futures.ThreadPoolExecutor(JOBS) as pool:
         for name, (code, text) in zip(names, pool.map(one, names)):

@@ -12,8 +12,9 @@ enables of a RAMB18 use the pins of its half is not in the database: WEA[0:1] is
 to be on WEA0 and WEA1, WEBWE[0:3] on WEBWE0 to WEBWE3.
 
 DSP (tile dsp48e1): two DSP48E1, slice 0 below slice 1. The cascades go from slice 0 to
-slice 1 inside the tile and from slice 1 to slice 0 of the tile above. Bit 0 of the A, B
-and P cascade each has a pack pattern, so that the packer sees a chain.
+slice 1 inside the tile and from slice 1 to slice 0 of the tile above. Bit 0 of the P
+cascade has a pack pattern, so that the packer sees a chain. Slices with an A or B cascade
+have to be linked by the P cascade too, as they are where Yosys infers them.
 
 An input that a netlist leaves open reads 1. All reset, enable and mode pins that have
 an inversion in the hardware have one in MODE, so a constant needs no wire. Write enables
@@ -30,7 +31,9 @@ SPLIT = 26              # mode bit: the site is two RAMB18
 RAM_MODE = 26           # mode bits of one RAM
 CASCADES = [("acin", "acout", 30), ("bcin", "bcout", 18), ("pcin", "pcout", 48),
             ("carrycascin", "carrycascout", 1), ("multsignin", "multsignout", 1)]
-PATTERNS = {"acin": "dsp_a", "bcin": "dsp_b", "pcin": "dsp_p"}      # cascades with a pack pattern
+# the cascade with a pack pattern. Only one can have one: VPR makes a chain of the first
+# pattern out of every slice, also of one without that cascade, and leaves none for others
+PATTERNS = {"pcin": "dsp_p"}
 
 DSP_INPUTS = {"a": 30, "b": 18, "c": 48, "d": 25, "opmode": 7, "alumode": 4, "inmode": 5, "carryinsel": 3}
 DSP_CONTROLS = ("carryin cea1 cea2 ceb1 ceb2 cec ced cead cem cep cectrl cecarryin cealumode ceinmode "
