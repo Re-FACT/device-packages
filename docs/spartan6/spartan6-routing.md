@@ -428,7 +428,7 @@ What the tools needed, or lack:
   block input is one pin, not two equivalent ones.
 - A multi-bit `<direct>` needs its bit ranges written out: without them OpenFPGA
   wires bit 0 only.
-- An unused routing mux reads 1, so a netlist drives every input of a block.
+- An unused routing mux reads 0, so a netlist drives every input of a block.
 
 #### Connected inputs
 

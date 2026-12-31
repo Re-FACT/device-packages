@@ -427,7 +427,7 @@ OpenFPGA 1.3.17 or later. The package manifest sets these; a hand-written flow n
 
 - **Verilog**: the package's Yosys script infers the primitives below.
 - **BLIF / EBLIF**: instantiate primitives directly.
-- **Every input of a hard block must be driven**, by a constant if unused: an unused routing multiplexer reads 1.
+- **Every input of a hard block must be driven**, by a constant if unused: an unused routing multiplexer reads 0.
 
 | Primitive | Inferred from | Limits |
 |---|---|---|

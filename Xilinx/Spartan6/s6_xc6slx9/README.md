@@ -59,7 +59,7 @@ A design may also instantiate them, in Verilog (`MODE` is a parameter) or EBLIF:
     .param MODE 100100000000
 
 Every input has to be driven, by a constant if it is not used: an unused routing
-multiplexer reads 1. `clk` is the one global clock. `MODE`, first bit first:
+multiplexer reads 0. `clk` is the one global clock. `MODE`, first bit first:
 
 | `RAMB16` bits | Meaning |
 |---|---|
