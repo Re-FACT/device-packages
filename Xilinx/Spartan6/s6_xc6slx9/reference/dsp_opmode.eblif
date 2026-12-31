@@ -1,0 +1,11 @@
+.model dsp_opmode
+.inputs clk a0 a1 a2 a3 a4 a5 b0 b1 b2 b3 b4 b5 c0 c1 c2 c3 c4 c5 c6 c7 c8 c9 d0 d1 d2 d3 d4 d5 op0 op1 op2 op3 op4 op5 op6 op7
+.outputs p0 p1 p2 p3 p4 p5 p6 p7 p8 p9 p10 p11 p12 p13 p14 p15 p16 p17 p18 p19 p20 p21 p22 p23 p24 p25 p26 p27 p28 p29 p30 p31 p32 p33 p34 p35 p36 p37 p38 p39 p40 p41 p42 p43 p44 p45 p46 p47 carry
+.names gnd
+.names vcc
+1
+.names op2 op3 zlow
+11 1
+.subckt DSP48A1 clk=clk a[0]=a0 a[1]=a1 a[2]=a2 a[3]=a3 a[4]=a4 a[5]=a5 a[6]=a5 a[7]=a5 a[8]=a5 a[9]=a5 a[10]=a5 a[11]=a5 a[12]=a5 a[13]=a5 a[14]=a5 a[15]=a5 a[16]=a5 a[17]=a5 b[0]=b0 b[1]=b1 b[2]=b2 b[3]=b3 b[4]=b4 b[5]=b5 b[6]=b5 b[7]=b5 b[8]=b5 b[9]=b5 b[10]=b5 b[11]=b5 b[12]=b5 b[13]=b5 b[14]=b5 b[15]=b5 b[16]=b5 b[17]=b5 c[0]=c0 c[1]=c1 c[2]=c2 c[3]=c3 c[4]=c4 c[5]=c5 c[6]=c6 c[7]=c7 c[8]=c8 c[9]=c9 c[10]=c9 c[11]=c9 c[12]=c9 c[13]=c9 c[14]=c9 c[15]=c9 c[16]=c9 c[17]=c9 c[18]=c9 c[19]=c9 c[20]=c9 c[21]=c9 c[22]=c9 c[23]=c9 c[24]=c9 c[25]=c9 c[26]=c9 c[27]=c9 c[28]=c9 c[29]=c9 c[30]=c9 c[31]=c9 c[32]=c9 c[33]=c9 c[34]=c9 c[35]=c9 c[36]=c9 c[37]=c9 c[38]=c9 c[39]=c9 c[40]=c9 c[41]=c9 c[42]=c9 c[43]=c9 c[44]=c9 c[45]=c9 c[46]=c9 c[47]=c9 d[0]=d0 d[1]=d1 d[2]=d2 d[3]=d3 d[4]=d4 d[5]=d5 d[6]=d5 d[7]=d5 d[8]=d5 d[9]=d5 d[10]=d5 d[11]=d5 d[12]=d5 d[13]=d5 d[14]=d5 d[15]=d5 d[16]=d5 d[17]=d5 opmode[0]=op0 opmode[1]=op1 opmode[2]=zlow opmode[3]=op3 opmode[4]=op4 opmode[5]=op5 opmode[6]=op6 opmode[7]=op7 cea=vcc ceb=vcc cec=vcc ced=vcc cem=vcc cep=vcc ceopmode=vcc cecarryin=vcc rsta=gnd rstb=gnd rstc=gnd rstd=gnd rstm=gnd rstp=gnd rstopmode=gnd rstcarryin=gnd p[0]=p0 p[1]=p1 p[2]=p2 p[3]=p3 p[4]=p4 p[5]=p5 p[6]=p6 p[7]=p7 p[8]=p8 p[9]=p9 p[10]=p10 p[11]=p11 p[12]=p12 p[13]=p13 p[14]=p14 p[15]=p15 p[16]=p16 p[17]=p17 p[18]=p18 p[19]=p19 p[20]=p20 p[21]=p21 p[22]=p22 p[23]=p23 p[24]=p24 p[25]=p25 p[26]=p26 p[27]=p27 p[28]=p28 p[29]=p29 p[30]=p30 p[31]=p31 p[32]=p32 p[33]=p33 p[34]=p34 p[35]=p35 p[36]=p36 p[37]=p37 p[38]=p38 p[39]=p39 p[40]=p40 p[41]=p41 p[42]=p42 p[43]=p43 p[44]=p44 p[45]=p45 p[46]=p46 p[47]=p47 carryoutf=carry
+.param MODE 0000000100000
+.end

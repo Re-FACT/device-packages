@@ -1,0 +1,3631 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>General interconnect - Project Combine</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="../../favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="../../favicon-8114d1fc.png">
+        <link rel="stylesheet" href="../../css/variables-8adf115d.css">
+        <link rel="stylesheet" href="../../css/general-2459343d.css">
+        <link rel="stylesheet" href="../../css/chrome-ae938929.css">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="../../fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="../../highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="../../tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="../../ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="../../custom-5e178fcf.css">
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "../../";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="../../toc-7918e1c1.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="../../toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                    </div>
+
+                    <h1 class="menu-title">Project Combine</h1>
+
+                    <div class="right-buttons">
+
+                    </div>
+                </div>
+
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="general-interconnect"><a class="header" href="#general-interconnect">General interconnect</a></h1>
+<h2 id="tile-slots"><a class="header" href="#tile-slots">Tile slots</a></h2>
+<div class="table-wrapper">
+<table>
+<caption>spartan6 tile slots</caption>
+<thead>
+<tr><th>Slot</th><th>Tiles</th><th>Bel slots</th></tr>
+
+</thead>
+
+<tbody>
+<tr><td>INT</td><td>INT, INT_IOI</td><td>INT</td></tr>
+
+<tr><td>INTF</td><td>INTF, INTF_IOI, INTF_CMT, INTF_CMT_IOI</td><td>INTF_INT, INTF_TESTMUX</td></tr>
+
+<tr><td>BEL</td><td>CLEXL, CLEXM, BRAM, DSP, IOI_WE, IOI_SN, CMT_DCM, CMT_PLL, MCB, PCIE, GTP, PCILOGICSE, CNR_SW, CNR_NW, CNR_SE, CNR_NE, CLKC</td><td>SLICE[0], SLICE[1], BRAM[0], BRAM[1], DSP, IOI_INT, IOI_DDR[0], IOI_DDR[1], ILOGIC[0], ILOGIC[1], OLOGIC[0], OLOGIC[1], IODELAY[0], IODELAY[1], MISC_IOI, DCM[0], DCM[1], CMT_VREG, PLL, CMT_INT, MCB, PCIE, GTP, PCILOGICSE, OCT_CAL[0], OCT_CAL[1], OCT_CAL[2], OCT_CAL[3], OCT_CAL[4], OCT_CAL[5], PMV, DNA_PORT, ICAP, SPI_ACCESS, SUSPEND_SYNC, POST_CRC_INTERNAL, STARTUP, SLAVE_SPI, BSCAN[0], BSCAN[1], BSCAN[2], BSCAN[3], MISR_CNR_H, MISR_CNR_V, BANK[0], BANK[1], BANK[2], BANK[3], BANK[4], BANK[5], MISC_SW, MISC_SE, MISC_NW, MISC_NE, BUFGMUX[0], BUFGMUX[1], BUFGMUX[2], BUFGMUX[3], BUFGMUX[4], BUFGMUX[5], BUFGMUX[6], BUFGMUX[7], BUFGMUX[8], BUFGMUX[9], BUFGMUX[10], BUFGMUX[11], BUFGMUX[12], BUFGMUX[13], BUFGMUX[14], BUFGMUX[15], CLKC_INT</td></tr>
+
+<tr><td>IOB</td><td>IOB</td><td>IOB[0], IOB[1]</td></tr>
+
+<tr><td>HCLK</td><td>HCLK</td><td>HCLK</td></tr>
+
+<tr><td>HCLK_BEL</td><td>HCLK_CLEXL, HCLK_CLEXM, HCLK_IOI, HCLK_GTP</td><td>GLUTMASK_HCLK</td></tr>
+
+<tr><td>HCLK_ROW</td><td>HCLK_ROW</td><td>HCLK_ROW</td></tr>
+
+<tr><td>CLK</td><td>CLK_W, CLK_E, CLK_S, CLK_N</td><td>CLK_INT, BUFIO2[0], BUFIO2[1], BUFIO2[2], BUFIO2[3], BUFIO2[4], BUFIO2[5], BUFIO2[6], BUFIO2[7], BUFIO2FB[0], BUFIO2FB[1], BUFIO2FB[2], BUFIO2FB[3], BUFIO2FB[4], BUFIO2FB[5], BUFIO2FB[6], BUFIO2FB[7], BUFPLL, MISR_CLK</td></tr>
+
+<tr><td>CMT_BUF</td><td>DCM_BUFPLL_BUF_S, DCM_BUFPLL_BUF_S_MID, DCM_BUFPLL_BUF_N, DCM_BUFPLL_BUF_N_MID, PLL_BUFPLL_OUT0_S, PLL_BUFPLL_OUT0_N, PLL_BUFPLL_OUT1_S, PLL_BUFPLL_OUT1_N, PLL_BUFPLL_S, PLL_BUFPLL_N</td><td>CMT_BUF</td></tr>
+
+<tr><td>GLOBAL</td><td>GLOBAL</td><td>GLOBAL</td></tr>
+
+</tbody>
+
+</table>
+</div>
+
+<h2 id="bel-slots"><a class="header" href="#bel-slots">Bel slots</a></h2>
+<div class="table-wrapper">
+<table>
+<caption>spartan6 bel slots</caption>
+<thead>
+<tr><th>Slot</th><th>Class</th><th>Tile slot</th><th>Tiles</th></tr>
+
+</thead>
+
+<tbody>
+<tr><td>INT</td><td>routing</td><td>INT</td><td>INT, INT_IOI</td></tr>
+
+<tr><td>INTF_INT</td><td>routing</td><td>INTF</td><td>INTF, INTF_IOI, INTF_CMT, INTF_CMT_IOI</td></tr>
+
+<tr><td>INTF_TESTMUX</td><td>routing</td><td>INTF</td><td>INTF, INTF_IOI, INTF_CMT, INTF_CMT_IOI</td></tr>
+
+<tr><td>SLICE[0]</td><td>SLICE</td><td>BEL</td><td>CLEXL, CLEXM</td></tr>
+
+<tr><td>SLICE[1]</td><td>SLICE</td><td>BEL</td><td>CLEXL, CLEXM</td></tr>
+
+<tr><td>BRAM[0]</td><td>BRAM</td><td>BEL</td><td>BRAM</td></tr>
+
+<tr><td>BRAM[1]</td><td>BRAM</td><td>BEL</td><td>BRAM</td></tr>
+
+<tr><td>DSP</td><td>DSP</td><td>BEL</td><td>DSP</td></tr>
+
+<tr><td>IOI_INT</td><td>routing</td><td>BEL</td><td>IOI_WE, IOI_SN</td></tr>
+
+<tr><td>IOI_DDR[0]</td><td>IOI_DDR</td><td>BEL</td><td>IOI_WE, IOI_SN</td></tr>
+
+<tr><td>IOI_DDR[1]</td><td>IOI_DDR</td><td>BEL</td><td>IOI_WE, IOI_SN</td></tr>
+
+<tr><td>ILOGIC[0]</td><td>ILOGIC</td><td>BEL</td><td>IOI_WE, IOI_SN</td></tr>
+
+<tr><td>ILOGIC[1]</td><td>ILOGIC</td><td>BEL</td><td>IOI_WE, IOI_SN</td></tr>
+
+<tr><td>OLOGIC[0]</td><td>OLOGIC</td><td>BEL</td><td>IOI_WE, IOI_SN</td></tr>
+
+<tr><td>OLOGIC[1]</td><td>OLOGIC</td><td>BEL</td><td>IOI_WE, IOI_SN</td></tr>
+
+<tr><td>IODELAY[0]</td><td>IODELAY</td><td>BEL</td><td>IOI_WE, IOI_SN</td></tr>
+
+<tr><td>IODELAY[1]</td><td>IODELAY</td><td>BEL</td><td>IOI_WE, IOI_SN</td></tr>
+
+<tr><td>MISC_IOI</td><td>MISC_IOI</td><td>BEL</td><td>IOI_WE, IOI_SN</td></tr>
+
+<tr><td>DCM[0]</td><td>DCM</td><td>BEL</td><td>CMT_DCM</td></tr>
+
+<tr><td>DCM[1]</td><td>DCM</td><td>BEL</td><td>CMT_DCM</td></tr>
+
+<tr><td>CMT_VREG</td><td>CMT_VREG</td><td>BEL</td><td>CMT_DCM</td></tr>
+
+<tr><td>PLL</td><td>PLL</td><td>BEL</td><td>CMT_PLL</td></tr>
+
+<tr><td>CMT_INT</td><td>routing</td><td>BEL</td><td>CMT_DCM, CMT_PLL</td></tr>
+
+<tr><td>MCB</td><td>MCB</td><td>BEL</td><td>MCB</td></tr>
+
+<tr><td>PCIE</td><td>PCIE</td><td>BEL</td><td>PCIE</td></tr>
+
+<tr><td>GTP</td><td>GTP</td><td>BEL</td><td>GTP</td></tr>
+
+<tr><td>PCILOGICSE</td><td>PCILOGICSE</td><td>BEL</td><td>PCILOGICSE</td></tr>
+
+<tr><td>OCT_CAL[0]</td><td>OCT_CAL</td><td>BEL</td><td>CNR_NW</td></tr>
+
+<tr><td>OCT_CAL[1]</td><td>OCT_CAL</td><td>BEL</td><td>CNR_SE</td></tr>
+
+<tr><td>OCT_CAL[2]</td><td>OCT_CAL</td><td>BEL</td><td>CNR_SW</td></tr>
+
+<tr><td>OCT_CAL[3]</td><td>OCT_CAL</td><td>BEL</td><td>CNR_SW</td></tr>
+
+<tr><td>OCT_CAL[4]</td><td>OCT_CAL</td><td>BEL</td><td>CNR_NW</td></tr>
+
+<tr><td>OCT_CAL[5]</td><td>OCT_CAL</td><td>BEL</td><td>CNR_NE</td></tr>
+
+<tr><td>PMV</td><td>PMV</td><td>BEL</td><td>CNR_NW</td></tr>
+
+<tr><td>DNA_PORT</td><td>DNA_PORT</td><td>BEL</td><td>CNR_NW</td></tr>
+
+<tr><td>ICAP</td><td>ICAP</td><td>BEL</td><td>CNR_SE</td></tr>
+
+<tr><td>SPI_ACCESS</td><td>SPI_ACCESS</td><td>BEL</td><td>CNR_SE</td></tr>
+
+<tr><td>SUSPEND_SYNC</td><td>SUSPEND_SYNC</td><td>BEL</td><td>CNR_SE</td></tr>
+
+<tr><td>POST_CRC_INTERNAL</td><td>POST_CRC_INTERNAL</td><td>BEL</td><td>CNR_SE</td></tr>
+
+<tr><td>STARTUP</td><td>STARTUP</td><td>BEL</td><td>CNR_SE</td></tr>
+
+<tr><td>SLAVE_SPI</td><td>SLAVE_SPI</td><td>BEL</td><td>CNR_SE</td></tr>
+
+<tr><td>BSCAN[0]</td><td>BSCAN</td><td>BEL</td><td>CNR_NE</td></tr>
+
+<tr><td>BSCAN[1]</td><td>BSCAN</td><td>BEL</td><td>CNR_NE</td></tr>
+
+<tr><td>BSCAN[2]</td><td>BSCAN</td><td>BEL</td><td>CNR_NE</td></tr>
+
+<tr><td>BSCAN[3]</td><td>BSCAN</td><td>BEL</td><td>CNR_NE</td></tr>
+
+<tr><td>MISR_CNR_H</td><td>MISR</td><td>BEL</td><td>CNR_SW, CNR_NW, CNR_SE, CNR_NE</td></tr>
+
+<tr><td>MISR_CNR_V</td><td>MISR</td><td>BEL</td><td>CNR_SW, CNR_NW, CNR_SE, CNR_NE</td></tr>
+
+<tr><td>BANK[0]</td><td>BANK</td><td>BEL</td><td>CNR_NW</td></tr>
+
+<tr><td>BANK[1]</td><td>BANK</td><td>BEL</td><td>CNR_SE</td></tr>
+
+<tr><td>BANK[2]</td><td>BANK</td><td>BEL</td><td>CNR_SW</td></tr>
+
+<tr><td>BANK[3]</td><td>BANK</td><td>BEL</td><td>CNR_SW</td></tr>
+
+<tr><td>BANK[4]</td><td>BANK</td><td>BEL</td><td>CNR_NW</td></tr>
+
+<tr><td>BANK[5]</td><td>BANK</td><td>BEL</td><td>CNR_NE</td></tr>
+
+<tr><td>MISC_SW</td><td>MISC_SW</td><td>BEL</td><td>CNR_SW</td></tr>
+
+<tr><td>MISC_SE</td><td>MISC_SE</td><td>BEL</td><td>CNR_SE</td></tr>
+
+<tr><td>MISC_NW</td><td>MISC_NW</td><td>BEL</td><td>CNR_NW</td></tr>
+
+<tr><td>MISC_NE</td><td>MISC_NE</td><td>BEL</td><td>CNR_NE</td></tr>
+
+<tr><td>BUFGMUX[0]</td><td>BUFGMUX</td><td>BEL</td><td>CLKC</td></tr>
+
+<tr><td>BUFGMUX[1]</td><td>BUFGMUX</td><td>BEL</td><td>CLKC</td></tr>
+
+<tr><td>BUFGMUX[2]</td><td>BUFGMUX</td><td>BEL</td><td>CLKC</td></tr>
+
+<tr><td>BUFGMUX[3]</td><td>BUFGMUX</td><td>BEL</td><td>CLKC</td></tr>
+
+<tr><td>BUFGMUX[4]</td><td>BUFGMUX</td><td>BEL</td><td>CLKC</td></tr>
+
+<tr><td>BUFGMUX[5]</td><td>BUFGMUX</td><td>BEL</td><td>CLKC</td></tr>
+
+<tr><td>BUFGMUX[6]</td><td>BUFGMUX</td><td>BEL</td><td>CLKC</td></tr>
+
+<tr><td>BUFGMUX[7]</td><td>BUFGMUX</td><td>BEL</td><td>CLKC</td></tr>
+
+<tr><td>BUFGMUX[8]</td><td>BUFGMUX</td><td>BEL</td><td>CLKC</td></tr>
+
+<tr><td>BUFGMUX[9]</td><td>BUFGMUX</td><td>BEL</td><td>CLKC</td></tr>
+
+<tr><td>BUFGMUX[10]</td><td>BUFGMUX</td><td>BEL</td><td>CLKC</td></tr>
+
+<tr><td>BUFGMUX[11]</td><td>BUFGMUX</td><td>BEL</td><td>CLKC</td></tr>
+
+<tr><td>BUFGMUX[12]</td><td>BUFGMUX</td><td>BEL</td><td>CLKC</td></tr>
+
+<tr><td>BUFGMUX[13]</td><td>BUFGMUX</td><td>BEL</td><td>CLKC</td></tr>
+
+<tr><td>BUFGMUX[14]</td><td>BUFGMUX</td><td>BEL</td><td>CLKC</td></tr>
+
+<tr><td>BUFGMUX[15]</td><td>BUFGMUX</td><td>BEL</td><td>CLKC</td></tr>
+
+<tr><td>CLKC_INT</td><td>routing</td><td>BEL</td><td>CLKC</td></tr>
+
+<tr><td>IOB[0]</td><td>IOB</td><td>IOB</td><td>IOB</td></tr>
+
+<tr><td>IOB[1]</td><td>IOB</td><td>IOB</td><td>IOB</td></tr>
+
+<tr><td>HCLK</td><td>routing</td><td>HCLK</td><td>HCLK</td></tr>
+
+<tr><td>GLUTMASK_HCLK</td><td>GLUTMASK_HCLK</td><td>HCLK_BEL</td><td>HCLK_CLEXL, HCLK_CLEXM, HCLK_IOI, HCLK_GTP</td></tr>
+
+<tr><td>HCLK_ROW</td><td>routing</td><td>HCLK_ROW</td><td>HCLK_ROW</td></tr>
+
+<tr><td>CLK_INT</td><td>routing</td><td>CLK</td><td>CLK_W, CLK_E, CLK_S, CLK_N</td></tr>
+
+<tr><td>BUFIO2[0]</td><td>BUFIO2</td><td>CLK</td><td>CLK_W, CLK_E, CLK_S, CLK_N</td></tr>
+
+<tr><td>BUFIO2[1]</td><td>BUFIO2</td><td>CLK</td><td>CLK_W, CLK_E, CLK_S, CLK_N</td></tr>
+
+<tr><td>BUFIO2[2]</td><td>BUFIO2</td><td>CLK</td><td>CLK_W, CLK_E, CLK_S, CLK_N</td></tr>
+
+<tr><td>BUFIO2[3]</td><td>BUFIO2</td><td>CLK</td><td>CLK_W, CLK_E, CLK_S, CLK_N</td></tr>
+
+<tr><td>BUFIO2[4]</td><td>BUFIO2</td><td>CLK</td><td>CLK_W, CLK_E, CLK_S, CLK_N</td></tr>
+
+<tr><td>BUFIO2[5]</td><td>BUFIO2</td><td>CLK</td><td>CLK_W, CLK_E, CLK_S, CLK_N</td></tr>
+
+<tr><td>BUFIO2[6]</td><td>BUFIO2</td><td>CLK</td><td>CLK_W, CLK_E, CLK_S, CLK_N</td></tr>
+
+<tr><td>BUFIO2[7]</td><td>BUFIO2</td><td>CLK</td><td>CLK_W, CLK_E, CLK_S, CLK_N</td></tr>
+
+<tr><td>BUFIO2FB[0]</td><td>BUFIO2FB</td><td>CLK</td><td>CLK_W, CLK_E, CLK_S, CLK_N</td></tr>
+
+<tr><td>BUFIO2FB[1]</td><td>BUFIO2FB</td><td>CLK</td><td>CLK_W, CLK_E, CLK_S, CLK_N</td></tr>
+
+<tr><td>BUFIO2FB[2]</td><td>BUFIO2FB</td><td>CLK</td><td>CLK_W, CLK_E, CLK_S, CLK_N</td></tr>
+
+<tr><td>BUFIO2FB[3]</td><td>BUFIO2FB</td><td>CLK</td><td>CLK_W, CLK_E, CLK_S, CLK_N</td></tr>
+
+<tr><td>BUFIO2FB[4]</td><td>BUFIO2FB</td><td>CLK</td><td>CLK_W, CLK_E, CLK_S, CLK_N</td></tr>
+
+<tr><td>BUFIO2FB[5]</td><td>BUFIO2FB</td><td>CLK</td><td>CLK_W, CLK_E, CLK_S, CLK_N</td></tr>
+
+<tr><td>BUFIO2FB[6]</td><td>BUFIO2FB</td><td>CLK</td><td>CLK_W, CLK_E, CLK_S, CLK_N</td></tr>
+
+<tr><td>BUFIO2FB[7]</td><td>BUFIO2FB</td><td>CLK</td><td>CLK_W, CLK_E, CLK_S, CLK_N</td></tr>
+
+<tr><td>BUFPLL</td><td>BUFPLL</td><td>CLK</td><td>CLK_W, CLK_E, CLK_S, CLK_N</td></tr>
+
+<tr><td>MISR_CLK</td><td>MISR</td><td>CLK</td><td>CLK_S, CLK_N</td></tr>
+
+<tr><td>CMT_BUF</td><td>routing</td><td>CMT_BUF</td><td>DCM_BUFPLL_BUF_S, DCM_BUFPLL_BUF_S_MID, DCM_BUFPLL_BUF_N, DCM_BUFPLL_BUF_N_MID, PLL_BUFPLL_OUT0_S, PLL_BUFPLL_OUT0_N, PLL_BUFPLL_OUT1_S, PLL_BUFPLL_OUT1_N, PLL_BUFPLL_S, PLL_BUFPLL_N</td></tr>
+
+<tr><td>GLOBAL</td><td>GLOBAL</td><td>GLOBAL</td><td>GLOBAL</td></tr>
+
+</tbody>
+
+</table>
+</div>
+
+<h2 id="connector-slots"><a class="header" href="#connector-slots">Connector slots</a></h2>
+<div class="table-wrapper">
+<table>
+<caption>spartan6 connector slots</caption>
+<thead>
+<tr><th>Slot</th><th>Opposite</th><th>Connectors</th></tr>
+
+</thead>
+
+<tbody>
+<tr><td>W</td><td>E</td><td>PASS_W, TERM_W</td></tr>
+
+<tr><td>E</td><td>W</td><td>PASS_E, TERM_E</td></tr>
+
+<tr><td>S</td><td>N</td><td>PASS_S, TERM_S</td></tr>
+
+<tr><td>N</td><td>S</td><td>PASS_N, TERM_N</td></tr>
+
+<tr><td>CMT_PREV</td><td>CMT_NEXT</td><td>CMT_PREV</td></tr>
+
+<tr><td>CMT_NEXT</td><td>CMT_PREV</td><td>CMT_NEXT</td></tr>
+
+<tr><td>CMT_S</td><td>CMT_N</td><td>CMT_S</td></tr>
+
+<tr><td>CMT_N</td><td>CMT_S</td><td>CMT_N</td></tr>
+
+</tbody>
+
+</table>
+</div>
+
+<h2 id="region-slots"><a class="header" href="#region-slots">Region slots</a></h2>
+<div class="table-wrapper">
+<table>
+<caption>spartan6 region slots</caption>
+<thead>
+<tr><th>Slot</th><th>Wires</th></tr>
+
+</thead>
+
+<tbody>
+<tr><td>GLOBAL</td><td>GCLK[0], GCLK[1], GCLK[2], GCLK[3], GCLK[4], GCLK[5], GCLK[6], GCLK[7], GCLK[8], GCLK[9], GCLK[10], GCLK[11], GCLK[12], GCLK[13], GCLK[14], GCLK[15]</td></tr>
+
+<tr><td>PLLCLK</td><td>PLLCLK[0], PLLCLK[1], PLLCE[0], PLLCE[1]</td></tr>
+
+<tr><td>IOCLK</td><td>IOCLK[0], IOCLK[1], IOCLK[2], IOCLK[3], IOCE[0], IOCE[1], IOCE[2], IOCE[3], GTPCLK[0], GTPCLK[1], GTPCLK[2], GTPCLK[3], GTPFB[0], GTPFB[1], GTPFB[2], GTPFB[3]</td></tr>
+
+<tr><td>DIVCLK_CMT</td><td>DIVCLK_CMT_W[0], DIVCLK_CMT_W[1], DIVCLK_CMT_W[2], DIVCLK_CMT_W[3], DIVCLK_CMT_E[0], DIVCLK_CMT_E[1], DIVCLK_CMT_E[2], DIVCLK_CMT_E[3], DIVCLK_CMT_V[0], DIVCLK_CMT_V[1], DIVCLK_CMT_V[2], DIVCLK_CMT_V[3], DIVCLK_CMT_V[4], DIVCLK_CMT_V[5], DIVCLK_CMT_V[6], DIVCLK_CMT_V[7], IOFBCLK_CMT_W[0], IOFBCLK_CMT_W[1], IOFBCLK_CMT_W[2], IOFBCLK_CMT_W[3], IOFBCLK_CMT_E[0], IOFBCLK_CMT_E[1], IOFBCLK_CMT_E[2], IOFBCLK_CMT_E[3], IOFBCLK_CMT_V[0], IOFBCLK_CMT_V[1], IOFBCLK_CMT_V[2], IOFBCLK_CMT_V[3], IOFBCLK_CMT_V[4], IOFBCLK_CMT_V[5], IOFBCLK_CMT_V[6], IOFBCLK_CMT_V[7]</td></tr>
+
+<tr><td>HROW</td><td>HCLK_ROW[0], HCLK_ROW[1], HCLK_ROW[2], HCLK_ROW[3], HCLK_ROW[4], HCLK_ROW[5], HCLK_ROW[6], HCLK_ROW[7], HCLK_ROW[8], HCLK_ROW[9], HCLK_ROW[10], HCLK_ROW[11], HCLK_ROW[12], HCLK_ROW[13], HCLK_ROW[14], HCLK_ROW[15]</td></tr>
+
+<tr><td>LEAF</td><td>HCLK[0], HCLK[1], HCLK[2], HCLK[3], HCLK[4], HCLK[5], HCLK[6], HCLK[7], HCLK[8], HCLK[9], HCLK[10], HCLK[11], HCLK[12], HCLK[13], HCLK[14], HCLK[15]</td></tr>
+
+</tbody>
+
+</table>
+</div>
+
+<h2 id="wires"><a class="header" href="#wires">Wires</a></h2>
+<div class="table-wrapper">
+<table>
+<caption>spartan6 wires</caption>
+<thead>
+<tr><th>Wire</th><th>Kind</th>
+</tr>
+
+</thead>
+
+<tbody>
+<tr><td>PULLUP</td><td>pullup</td></tr>
+
+<tr><td>TIE_0</td><td>tie 0</td></tr>
+
+<tr><td>TIE_1</td><td>tie 1</td></tr>
+
+<tr><td>HCLK[0]</td><td>regional LEAF</td></tr>
+
+<tr><td>HCLK[1]</td><td>regional LEAF</td></tr>
+
+<tr><td>HCLK[2]</td><td>regional LEAF</td></tr>
+
+<tr><td>HCLK[3]</td><td>regional LEAF</td></tr>
+
+<tr><td>HCLK[4]</td><td>regional LEAF</td></tr>
+
+<tr><td>HCLK[5]</td><td>regional LEAF</td></tr>
+
+<tr><td>HCLK[6]</td><td>regional LEAF</td></tr>
+
+<tr><td>HCLK[7]</td><td>regional LEAF</td></tr>
+
+<tr><td>HCLK[8]</td><td>regional LEAF</td></tr>
+
+<tr><td>HCLK[9]</td><td>regional LEAF</td></tr>
+
+<tr><td>HCLK[10]</td><td>regional LEAF</td></tr>
+
+<tr><td>HCLK[11]</td><td>regional LEAF</td></tr>
+
+<tr><td>HCLK[12]</td><td>regional LEAF</td></tr>
+
+<tr><td>HCLK[13]</td><td>regional LEAF</td></tr>
+
+<tr><td>HCLK[14]</td><td>regional LEAF</td></tr>
+
+<tr><td>HCLK[15]</td><td>regional LEAF</td></tr>
+
+<tr><td>SNG_W0[0]</td><td>mux</td></tr>
+
+<tr><td>SNG_W0[1]</td><td>mux</td></tr>
+
+<tr><td>SNG_W0[2]</td><td>mux</td></tr>
+
+<tr><td>SNG_W0[3]</td><td>mux</td></tr>
+
+<tr><td>SNG_W0[4]</td><td>mux</td></tr>
+
+<tr><td>SNG_W0[5]</td><td>mux</td></tr>
+
+<tr><td>SNG_W0[6]</td><td>mux</td></tr>
+
+<tr><td>SNG_W0[7]</td><td>mux</td></tr>
+
+<tr><td>SNG_W1[0]</td><td>branch E</td></tr>
+
+<tr><td>SNG_W1[1]</td><td>branch E</td></tr>
+
+<tr><td>SNG_W1[2]</td><td>branch E</td></tr>
+
+<tr><td>SNG_W1[3]</td><td>branch E</td></tr>
+
+<tr><td>SNG_W1[4]</td><td>branch E</td></tr>
+
+<tr><td>SNG_W1[5]</td><td>branch E</td></tr>
+
+<tr><td>SNG_W1[6]</td><td>branch E</td></tr>
+
+<tr><td>SNG_W1[7]</td><td>branch E</td></tr>
+
+<tr><td>SNG_W1_N3</td><td>branch S</td></tr>
+
+<tr><td>SNG_W1_S4</td><td>branch N</td></tr>
+
+<tr><td>SNG_E0[0]</td><td>mux</td></tr>
+
+<tr><td>SNG_E0[1]</td><td>mux</td></tr>
+
+<tr><td>SNG_E0[2]</td><td>mux</td></tr>
+
+<tr><td>SNG_E0[3]</td><td>mux</td></tr>
+
+<tr><td>SNG_E0[4]</td><td>mux</td></tr>
+
+<tr><td>SNG_E0[5]</td><td>mux</td></tr>
+
+<tr><td>SNG_E0[6]</td><td>mux</td></tr>
+
+<tr><td>SNG_E0[7]</td><td>mux</td></tr>
+
+<tr><td>SNG_E1[0]</td><td>branch W</td></tr>
+
+<tr><td>SNG_E1[1]</td><td>branch W</td></tr>
+
+<tr><td>SNG_E1[2]</td><td>branch W</td></tr>
+
+<tr><td>SNG_E1[3]</td><td>branch W</td></tr>
+
+<tr><td>SNG_E1[4]</td><td>branch W</td></tr>
+
+<tr><td>SNG_E1[5]</td><td>branch W</td></tr>
+
+<tr><td>SNG_E1[6]</td><td>branch W</td></tr>
+
+<tr><td>SNG_E1[7]</td><td>branch W</td></tr>
+
+<tr><td>SNG_E1_S0</td><td>branch N</td></tr>
+
+<tr><td>SNG_E1_N7</td><td>branch S</td></tr>
+
+<tr><td>SNG_S0[0]</td><td>mux</td></tr>
+
+<tr><td>SNG_S0[1]</td><td>mux</td></tr>
+
+<tr><td>SNG_S0[2]</td><td>mux</td></tr>
+
+<tr><td>SNG_S0[3]</td><td>mux</td></tr>
+
+<tr><td>SNG_S0[4]</td><td>mux</td></tr>
+
+<tr><td>SNG_S0[5]</td><td>mux</td></tr>
+
+<tr><td>SNG_S0[6]</td><td>mux</td></tr>
+
+<tr><td>SNG_S0[7]</td><td>mux</td></tr>
+
+<tr><td>SNG_S1[0]</td><td>branch N</td></tr>
+
+<tr><td>SNG_S1[1]</td><td>branch N</td></tr>
+
+<tr><td>SNG_S1[2]</td><td>branch N</td></tr>
+
+<tr><td>SNG_S1[3]</td><td>branch N</td></tr>
+
+<tr><td>SNG_S1[4]</td><td>branch N</td></tr>
+
+<tr><td>SNG_S1[5]</td><td>branch N</td></tr>
+
+<tr><td>SNG_S1[6]</td><td>branch N</td></tr>
+
+<tr><td>SNG_S1[7]</td><td>branch N</td></tr>
+
+<tr><td>SNG_S1_N7</td><td>branch S</td></tr>
+
+<tr><td>SNG_N0[0]</td><td>mux</td></tr>
+
+<tr><td>SNG_N0[1]</td><td>mux</td></tr>
+
+<tr><td>SNG_N0[2]</td><td>mux</td></tr>
+
+<tr><td>SNG_N0[3]</td><td>mux</td></tr>
+
+<tr><td>SNG_N0[4]</td><td>mux</td></tr>
+
+<tr><td>SNG_N0[5]</td><td>mux</td></tr>
+
+<tr><td>SNG_N0[6]</td><td>mux</td></tr>
+
+<tr><td>SNG_N0[7]</td><td>mux</td></tr>
+
+<tr><td>SNG_N1[0]</td><td>branch S</td></tr>
+
+<tr><td>SNG_N1[1]</td><td>branch S</td></tr>
+
+<tr><td>SNG_N1[2]</td><td>branch S</td></tr>
+
+<tr><td>SNG_N1[3]</td><td>branch S</td></tr>
+
+<tr><td>SNG_N1[4]</td><td>branch S</td></tr>
+
+<tr><td>SNG_N1[5]</td><td>branch S</td></tr>
+
+<tr><td>SNG_N1[6]</td><td>branch S</td></tr>
+
+<tr><td>SNG_N1[7]</td><td>branch S</td></tr>
+
+<tr><td>SNG_N1_S0</td><td>branch N</td></tr>
+
+<tr><td>DBL_WW0[0]</td><td>mux</td></tr>
+
+<tr><td>DBL_WW0[1]</td><td>mux</td></tr>
+
+<tr><td>DBL_WW0[2]</td><td>mux</td></tr>
+
+<tr><td>DBL_WW0[3]</td><td>mux</td></tr>
+
+<tr><td>DBL_WW1[0]</td><td>branch E</td></tr>
+
+<tr><td>DBL_WW1[1]</td><td>branch E</td></tr>
+
+<tr><td>DBL_WW1[2]</td><td>branch E</td></tr>
+
+<tr><td>DBL_WW1[3]</td><td>branch E</td></tr>
+
+<tr><td>DBL_WW2[0]</td><td>branch E</td></tr>
+
+<tr><td>DBL_WW2[1]</td><td>branch E</td></tr>
+
+<tr><td>DBL_WW2[2]</td><td>branch E</td></tr>
+
+<tr><td>DBL_WW2[3]</td><td>branch E</td></tr>
+
+<tr><td>DBL_WW2_N3</td><td>branch S</td></tr>
+
+<tr><td>DBL_EE0[0]</td><td>mux</td></tr>
+
+<tr><td>DBL_EE0[1]</td><td>mux</td></tr>
+
+<tr><td>DBL_EE0[2]</td><td>mux</td></tr>
+
+<tr><td>DBL_EE0[3]</td><td>mux</td></tr>
+
+<tr><td>DBL_EE1[0]</td><td>branch W</td></tr>
+
+<tr><td>DBL_EE1[1]</td><td>branch W</td></tr>
+
+<tr><td>DBL_EE1[2]</td><td>branch W</td></tr>
+
+<tr><td>DBL_EE1[3]</td><td>branch W</td></tr>
+
+<tr><td>DBL_EE2[0]</td><td>branch W</td></tr>
+
+<tr><td>DBL_EE2[1]</td><td>branch W</td></tr>
+
+<tr><td>DBL_EE2[2]</td><td>branch W</td></tr>
+
+<tr><td>DBL_EE2[3]</td><td>branch W</td></tr>
+
+<tr><td>DBL_SS0[0]</td><td>mux</td></tr>
+
+<tr><td>DBL_SS0[1]</td><td>mux</td></tr>
+
+<tr><td>DBL_SS0[2]</td><td>mux</td></tr>
+
+<tr><td>DBL_SS0[3]</td><td>mux</td></tr>
+
+<tr><td>DBL_SS1[0]</td><td>branch N</td></tr>
+
+<tr><td>DBL_SS1[1]</td><td>branch N</td></tr>
+
+<tr><td>DBL_SS1[2]</td><td>branch N</td></tr>
+
+<tr><td>DBL_SS1[3]</td><td>branch N</td></tr>
+
+<tr><td>DBL_SS2[0]</td><td>branch N</td></tr>
+
+<tr><td>DBL_SS2[1]</td><td>branch N</td></tr>
+
+<tr><td>DBL_SS2[2]</td><td>branch N</td></tr>
+
+<tr><td>DBL_SS2[3]</td><td>branch N</td></tr>
+
+<tr><td>DBL_SS2_N3</td><td>branch S</td></tr>
+
+<tr><td>DBL_SW0[0]</td><td>mux</td></tr>
+
+<tr><td>DBL_SW0[1]</td><td>mux</td></tr>
+
+<tr><td>DBL_SW0[2]</td><td>mux</td></tr>
+
+<tr><td>DBL_SW0[3]</td><td>mux</td></tr>
+
+<tr><td>DBL_SW1[0]</td><td>branch N</td></tr>
+
+<tr><td>DBL_SW1[1]</td><td>branch N</td></tr>
+
+<tr><td>DBL_SW1[2]</td><td>branch N</td></tr>
+
+<tr><td>DBL_SW1[3]</td><td>branch N</td></tr>
+
+<tr><td>DBL_SW2[0]</td><td>branch E</td></tr>
+
+<tr><td>DBL_SW2[1]</td><td>branch E</td></tr>
+
+<tr><td>DBL_SW2[2]</td><td>branch E</td></tr>
+
+<tr><td>DBL_SW2[3]</td><td>branch E</td></tr>
+
+<tr><td>DBL_SW2_N3</td><td>branch S</td></tr>
+
+<tr><td>DBL_SE0[0]</td><td>mux</td></tr>
+
+<tr><td>DBL_SE0[1]</td><td>mux</td></tr>
+
+<tr><td>DBL_SE0[2]</td><td>mux</td></tr>
+
+<tr><td>DBL_SE0[3]</td><td>mux</td></tr>
+
+<tr><td>DBL_SE1[0]</td><td>branch N</td></tr>
+
+<tr><td>DBL_SE1[1]</td><td>branch N</td></tr>
+
+<tr><td>DBL_SE1[2]</td><td>branch N</td></tr>
+
+<tr><td>DBL_SE1[3]</td><td>branch N</td></tr>
+
+<tr><td>DBL_SE2[0]</td><td>branch W</td></tr>
+
+<tr><td>DBL_SE2[1]</td><td>branch W</td></tr>
+
+<tr><td>DBL_SE2[2]</td><td>branch W</td></tr>
+
+<tr><td>DBL_SE2[3]</td><td>branch W</td></tr>
+
+<tr><td>DBL_NN0[0]</td><td>mux</td></tr>
+
+<tr><td>DBL_NN0[1]</td><td>mux</td></tr>
+
+<tr><td>DBL_NN0[2]</td><td>mux</td></tr>
+
+<tr><td>DBL_NN0[3]</td><td>mux</td></tr>
+
+<tr><td>DBL_NN1[0]</td><td>branch S</td></tr>
+
+<tr><td>DBL_NN1[1]</td><td>branch S</td></tr>
+
+<tr><td>DBL_NN1[2]</td><td>branch S</td></tr>
+
+<tr><td>DBL_NN1[3]</td><td>branch S</td></tr>
+
+<tr><td>DBL_NN2[0]</td><td>branch S</td></tr>
+
+<tr><td>DBL_NN2[1]</td><td>branch S</td></tr>
+
+<tr><td>DBL_NN2[2]</td><td>branch S</td></tr>
+
+<tr><td>DBL_NN2[3]</td><td>branch S</td></tr>
+
+<tr><td>DBL_NN2_S0</td><td>branch N</td></tr>
+
+<tr><td>DBL_NW0[0]</td><td>mux</td></tr>
+
+<tr><td>DBL_NW0[1]</td><td>mux</td></tr>
+
+<tr><td>DBL_NW0[2]</td><td>mux</td></tr>
+
+<tr><td>DBL_NW0[3]</td><td>mux</td></tr>
+
+<tr><td>DBL_NW1[0]</td><td>branch S</td></tr>
+
+<tr><td>DBL_NW1[1]</td><td>branch S</td></tr>
+
+<tr><td>DBL_NW1[2]</td><td>branch S</td></tr>
+
+<tr><td>DBL_NW1[3]</td><td>branch S</td></tr>
+
+<tr><td>DBL_NW2[0]</td><td>branch E</td></tr>
+
+<tr><td>DBL_NW2[1]</td><td>branch E</td></tr>
+
+<tr><td>DBL_NW2[2]</td><td>branch E</td></tr>
+
+<tr><td>DBL_NW2[3]</td><td>branch E</td></tr>
+
+<tr><td>DBL_NW2_S0</td><td>branch N</td></tr>
+
+<tr><td>DBL_NE0[0]</td><td>mux</td></tr>
+
+<tr><td>DBL_NE0[1]</td><td>mux</td></tr>
+
+<tr><td>DBL_NE0[2]</td><td>mux</td></tr>
+
+<tr><td>DBL_NE0[3]</td><td>mux</td></tr>
+
+<tr><td>DBL_NE1[0]</td><td>branch S</td></tr>
+
+<tr><td>DBL_NE1[1]</td><td>branch S</td></tr>
+
+<tr><td>DBL_NE1[2]</td><td>branch S</td></tr>
+
+<tr><td>DBL_NE1[3]</td><td>branch S</td></tr>
+
+<tr><td>DBL_NE2[0]</td><td>branch W</td></tr>
+
+<tr><td>DBL_NE2[1]</td><td>branch W</td></tr>
+
+<tr><td>DBL_NE2[2]</td><td>branch W</td></tr>
+
+<tr><td>DBL_NE2[3]</td><td>branch W</td></tr>
+
+<tr><td>DBL_NE2_S0</td><td>branch N</td></tr>
+
+<tr><td>QUAD_WW0[0]</td><td>mux</td></tr>
+
+<tr><td>QUAD_WW0[1]</td><td>mux</td></tr>
+
+<tr><td>QUAD_WW0[2]</td><td>mux</td></tr>
+
+<tr><td>QUAD_WW0[3]</td><td>mux</td></tr>
+
+<tr><td>QUAD_WW1[0]</td><td>branch E</td></tr>
+
+<tr><td>QUAD_WW1[1]</td><td>branch E</td></tr>
+
+<tr><td>QUAD_WW1[2]</td><td>branch E</td></tr>
+
+<tr><td>QUAD_WW1[3]</td><td>branch E</td></tr>
+
+<tr><td>QUAD_WW2[0]</td><td>branch E</td></tr>
+
+<tr><td>QUAD_WW2[1]</td><td>branch E</td></tr>
+
+<tr><td>QUAD_WW2[2]</td><td>branch E</td></tr>
+
+<tr><td>QUAD_WW2[3]</td><td>branch E</td></tr>
+
+<tr><td>QUAD_WW3[0]</td><td>branch E</td></tr>
+
+<tr><td>QUAD_WW3[1]</td><td>branch E</td></tr>
+
+<tr><td>QUAD_WW3[2]</td><td>branch E</td></tr>
+
+<tr><td>QUAD_WW3[3]</td><td>branch E</td></tr>
+
+<tr><td>QUAD_WW4[0]</td><td>branch E</td></tr>
+
+<tr><td>QUAD_WW4[1]</td><td>branch E</td></tr>
+
+<tr><td>QUAD_WW4[2]</td><td>branch E</td></tr>
+
+<tr><td>QUAD_WW4[3]</td><td>branch E</td></tr>
+
+<tr><td>QUAD_WW4_S0</td><td>branch N</td></tr>
+
+<tr><td>QUAD_EE0[0]</td><td>mux</td></tr>
+
+<tr><td>QUAD_EE0[1]</td><td>mux</td></tr>
+
+<tr><td>QUAD_EE0[2]</td><td>mux</td></tr>
+
+<tr><td>QUAD_EE0[3]</td><td>mux</td></tr>
+
+<tr><td>QUAD_EE1[0]</td><td>branch W</td></tr>
+
+<tr><td>QUAD_EE1[1]</td><td>branch W</td></tr>
+
+<tr><td>QUAD_EE1[2]</td><td>branch W</td></tr>
+
+<tr><td>QUAD_EE1[3]</td><td>branch W</td></tr>
+
+<tr><td>QUAD_EE2[0]</td><td>branch W</td></tr>
+
+<tr><td>QUAD_EE2[1]</td><td>branch W</td></tr>
+
+<tr><td>QUAD_EE2[2]</td><td>branch W</td></tr>
+
+<tr><td>QUAD_EE2[3]</td><td>branch W</td></tr>
+
+<tr><td>QUAD_EE3[0]</td><td>branch W</td></tr>
+
+<tr><td>QUAD_EE3[1]</td><td>branch W</td></tr>
+
+<tr><td>QUAD_EE3[2]</td><td>branch W</td></tr>
+
+<tr><td>QUAD_EE3[3]</td><td>branch W</td></tr>
+
+<tr><td>QUAD_EE4[0]</td><td>branch W</td></tr>
+
+<tr><td>QUAD_EE4[1]</td><td>branch W</td></tr>
+
+<tr><td>QUAD_EE4[2]</td><td>branch W</td></tr>
+
+<tr><td>QUAD_EE4[3]</td><td>branch W</td></tr>
+
+<tr><td>QUAD_SS0[0]</td><td>mux</td></tr>
+
+<tr><td>QUAD_SS0[1]</td><td>mux</td></tr>
+
+<tr><td>QUAD_SS0[2]</td><td>mux</td></tr>
+
+<tr><td>QUAD_SS0[3]</td><td>mux</td></tr>
+
+<tr><td>QUAD_SS1[0]</td><td>branch N</td></tr>
+
+<tr><td>QUAD_SS1[1]</td><td>branch N</td></tr>
+
+<tr><td>QUAD_SS1[2]</td><td>branch N</td></tr>
+
+<tr><td>QUAD_SS1[3]</td><td>branch N</td></tr>
+
+<tr><td>QUAD_SS2[0]</td><td>branch N</td></tr>
+
+<tr><td>QUAD_SS2[1]</td><td>branch N</td></tr>
+
+<tr><td>QUAD_SS2[2]</td><td>branch N</td></tr>
+
+<tr><td>QUAD_SS2[3]</td><td>branch N</td></tr>
+
+<tr><td>QUAD_SS3[0]</td><td>branch N</td></tr>
+
+<tr><td>QUAD_SS3[1]</td><td>branch N</td></tr>
+
+<tr><td>QUAD_SS3[2]</td><td>branch N</td></tr>
+
+<tr><td>QUAD_SS3[3]</td><td>branch N</td></tr>
+
+<tr><td>QUAD_SS4[0]</td><td>branch N</td></tr>
+
+<tr><td>QUAD_SS4[1]</td><td>branch N</td></tr>
+
+<tr><td>QUAD_SS4[2]</td><td>branch N</td></tr>
+
+<tr><td>QUAD_SS4[3]</td><td>branch N</td></tr>
+
+<tr><td>QUAD_SS4_N3</td><td>branch S</td></tr>
+
+<tr><td>QUAD_SW0[0]</td><td>mux</td></tr>
+
+<tr><td>QUAD_SW0[1]</td><td>mux</td></tr>
+
+<tr><td>QUAD_SW0[2]</td><td>mux</td></tr>
+
+<tr><td>QUAD_SW0[3]</td><td>mux</td></tr>
+
+<tr><td>QUAD_SW1[0]</td><td>branch N</td></tr>
+
+<tr><td>QUAD_SW1[1]</td><td>branch N</td></tr>
+
+<tr><td>QUAD_SW1[2]</td><td>branch N</td></tr>
+
+<tr><td>QUAD_SW1[3]</td><td>branch N</td></tr>
+
+<tr><td>QUAD_SW2[0]</td><td>branch N</td></tr>
+
+<tr><td>QUAD_SW2[1]</td><td>branch N</td></tr>
+
+<tr><td>QUAD_SW2[2]</td><td>branch N</td></tr>
+
+<tr><td>QUAD_SW2[3]</td><td>branch N</td></tr>
+
+<tr><td>QUAD_SW3[0]</td><td>branch E</td></tr>
+
+<tr><td>QUAD_SW3[1]</td><td>branch E</td></tr>
+
+<tr><td>QUAD_SW3[2]</td><td>branch E</td></tr>
+
+<tr><td>QUAD_SW3[3]</td><td>branch E</td></tr>
+
+<tr><td>QUAD_SW4[0]</td><td>branch E</td></tr>
+
+<tr><td>QUAD_SW4[1]</td><td>branch E</td></tr>
+
+<tr><td>QUAD_SW4[2]</td><td>branch E</td></tr>
+
+<tr><td>QUAD_SW4[3]</td><td>branch E</td></tr>
+
+<tr><td>QUAD_SW4_N3</td><td>branch S</td></tr>
+
+<tr><td>QUAD_SE0[0]</td><td>mux</td></tr>
+
+<tr><td>QUAD_SE0[1]</td><td>mux</td></tr>
+
+<tr><td>QUAD_SE0[2]</td><td>mux</td></tr>
+
+<tr><td>QUAD_SE0[3]</td><td>mux</td></tr>
+
+<tr><td>QUAD_SE1[0]</td><td>branch N</td></tr>
+
+<tr><td>QUAD_SE1[1]</td><td>branch N</td></tr>
+
+<tr><td>QUAD_SE1[2]</td><td>branch N</td></tr>
+
+<tr><td>QUAD_SE1[3]</td><td>branch N</td></tr>
+
+<tr><td>QUAD_SE2[0]</td><td>branch N</td></tr>
+
+<tr><td>QUAD_SE2[1]</td><td>branch N</td></tr>
+
+<tr><td>QUAD_SE2[2]</td><td>branch N</td></tr>
+
+<tr><td>QUAD_SE2[3]</td><td>branch N</td></tr>
+
+<tr><td>QUAD_SE3[0]</td><td>branch W</td></tr>
+
+<tr><td>QUAD_SE3[1]</td><td>branch W</td></tr>
+
+<tr><td>QUAD_SE3[2]</td><td>branch W</td></tr>
+
+<tr><td>QUAD_SE3[3]</td><td>branch W</td></tr>
+
+<tr><td>QUAD_SE4[0]</td><td>branch W</td></tr>
+
+<tr><td>QUAD_SE4[1]</td><td>branch W</td></tr>
+
+<tr><td>QUAD_SE4[2]</td><td>branch W</td></tr>
+
+<tr><td>QUAD_SE4[3]</td><td>branch W</td></tr>
+
+<tr><td>QUAD_NN0[0]</td><td>mux</td></tr>
+
+<tr><td>QUAD_NN0[1]</td><td>mux</td></tr>
+
+<tr><td>QUAD_NN0[2]</td><td>mux</td></tr>
+
+<tr><td>QUAD_NN0[3]</td><td>mux</td></tr>
+
+<tr><td>QUAD_NN1[0]</td><td>branch S</td></tr>
+
+<tr><td>QUAD_NN1[1]</td><td>branch S</td></tr>
+
+<tr><td>QUAD_NN1[2]</td><td>branch S</td></tr>
+
+<tr><td>QUAD_NN1[3]</td><td>branch S</td></tr>
+
+<tr><td>QUAD_NN2[0]</td><td>branch S</td></tr>
+
+<tr><td>QUAD_NN2[1]</td><td>branch S</td></tr>
+
+<tr><td>QUAD_NN2[2]</td><td>branch S</td></tr>
+
+<tr><td>QUAD_NN2[3]</td><td>branch S</td></tr>
+
+<tr><td>QUAD_NN3[0]</td><td>branch S</td></tr>
+
+<tr><td>QUAD_NN3[1]</td><td>branch S</td></tr>
+
+<tr><td>QUAD_NN3[2]</td><td>branch S</td></tr>
+
+<tr><td>QUAD_NN3[3]</td><td>branch S</td></tr>
+
+<tr><td>QUAD_NN4[0]</td><td>branch S</td></tr>
+
+<tr><td>QUAD_NN4[1]</td><td>branch S</td></tr>
+
+<tr><td>QUAD_NN4[2]</td><td>branch S</td></tr>
+
+<tr><td>QUAD_NN4[3]</td><td>branch S</td></tr>
+
+<tr><td>QUAD_NW0[0]</td><td>mux</td></tr>
+
+<tr><td>QUAD_NW0[1]</td><td>mux</td></tr>
+
+<tr><td>QUAD_NW0[2]</td><td>mux</td></tr>
+
+<tr><td>QUAD_NW0[3]</td><td>mux</td></tr>
+
+<tr><td>QUAD_NW1[0]</td><td>branch S</td></tr>
+
+<tr><td>QUAD_NW1[1]</td><td>branch S</td></tr>
+
+<tr><td>QUAD_NW1[2]</td><td>branch S</td></tr>
+
+<tr><td>QUAD_NW1[3]</td><td>branch S</td></tr>
+
+<tr><td>QUAD_NW2[0]</td><td>branch S</td></tr>
+
+<tr><td>QUAD_NW2[1]</td><td>branch S</td></tr>
+
+<tr><td>QUAD_NW2[2]</td><td>branch S</td></tr>
+
+<tr><td>QUAD_NW2[3]</td><td>branch S</td></tr>
+
+<tr><td>QUAD_NW3[0]</td><td>branch E</td></tr>
+
+<tr><td>QUAD_NW3[1]</td><td>branch E</td></tr>
+
+<tr><td>QUAD_NW3[2]</td><td>branch E</td></tr>
+
+<tr><td>QUAD_NW3[3]</td><td>branch E</td></tr>
+
+<tr><td>QUAD_NW4[0]</td><td>branch E</td></tr>
+
+<tr><td>QUAD_NW4[1]</td><td>branch E</td></tr>
+
+<tr><td>QUAD_NW4[2]</td><td>branch E</td></tr>
+
+<tr><td>QUAD_NW4[3]</td><td>branch E</td></tr>
+
+<tr><td>QUAD_NW4_S0</td><td>branch N</td></tr>
+
+<tr><td>QUAD_NE0[0]</td><td>mux</td></tr>
+
+<tr><td>QUAD_NE0[1]</td><td>mux</td></tr>
+
+<tr><td>QUAD_NE0[2]</td><td>mux</td></tr>
+
+<tr><td>QUAD_NE0[3]</td><td>mux</td></tr>
+
+<tr><td>QUAD_NE1[0]</td><td>branch S</td></tr>
+
+<tr><td>QUAD_NE1[1]</td><td>branch S</td></tr>
+
+<tr><td>QUAD_NE1[2]</td><td>branch S</td></tr>
+
+<tr><td>QUAD_NE1[3]</td><td>branch S</td></tr>
+
+<tr><td>QUAD_NE2[0]</td><td>branch S</td></tr>
+
+<tr><td>QUAD_NE2[1]</td><td>branch S</td></tr>
+
+<tr><td>QUAD_NE2[2]</td><td>branch S</td></tr>
+
+<tr><td>QUAD_NE2[3]</td><td>branch S</td></tr>
+
+<tr><td>QUAD_NE3[0]</td><td>branch W</td></tr>
+
+<tr><td>QUAD_NE3[1]</td><td>branch W</td></tr>
+
+<tr><td>QUAD_NE3[2]</td><td>branch W</td></tr>
+
+<tr><td>QUAD_NE3[3]</td><td>branch W</td></tr>
+
+<tr><td>QUAD_NE4[0]</td><td>branch W</td></tr>
+
+<tr><td>QUAD_NE4[1]</td><td>branch W</td></tr>
+
+<tr><td>QUAD_NE4[2]</td><td>branch W</td></tr>
+
+<tr><td>QUAD_NE4[3]</td><td>branch W</td></tr>
+
+<tr><td>IMUX_GFAN[0]</td><td>mux</td></tr>
+
+<tr><td>IMUX_GFAN[1]</td><td>mux</td></tr>
+
+<tr><td>IMUX_CLK[0]</td><td>mux</td></tr>
+
+<tr><td>IMUX_CLK[1]</td><td>mux</td></tr>
+
+<tr><td>IMUX_SR[0]</td><td>mux</td></tr>
+
+<tr><td>IMUX_SR[1]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[0]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[1]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[2]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[3]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[4]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[5]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[6]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[7]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[8]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[9]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[10]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[11]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[12]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[13]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[14]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[15]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[16]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[17]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[18]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[19]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[20]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[21]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[22]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[23]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[24]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[25]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[26]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[27]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[28]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[29]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[30]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[31]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[32]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[33]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[34]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[35]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[36]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[37]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[38]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[39]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[40]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[41]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[42]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[43]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[44]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[45]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[46]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[47]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[48]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[49]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[50]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[51]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[52]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[53]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[54]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[55]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[56]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[57]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[58]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[59]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[60]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[61]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[62]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN[63]</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN20_BOUNCE</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN36_BOUNCE</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN44_BOUNCE</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN62_BOUNCE</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN21_BOUNCE</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN28_BOUNCE</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN52_BOUNCE</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN60_BOUNCE</td><td>mux</td></tr>
+
+<tr><td>IMUX_LOGICIN20_S</td><td>branch N</td></tr>
+
+<tr><td>IMUX_LOGICIN36_S</td><td>branch N</td></tr>
+
+<tr><td>IMUX_LOGICIN44_S</td><td>branch N</td></tr>
+
+<tr><td>IMUX_LOGICIN62_S</td><td>branch N</td></tr>
+
+<tr><td>IMUX_LOGICIN21_N</td><td>branch S</td></tr>
+
+<tr><td>IMUX_LOGICIN28_N</td><td>branch S</td></tr>
+
+<tr><td>IMUX_LOGICIN52_N</td><td>branch S</td></tr>
+
+<tr><td>IMUX_LOGICIN60_N</td><td>branch S</td></tr>
+
+<tr><td>OUT[0]</td><td>bel</td></tr>
+
+<tr><td>OUT[1]</td><td>bel</td></tr>
+
+<tr><td>OUT[2]</td><td>bel</td></tr>
+
+<tr><td>OUT[3]</td><td>bel</td></tr>
+
+<tr><td>OUT[4]</td><td>bel</td></tr>
+
+<tr><td>OUT[5]</td><td>bel</td></tr>
+
+<tr><td>OUT[6]</td><td>bel</td></tr>
+
+<tr><td>OUT[7]</td><td>bel</td></tr>
+
+<tr><td>OUT[8]</td><td>bel</td></tr>
+
+<tr><td>OUT[9]</td><td>bel</td></tr>
+
+<tr><td>OUT[10]</td><td>bel</td></tr>
+
+<tr><td>OUT[11]</td><td>bel</td></tr>
+
+<tr><td>OUT[12]</td><td>bel</td></tr>
+
+<tr><td>OUT[13]</td><td>bel</td></tr>
+
+<tr><td>OUT[14]</td><td>bel</td></tr>
+
+<tr><td>OUT[15]</td><td>bel</td></tr>
+
+<tr><td>OUT[16]</td><td>bel</td></tr>
+
+<tr><td>OUT[17]</td><td>bel</td></tr>
+
+<tr><td>OUT[18]</td><td>bel</td></tr>
+
+<tr><td>OUT[19]</td><td>bel</td></tr>
+
+<tr><td>OUT[20]</td><td>bel</td></tr>
+
+<tr><td>OUT[21]</td><td>bel</td></tr>
+
+<tr><td>OUT[22]</td><td>bel</td></tr>
+
+<tr><td>OUT[23]</td><td>bel</td></tr>
+
+<tr><td>OUT_BEL[0]</td><td>bel</td></tr>
+
+<tr><td>OUT_BEL[1]</td><td>bel</td></tr>
+
+<tr><td>OUT_BEL[2]</td><td>bel</td></tr>
+
+<tr><td>OUT_BEL[3]</td><td>bel</td></tr>
+
+<tr><td>OUT_BEL[4]</td><td>bel</td></tr>
+
+<tr><td>OUT_BEL[5]</td><td>bel</td></tr>
+
+<tr><td>OUT_BEL[6]</td><td>bel</td></tr>
+
+<tr><td>OUT_BEL[7]</td><td>bel</td></tr>
+
+<tr><td>OUT_BEL[8]</td><td>bel</td></tr>
+
+<tr><td>OUT_BEL[9]</td><td>bel</td></tr>
+
+<tr><td>OUT_BEL[10]</td><td>bel</td></tr>
+
+<tr><td>OUT_BEL[11]</td><td>bel</td></tr>
+
+<tr><td>OUT_BEL[12]</td><td>bel</td></tr>
+
+<tr><td>OUT_BEL[13]</td><td>bel</td></tr>
+
+<tr><td>OUT_BEL[14]</td><td>bel</td></tr>
+
+<tr><td>OUT_BEL[15]</td><td>bel</td></tr>
+
+<tr><td>OUT_BEL[16]</td><td>bel</td></tr>
+
+<tr><td>OUT_BEL[17]</td><td>bel</td></tr>
+
+<tr><td>OUT_BEL[18]</td><td>bel</td></tr>
+
+<tr><td>OUT_BEL[19]</td><td>bel</td></tr>
+
+<tr><td>OUT_BEL[20]</td><td>bel</td></tr>
+
+<tr><td>OUT_BEL[21]</td><td>bel</td></tr>
+
+<tr><td>OUT_BEL[22]</td><td>bel</td></tr>
+
+<tr><td>OUT_BEL[23]</td><td>bel</td></tr>
+
+<tr><td>OUT_TEST[0]</td><td>test</td></tr>
+
+<tr><td>OUT_TEST[1]</td><td>test</td></tr>
+
+<tr><td>OUT_TEST[2]</td><td>test</td></tr>
+
+<tr><td>OUT_TEST[3]</td><td>test</td></tr>
+
+<tr><td>OUT_TEST[4]</td><td>test</td></tr>
+
+<tr><td>OUT_TEST[5]</td><td>test</td></tr>
+
+<tr><td>OUT_TEST[6]</td><td>test</td></tr>
+
+<tr><td>OUT_TEST[7]</td><td>test</td></tr>
+
+<tr><td>OUT_TEST[8]</td><td>test</td></tr>
+
+<tr><td>OUT_TEST[9]</td><td>test</td></tr>
+
+<tr><td>OUT_TEST[10]</td><td>test</td></tr>
+
+<tr><td>OUT_TEST[11]</td><td>test</td></tr>
+
+<tr><td>OUT_TEST[12]</td><td>test</td></tr>
+
+<tr><td>OUT_TEST[13]</td><td>test</td></tr>
+
+<tr><td>OUT_TEST[14]</td><td>test</td></tr>
+
+<tr><td>OUT_TEST[15]</td><td>test</td></tr>
+
+<tr><td>OUT_TEST[16]</td><td>test</td></tr>
+
+<tr><td>OUT_TEST[17]</td><td>test</td></tr>
+
+<tr><td>OUT_TEST[18]</td><td>test</td></tr>
+
+<tr><td>OUT_TEST[19]</td><td>test</td></tr>
+
+<tr><td>OUT_TEST[20]</td><td>test</td></tr>
+
+<tr><td>OUT_TEST[21]</td><td>test</td></tr>
+
+<tr><td>OUT_TEST[22]</td><td>test</td></tr>
+
+<tr><td>OUT_TEST[23]</td><td>test</td></tr>
+
+<tr><td>IMUX_CLK_GCLK[0]</td><td>mux</td></tr>
+
+<tr><td>IMUX_CLK_GCLK[1]</td><td>mux</td></tr>
+
+<tr><td>IOCLK[0]</td><td>regional IOCLK</td></tr>
+
+<tr><td>IOCLK[1]</td><td>regional IOCLK</td></tr>
+
+<tr><td>IOCLK[2]</td><td>regional IOCLK</td></tr>
+
+<tr><td>IOCLK[3]</td><td>regional IOCLK</td></tr>
+
+<tr><td>IOCE[0]</td><td>regional IOCLK</td></tr>
+
+<tr><td>IOCE[1]</td><td>regional IOCLK</td></tr>
+
+<tr><td>IOCE[2]</td><td>regional IOCLK</td></tr>
+
+<tr><td>IOCE[3]</td><td>regional IOCLK</td></tr>
+
+<tr><td>PLLCLK[0]</td><td>regional PLLCLK</td></tr>
+
+<tr><td>PLLCLK[1]</td><td>regional PLLCLK</td></tr>
+
+<tr><td>PLLCE[0]</td><td>regional PLLCLK</td></tr>
+
+<tr><td>PLLCE[1]</td><td>regional PLLCLK</td></tr>
+
+<tr><td>GTPCLK[0]</td><td>regional IOCLK</td></tr>
+
+<tr><td>GTPCLK[1]</td><td>regional IOCLK</td></tr>
+
+<tr><td>GTPCLK[2]</td><td>regional IOCLK</td></tr>
+
+<tr><td>GTPCLK[3]</td><td>regional IOCLK</td></tr>
+
+<tr><td>GTPFB[0]</td><td>regional IOCLK</td></tr>
+
+<tr><td>GTPFB[1]</td><td>regional IOCLK</td></tr>
+
+<tr><td>GTPFB[2]</td><td>regional IOCLK</td></tr>
+
+<tr><td>GTPFB[3]</td><td>regional IOCLK</td></tr>
+
+<tr><td>IMUX_BUFIO2_I[0]</td><td>mux</td></tr>
+
+<tr><td>IMUX_BUFIO2_I[1]</td><td>mux</td></tr>
+
+<tr><td>IMUX_BUFIO2_I[2]</td><td>mux</td></tr>
+
+<tr><td>IMUX_BUFIO2_I[3]</td><td>mux</td></tr>
+
+<tr><td>IMUX_BUFIO2_IB[0]</td><td>mux</td></tr>
+
+<tr><td>IMUX_BUFIO2_IB[1]</td><td>mux</td></tr>
+
+<tr><td>IMUX_BUFIO2_IB[2]</td><td>mux</td></tr>
+
+<tr><td>IMUX_BUFIO2_IB[3]</td><td>mux</td></tr>
+
+<tr><td>IMUX_BUFIO2FB[0]</td><td>mux</td></tr>
+
+<tr><td>IMUX_BUFIO2FB[1]</td><td>mux</td></tr>
+
+<tr><td>IMUX_BUFIO2FB[2]</td><td>mux</td></tr>
+
+<tr><td>IMUX_BUFIO2FB[3]</td><td>mux</td></tr>
+
+<tr><td>OUT_DIVCLK[0]</td><td>bel</td></tr>
+
+<tr><td>OUT_DIVCLK[1]</td><td>bel</td></tr>
+
+<tr><td>OUT_DIVCLK[2]</td><td>bel</td></tr>
+
+<tr><td>OUT_DIVCLK[3]</td><td>bel</td></tr>
+
+<tr><td>DIVCLK_CLKC[0]</td><td>mux</td></tr>
+
+<tr><td>DIVCLK_CLKC[1]</td><td>mux</td></tr>
+
+<tr><td>DIVCLK_CLKC[2]</td><td>mux</td></tr>
+
+<tr><td>DIVCLK_CLKC[3]</td><td>mux</td></tr>
+
+<tr><td>DIVCLK_CLKC[4]</td><td>mux</td></tr>
+
+<tr><td>DIVCLK_CLKC[5]</td><td>mux</td></tr>
+
+<tr><td>DIVCLK_CLKC[6]</td><td>mux</td></tr>
+
+<tr><td>DIVCLK_CLKC[7]</td><td>mux</td></tr>
+
+<tr><td>DIVCLK_CMT_W[0]</td><td>regional DIVCLK_CMT</td></tr>
+
+<tr><td>DIVCLK_CMT_W[1]</td><td>regional DIVCLK_CMT</td></tr>
+
+<tr><td>DIVCLK_CMT_W[2]</td><td>regional DIVCLK_CMT</td></tr>
+
+<tr><td>DIVCLK_CMT_W[3]</td><td>regional DIVCLK_CMT</td></tr>
+
+<tr><td>DIVCLK_CMT_E[0]</td><td>regional DIVCLK_CMT</td></tr>
+
+<tr><td>DIVCLK_CMT_E[1]</td><td>regional DIVCLK_CMT</td></tr>
+
+<tr><td>DIVCLK_CMT_E[2]</td><td>regional DIVCLK_CMT</td></tr>
+
+<tr><td>DIVCLK_CMT_E[3]</td><td>regional DIVCLK_CMT</td></tr>
+
+<tr><td>DIVCLK_CMT_V[0]</td><td>regional DIVCLK_CMT</td></tr>
+
+<tr><td>DIVCLK_CMT_V[1]</td><td>regional DIVCLK_CMT</td></tr>
+
+<tr><td>DIVCLK_CMT_V[2]</td><td>regional DIVCLK_CMT</td></tr>
+
+<tr><td>DIVCLK_CMT_V[3]</td><td>regional DIVCLK_CMT</td></tr>
+
+<tr><td>DIVCLK_CMT_V[4]</td><td>regional DIVCLK_CMT</td></tr>
+
+<tr><td>DIVCLK_CMT_V[5]</td><td>regional DIVCLK_CMT</td></tr>
+
+<tr><td>DIVCLK_CMT_V[6]</td><td>regional DIVCLK_CMT</td></tr>
+
+<tr><td>DIVCLK_CMT_V[7]</td><td>regional DIVCLK_CMT</td></tr>
+
+<tr><td>IOFBCLK_CMT_W[0]</td><td>regional DIVCLK_CMT</td></tr>
+
+<tr><td>IOFBCLK_CMT_W[1]</td><td>regional DIVCLK_CMT</td></tr>
+
+<tr><td>IOFBCLK_CMT_W[2]</td><td>regional DIVCLK_CMT</td></tr>
+
+<tr><td>IOFBCLK_CMT_W[3]</td><td>regional DIVCLK_CMT</td></tr>
+
+<tr><td>IOFBCLK_CMT_E[0]</td><td>regional DIVCLK_CMT</td></tr>
+
+<tr><td>IOFBCLK_CMT_E[1]</td><td>regional DIVCLK_CMT</td></tr>
+
+<tr><td>IOFBCLK_CMT_E[2]</td><td>regional DIVCLK_CMT</td></tr>
+
+<tr><td>IOFBCLK_CMT_E[3]</td><td>regional DIVCLK_CMT</td></tr>
+
+<tr><td>IOFBCLK_CMT_V[0]</td><td>regional DIVCLK_CMT</td></tr>
+
+<tr><td>IOFBCLK_CMT_V[1]</td><td>regional DIVCLK_CMT</td></tr>
+
+<tr><td>IOFBCLK_CMT_V[2]</td><td>regional DIVCLK_CMT</td></tr>
+
+<tr><td>IOFBCLK_CMT_V[3]</td><td>regional DIVCLK_CMT</td></tr>
+
+<tr><td>IOFBCLK_CMT_V[4]</td><td>regional DIVCLK_CMT</td></tr>
+
+<tr><td>IOFBCLK_CMT_V[5]</td><td>regional DIVCLK_CMT</td></tr>
+
+<tr><td>IOFBCLK_CMT_V[6]</td><td>regional DIVCLK_CMT</td></tr>
+
+<tr><td>IOFBCLK_CMT_V[7]</td><td>regional DIVCLK_CMT</td></tr>
+
+<tr><td>OUT_CLKPAD_I[0]</td><td>bel</td></tr>
+
+<tr><td>OUT_CLKPAD_I[1]</td><td>bel</td></tr>
+
+<tr><td>OUT_CLKPAD_DFB[0]</td><td>bel</td></tr>
+
+<tr><td>OUT_CLKPAD_DFB[1]</td><td>bel</td></tr>
+
+<tr><td>OUT_CLKPAD_CFB0[0]</td><td>bel</td></tr>
+
+<tr><td>OUT_CLKPAD_CFB0[1]</td><td>bel</td></tr>
+
+<tr><td>OUT_CLKPAD_CFB1[0]</td><td>bel</td></tr>
+
+<tr><td>OUT_CLKPAD_CFB1[1]</td><td>bel</td></tr>
+
+<tr><td>OUT_CLKPAD_DQSP</td><td>bel</td></tr>
+
+<tr><td>OUT_CLKPAD_DQSN</td><td>bel</td></tr>
+
+<tr><td>IMUX_BUFG[0]</td><td>mux</td></tr>
+
+<tr><td>IMUX_BUFG[1]</td><td>mux</td></tr>
+
+<tr><td>IMUX_BUFG[2]</td><td>mux</td></tr>
+
+<tr><td>IMUX_BUFG[3]</td><td>mux</td></tr>
+
+<tr><td>IMUX_BUFG[4]</td><td>mux</td></tr>
+
+<tr><td>IMUX_BUFG[5]</td><td>mux</td></tr>
+
+<tr><td>IMUX_BUFG[6]</td><td>mux</td></tr>
+
+<tr><td>IMUX_BUFG[7]</td><td>mux</td></tr>
+
+<tr><td>IMUX_BUFG[8]</td><td>mux</td></tr>
+
+<tr><td>IMUX_BUFG[9]</td><td>mux</td></tr>
+
+<tr><td>IMUX_BUFG[10]</td><td>mux</td></tr>
+
+<tr><td>IMUX_BUFG[11]</td><td>mux</td></tr>
+
+<tr><td>IMUX_BUFG[12]</td><td>mux</td></tr>
+
+<tr><td>IMUX_BUFG[13]</td><td>mux</td></tr>
+
+<tr><td>IMUX_BUFG[14]</td><td>mux</td></tr>
+
+<tr><td>IMUX_BUFG[15]</td><td>mux</td></tr>
+
+<tr><td>GCLK[0]</td><td>regional GLOBAL</td></tr>
+
+<tr><td>GCLK[1]</td><td>regional GLOBAL</td></tr>
+
+<tr><td>GCLK[2]</td><td>regional GLOBAL</td></tr>
+
+<tr><td>GCLK[3]</td><td>regional GLOBAL</td></tr>
+
+<tr><td>GCLK[4]</td><td>regional GLOBAL</td></tr>
+
+<tr><td>GCLK[5]</td><td>regional GLOBAL</td></tr>
+
+<tr><td>GCLK[6]</td><td>regional GLOBAL</td></tr>
+
+<tr><td>GCLK[7]</td><td>regional GLOBAL</td></tr>
+
+<tr><td>GCLK[8]</td><td>regional GLOBAL</td></tr>
+
+<tr><td>GCLK[9]</td><td>regional GLOBAL</td></tr>
+
+<tr><td>GCLK[10]</td><td>regional GLOBAL</td></tr>
+
+<tr><td>GCLK[11]</td><td>regional GLOBAL</td></tr>
+
+<tr><td>GCLK[12]</td><td>regional GLOBAL</td></tr>
+
+<tr><td>GCLK[13]</td><td>regional GLOBAL</td></tr>
+
+<tr><td>GCLK[14]</td><td>regional GLOBAL</td></tr>
+
+<tr><td>GCLK[15]</td><td>regional GLOBAL</td></tr>
+
+<tr><td>HCLK_ROW[0]</td><td>regional HROW</td></tr>
+
+<tr><td>HCLK_ROW[1]</td><td>regional HROW</td></tr>
+
+<tr><td>HCLK_ROW[2]</td><td>regional HROW</td></tr>
+
+<tr><td>HCLK_ROW[3]</td><td>regional HROW</td></tr>
+
+<tr><td>HCLK_ROW[4]</td><td>regional HROW</td></tr>
+
+<tr><td>HCLK_ROW[5]</td><td>regional HROW</td></tr>
+
+<tr><td>HCLK_ROW[6]</td><td>regional HROW</td></tr>
+
+<tr><td>HCLK_ROW[7]</td><td>regional HROW</td></tr>
+
+<tr><td>HCLK_ROW[8]</td><td>regional HROW</td></tr>
+
+<tr><td>HCLK_ROW[9]</td><td>regional HROW</td></tr>
+
+<tr><td>HCLK_ROW[10]</td><td>regional HROW</td></tr>
+
+<tr><td>HCLK_ROW[11]</td><td>regional HROW</td></tr>
+
+<tr><td>HCLK_ROW[12]</td><td>regional HROW</td></tr>
+
+<tr><td>HCLK_ROW[13]</td><td>regional HROW</td></tr>
+
+<tr><td>HCLK_ROW[14]</td><td>regional HROW</td></tr>
+
+<tr><td>HCLK_ROW[15]</td><td>regional HROW</td></tr>
+
+<tr><td>CMT_OUT[0]</td><td>mux</td></tr>
+
+<tr><td>CMT_OUT[1]</td><td>mux</td></tr>
+
+<tr><td>CMT_OUT[2]</td><td>mux</td></tr>
+
+<tr><td>CMT_OUT[3]</td><td>mux</td></tr>
+
+<tr><td>CMT_OUT[4]</td><td>mux</td></tr>
+
+<tr><td>CMT_OUT[5]</td><td>mux</td></tr>
+
+<tr><td>CMT_OUT[6]</td><td>mux</td></tr>
+
+<tr><td>CMT_OUT[7]</td><td>mux</td></tr>
+
+<tr><td>CMT_OUT[8]</td><td>mux</td></tr>
+
+<tr><td>CMT_OUT[9]</td><td>mux</td></tr>
+
+<tr><td>CMT_OUT[10]</td><td>mux</td></tr>
+
+<tr><td>CMT_OUT[11]</td><td>mux</td></tr>
+
+<tr><td>CMT_OUT[12]</td><td>mux</td></tr>
+
+<tr><td>CMT_OUT[13]</td><td>mux</td></tr>
+
+<tr><td>CMT_OUT[14]</td><td>mux</td></tr>
+
+<tr><td>CMT_OUT[15]</td><td>mux</td></tr>
+
+<tr><td>CMT_CLKC_O[0]</td><td>mux</td></tr>
+
+<tr><td>CMT_CLKC_O[1]</td><td>mux</td></tr>
+
+<tr><td>CMT_CLKC_O[2]</td><td>mux</td></tr>
+
+<tr><td>CMT_CLKC_O[3]</td><td>mux</td></tr>
+
+<tr><td>CMT_CLKC_O[4]</td><td>mux</td></tr>
+
+<tr><td>CMT_CLKC_O[5]</td><td>mux</td></tr>
+
+<tr><td>CMT_CLKC_O[6]</td><td>mux</td></tr>
+
+<tr><td>CMT_CLKC_O[7]</td><td>mux</td></tr>
+
+<tr><td>CMT_CLKC_O[8]</td><td>mux</td></tr>
+
+<tr><td>CMT_CLKC_O[9]</td><td>mux</td></tr>
+
+<tr><td>CMT_CLKC_O[10]</td><td>mux</td></tr>
+
+<tr><td>CMT_CLKC_O[11]</td><td>mux</td></tr>
+
+<tr><td>CMT_CLKC_O[12]</td><td>mux</td></tr>
+
+<tr><td>CMT_CLKC_O[13]</td><td>mux</td></tr>
+
+<tr><td>CMT_CLKC_O[14]</td><td>mux</td></tr>
+
+<tr><td>CMT_CLKC_O[15]</td><td>mux</td></tr>
+
+<tr><td>CMT_CLKC_I[0]</td><td>branch CMT_PREV</td></tr>
+
+<tr><td>CMT_CLKC_I[1]</td><td>branch CMT_PREV</td></tr>
+
+<tr><td>CMT_CLKC_I[2]</td><td>branch CMT_PREV</td></tr>
+
+<tr><td>CMT_CLKC_I[3]</td><td>branch CMT_PREV</td></tr>
+
+<tr><td>CMT_CLKC_I[4]</td><td>branch CMT_PREV</td></tr>
+
+<tr><td>CMT_CLKC_I[5]</td><td>branch CMT_PREV</td></tr>
+
+<tr><td>CMT_CLKC_I[6]</td><td>branch CMT_PREV</td></tr>
+
+<tr><td>CMT_CLKC_I[7]</td><td>branch CMT_PREV</td></tr>
+
+<tr><td>CMT_CLKC_I[8]</td><td>branch CMT_PREV</td></tr>
+
+<tr><td>CMT_CLKC_I[9]</td><td>branch CMT_PREV</td></tr>
+
+<tr><td>CMT_CLKC_I[10]</td><td>branch CMT_PREV</td></tr>
+
+<tr><td>CMT_CLKC_I[11]</td><td>branch CMT_PREV</td></tr>
+
+<tr><td>CMT_CLKC_I[12]</td><td>branch CMT_PREV</td></tr>
+
+<tr><td>CMT_CLKC_I[13]</td><td>branch CMT_PREV</td></tr>
+
+<tr><td>CMT_CLKC_I[14]</td><td>branch CMT_PREV</td></tr>
+
+<tr><td>CMT_CLKC_I[15]</td><td>branch CMT_PREV</td></tr>
+
+<tr><td>CMT_BUFPLL_H_CLKOUT[0]</td><td>mux</td></tr>
+
+<tr><td>CMT_BUFPLL_H_CLKOUT[1]</td><td>mux</td></tr>
+
+<tr><td>CMT_BUFPLL_H_LOCKED[0]</td><td>mux</td></tr>
+
+<tr><td>CMT_BUFPLL_H_LOCKED[1]</td><td>mux</td></tr>
+
+<tr><td>CMT_BUFPLL_V_CLKOUT_S[0]</td><td>multi_root</td></tr>
+
+<tr><td>CMT_BUFPLL_V_CLKOUT_S[1]</td><td>multi_root</td></tr>
+
+<tr><td>CMT_BUFPLL_V_CLKOUT_S[2]</td><td>multi_root</td></tr>
+
+<tr><td>CMT_BUFPLL_V_CLKOUT_S[3]</td><td>multi_root</td></tr>
+
+<tr><td>CMT_BUFPLL_V_CLKOUT_S[4]</td><td>multi_root</td></tr>
+
+<tr><td>CMT_BUFPLL_V_CLKOUT_S[5]</td><td>multi_root</td></tr>
+
+<tr><td>CMT_BUFPLL_V_CLKOUT_N[0]</td><td>multi_branch CMT_N</td></tr>
+
+<tr><td>CMT_BUFPLL_V_CLKOUT_N[1]</td><td>multi_branch CMT_N</td></tr>
+
+<tr><td>CMT_BUFPLL_V_CLKOUT_N[2]</td><td>multi_branch CMT_N</td></tr>
+
+<tr><td>CMT_BUFPLL_V_CLKOUT_N[3]</td><td>multi_branch CMT_N</td></tr>
+
+<tr><td>CMT_BUFPLL_V_CLKOUT_N[4]</td><td>multi_branch CMT_N</td></tr>
+
+<tr><td>CMT_BUFPLL_V_CLKOUT_N[5]</td><td>multi_branch CMT_N</td></tr>
+
+<tr><td>CMT_BUFPLL_V_LOCKED_S[0]</td><td>multi_root</td></tr>
+
+<tr><td>CMT_BUFPLL_V_LOCKED_S[1]</td><td>multi_root</td></tr>
+
+<tr><td>CMT_BUFPLL_V_LOCKED_S[2]</td><td>multi_root</td></tr>
+
+<tr><td>CMT_BUFPLL_V_LOCKED_N[0]</td><td>multi_branch CMT_N</td></tr>
+
+<tr><td>CMT_BUFPLL_V_LOCKED_N[1]</td><td>multi_branch CMT_N</td></tr>
+
+<tr><td>CMT_BUFPLL_V_LOCKED_N[2]</td><td>multi_branch CMT_N</td></tr>
+
+<tr><td>IMUX_BUFPLL_PLLIN[0]</td><td>mux</td></tr>
+
+<tr><td>IMUX_BUFPLL_PLLIN[1]</td><td>mux</td></tr>
+
+<tr><td>IMUX_BUFPLL_LOCKED[0]</td><td>mux</td></tr>
+
+<tr><td>IMUX_BUFPLL_LOCKED[1]</td><td>mux</td></tr>
+
+<tr><td>IMUX_DCM_CLKIN[0]</td><td>mux</td></tr>
+
+<tr><td>IMUX_DCM_CLKIN[1]</td><td>mux</td></tr>
+
+<tr><td>IMUX_DCM_CLKFB[0]</td><td>mux</td></tr>
+
+<tr><td>IMUX_DCM_CLKFB[1]</td><td>mux</td></tr>
+
+<tr><td>OMUX_DCM_SKEWCLKIN1[0]</td><td>mux</td></tr>
+
+<tr><td>OMUX_DCM_SKEWCLKIN1[1]</td><td>mux</td></tr>
+
+<tr><td>OMUX_DCM_SKEWCLKIN2[0]</td><td>mux</td></tr>
+
+<tr><td>OMUX_DCM_SKEWCLKIN2[1]</td><td>mux</td></tr>
+
+<tr><td>OUT_DCM_CLK0[0]</td><td>bel</td></tr>
+
+<tr><td>OUT_DCM_CLK0[1]</td><td>bel</td></tr>
+
+<tr><td>OUT_DCM_CLK90[0]</td><td>bel</td></tr>
+
+<tr><td>OUT_DCM_CLK90[1]</td><td>bel</td></tr>
+
+<tr><td>OUT_DCM_CLK180[0]</td><td>bel</td></tr>
+
+<tr><td>OUT_DCM_CLK180[1]</td><td>bel</td></tr>
+
+<tr><td>OUT_DCM_CLK270[0]</td><td>bel</td></tr>
+
+<tr><td>OUT_DCM_CLK270[1]</td><td>bel</td></tr>
+
+<tr><td>OUT_DCM_CLK2X[0]</td><td>bel</td></tr>
+
+<tr><td>OUT_DCM_CLK2X[1]</td><td>bel</td></tr>
+
+<tr><td>OUT_DCM_CLK2X180[0]</td><td>bel</td></tr>
+
+<tr><td>OUT_DCM_CLK2X180[1]</td><td>bel</td></tr>
+
+<tr><td>OUT_DCM_CLKDV[0]</td><td>bel</td></tr>
+
+<tr><td>OUT_DCM_CLKDV[1]</td><td>bel</td></tr>
+
+<tr><td>OUT_DCM_CLKFX[0]</td><td>bel</td></tr>
+
+<tr><td>OUT_DCM_CLKFX[1]</td><td>bel</td></tr>
+
+<tr><td>OUT_DCM_CLKFX180[0]</td><td>bel</td></tr>
+
+<tr><td>OUT_DCM_CLKFX180[1]</td><td>bel</td></tr>
+
+<tr><td>OUT_DCM_CONCUR[0]</td><td>bel</td></tr>
+
+<tr><td>OUT_DCM_CONCUR[1]</td><td>bel</td></tr>
+
+<tr><td>IMUX_PLL_CLKIN1</td><td>mux</td></tr>
+
+<tr><td>IMUX_PLL_CLKIN2</td><td>mux</td></tr>
+
+<tr><td>IMUX_PLL_CLKFB</td><td>mux</td></tr>
+
+<tr><td>TEST_PLL_CLKIN</td><td>bel</td></tr>
+
+<tr><td>OMUX_PLL_SKEWCLKIN1</td><td>mux</td></tr>
+
+<tr><td>OMUX_PLL_SKEWCLKIN2</td><td>mux</td></tr>
+
+<tr><td>OUT_PLL_CLKOUT[0]</td><td>bel</td></tr>
+
+<tr><td>OUT_PLL_CLKOUT[1]</td><td>bel</td></tr>
+
+<tr><td>OUT_PLL_CLKOUT[2]</td><td>bel</td></tr>
+
+<tr><td>OUT_PLL_CLKOUT[3]</td><td>bel</td></tr>
+
+<tr><td>OUT_PLL_CLKOUT[4]</td><td>bel</td></tr>
+
+<tr><td>OUT_PLL_CLKOUT[5]</td><td>bel</td></tr>
+
+<tr><td>OUT_PLL_CLKOUTDCM[0]</td><td>bel</td></tr>
+
+<tr><td>OUT_PLL_CLKOUTDCM[1]</td><td>bel</td></tr>
+
+<tr><td>OUT_PLL_CLKOUTDCM[2]</td><td>bel</td></tr>
+
+<tr><td>OUT_PLL_CLKOUTDCM[3]</td><td>bel</td></tr>
+
+<tr><td>OUT_PLL_CLKOUTDCM[4]</td><td>bel</td></tr>
+
+<tr><td>OUT_PLL_CLKOUTDCM[5]</td><td>bel</td></tr>
+
+<tr><td>OUT_PLL_CLKFBOUT</td><td>bel</td></tr>
+
+<tr><td>OUT_PLL_CLKFBDCM</td><td>bel</td></tr>
+
+<tr><td>OUT_PLL_LOCKED</td><td>bel</td></tr>
+
+<tr><td>OMUX_PLL_SKEWCLKIN1_BUF</td><td>mux</td></tr>
+
+<tr><td>OMUX_PLL_SKEWCLKIN2_BUF</td><td>mux</td></tr>
+
+<tr><td>CMT_TEST_CLK</td><td>mux</td></tr>
+
+<tr><td>IOI_IOCLK[0]</td><td>mux</td></tr>
+
+<tr><td>IOI_IOCLK[1]</td><td>mux</td></tr>
+
+<tr><td>IOI_IOCLK[2]</td><td>mux</td></tr>
+
+<tr><td>IOI_IOCLK[3]</td><td>mux</td></tr>
+
+<tr><td>IOI_IOCLK[4]</td><td>mux</td></tr>
+
+<tr><td>IOI_IOCLK[5]</td><td>mux</td></tr>
+
+<tr><td>IOI_IOCLK_OPTINV[0]</td><td>mux</td></tr>
+
+<tr><td>IOI_IOCLK_OPTINV[1]</td><td>mux</td></tr>
+
+<tr><td>IOI_IOCLK_OPTINV[2]</td><td>mux</td></tr>
+
+<tr><td>IOI_IOCLK_OPTINV[3]</td><td>mux</td></tr>
+
+<tr><td>IOI_IOCLK_OPTINV[4]</td><td>mux</td></tr>
+
+<tr><td>IOI_IOCLK_OPTINV[5]</td><td>mux</td></tr>
+
+<tr><td>IOI_IOCE[0]</td><td>mux</td></tr>
+
+<tr><td>IOI_IOCE[1]</td><td>mux</td></tr>
+
+<tr><td>IOI_IOCE[2]</td><td>mux</td></tr>
+
+<tr><td>IOI_IOCE[3]</td><td>mux</td></tr>
+
+<tr><td>OUT_DDR_IOCLK[0]</td><td>bel</td></tr>
+
+<tr><td>OUT_DDR_IOCLK[1]</td><td>bel</td></tr>
+
+<tr><td>OUT_DDR_IOCE[0]</td><td>bel</td></tr>
+
+<tr><td>OUT_DDR_IOCE[1]</td><td>bel</td></tr>
+
+<tr><td>IOI_ICLK[0]</td><td>mux</td></tr>
+
+<tr><td>IOI_ICLK[1]</td><td>mux</td></tr>
+
+<tr><td>IOI_OCLK[0]</td><td>mux</td></tr>
+
+<tr><td>IOI_OCLK[1]</td><td>mux</td></tr>
+
+<tr><td>IMUX_ILOGIC_CLK[0]</td><td>mux</td></tr>
+
+<tr><td>IMUX_ILOGIC_CLK[1]</td><td>mux</td></tr>
+
+<tr><td>IMUX_OLOGIC_CLK[0]</td><td>mux</td></tr>
+
+<tr><td>IMUX_OLOGIC_CLK[1]</td><td>mux</td></tr>
+
+<tr><td>IMUX_IODELAY_IOCLK[0]</td><td>mux</td></tr>
+
+<tr><td>IMUX_IODELAY_IOCLK[1]</td><td>mux</td></tr>
+
+<tr><td>IMUX_ILOGIC_IOCE[0]</td><td>mux</td></tr>
+
+<tr><td>IMUX_ILOGIC_IOCE[1]</td><td>mux</td></tr>
+
+<tr><td>IMUX_OLOGIC_IOCE[0]</td><td>mux</td></tr>
+
+<tr><td>IMUX_OLOGIC_IOCE[1]</td><td>mux</td></tr>
+
+</tbody>
+
+</table>
+</div>
+
+<h2 id="connectors--w"><a class="header" href="#connectors--w">Connectors — W</a></h2>
+<div class="table-wrapper">
+<table>
+<caption>spartan6 wires</caption>
+<thead>
+<tr><th>Wire</th>
+<th>PASS_W</th>
+<th>TERM_W</th>
+</tr>
+
+</thead>
+
+<tbody>
+<tr><td>SNG_E1[0]</td>
+<td>→ SNG_E0[0]</td>
+<td>← SNG_W0[0]</td>
+</tr>
+
+<tr><td>SNG_E1[1]</td>
+<td>→ SNG_E0[1]</td>
+<td>← SNG_W0[1]</td>
+</tr>
+
+<tr><td>SNG_E1[2]</td>
+<td>→ SNG_E0[2]</td>
+<td>← SNG_W0[2]</td>
+</tr>
+
+<tr><td>SNG_E1[3]</td>
+<td>→ SNG_E0[3]</td>
+<td>← SNG_W0[3]</td>
+</tr>
+
+<tr><td>SNG_E1[4]</td>
+<td>→ SNG_E0[4]</td>
+<td>← SNG_W0[4]</td>
+</tr>
+
+<tr><td>SNG_E1[5]</td>
+<td>→ SNG_E0[5]</td>
+<td>← SNG_W0[5]</td>
+</tr>
+
+<tr><td>SNG_E1[6]</td>
+<td>→ SNG_E0[6]</td>
+<td>← SNG_W0[6]</td>
+</tr>
+
+<tr><td>SNG_E1[7]</td>
+<td>→ SNG_E0[7]</td>
+<td>← SNG_W0[7]</td>
+</tr>
+
+<tr><td>DBL_EE1[0]</td>
+<td>→ DBL_EE0[0]</td>
+<td>← DBL_WW0[0]</td>
+</tr>
+
+<tr><td>DBL_EE1[1]</td>
+<td>→ DBL_EE0[1]</td>
+<td>← DBL_WW0[1]</td>
+</tr>
+
+<tr><td>DBL_EE1[2]</td>
+<td>→ DBL_EE0[2]</td>
+<td>← DBL_WW0[2]</td>
+</tr>
+
+<tr><td>DBL_EE1[3]</td>
+<td>→ DBL_EE0[3]</td>
+<td>← DBL_WW0[3]</td>
+</tr>
+
+<tr><td>DBL_EE2[0]</td>
+<td>→ DBL_EE1[0]</td>
+<td>← DBL_WW1[0]</td>
+</tr>
+
+<tr><td>DBL_EE2[1]</td>
+<td>→ DBL_EE1[1]</td>
+<td>← DBL_WW1[1]</td>
+</tr>
+
+<tr><td>DBL_EE2[2]</td>
+<td>→ DBL_EE1[2]</td>
+<td>← DBL_WW1[2]</td>
+</tr>
+
+<tr><td>DBL_EE2[3]</td>
+<td>→ DBL_EE1[3]</td>
+<td>← DBL_WW1[3]</td>
+</tr>
+
+<tr><td>DBL_SE2[0]</td>
+<td>→ DBL_SE1[0]</td>
+<td>← DBL_SW1[0]</td>
+</tr>
+
+<tr><td>DBL_SE2[1]</td>
+<td>→ DBL_SE1[1]</td>
+<td>← DBL_SW1[1]</td>
+</tr>
+
+<tr><td>DBL_SE2[2]</td>
+<td>→ DBL_SE1[2]</td>
+<td>← DBL_SW1[2]</td>
+</tr>
+
+<tr><td>DBL_SE2[3]</td>
+<td>→ DBL_SE1[3]</td>
+<td>← DBL_SW1[3]</td>
+</tr>
+
+<tr><td>DBL_NE2[0]</td>
+<td>→ DBL_NE1[0]</td>
+<td>← DBL_NW1[0]</td>
+</tr>
+
+<tr><td>DBL_NE2[1]</td>
+<td>→ DBL_NE1[1]</td>
+<td>← DBL_NW1[1]</td>
+</tr>
+
+<tr><td>DBL_NE2[2]</td>
+<td>→ DBL_NE1[2]</td>
+<td>← DBL_NW1[2]</td>
+</tr>
+
+<tr><td>DBL_NE2[3]</td>
+<td>→ DBL_NE1[3]</td>
+<td>← DBL_NW1[3]</td>
+</tr>
+
+<tr><td>QUAD_EE1[0]</td>
+<td>→ QUAD_EE0[0]</td>
+<td>← QUAD_WW0[0]</td>
+</tr>
+
+<tr><td>QUAD_EE1[1]</td>
+<td>→ QUAD_EE0[1]</td>
+<td>← QUAD_WW0[1]</td>
+</tr>
+
+<tr><td>QUAD_EE1[2]</td>
+<td>→ QUAD_EE0[2]</td>
+<td>← QUAD_WW0[2]</td>
+</tr>
+
+<tr><td>QUAD_EE1[3]</td>
+<td>→ QUAD_EE0[3]</td>
+<td>← QUAD_WW0[3]</td>
+</tr>
+
+<tr><td>QUAD_EE2[0]</td>
+<td>→ QUAD_EE1[0]</td>
+<td>← QUAD_WW1[0]</td>
+</tr>
+
+<tr><td>QUAD_EE2[1]</td>
+<td>→ QUAD_EE1[1]</td>
+<td>← QUAD_WW1[1]</td>
+</tr>
+
+<tr><td>QUAD_EE2[2]</td>
+<td>→ QUAD_EE1[2]</td>
+<td>← QUAD_WW1[2]</td>
+</tr>
+
+<tr><td>QUAD_EE2[3]</td>
+<td>→ QUAD_EE1[3]</td>
+<td>← QUAD_WW1[3]</td>
+</tr>
+
+<tr><td>QUAD_EE3[0]</td>
+<td>→ QUAD_EE2[0]</td>
+<td>← QUAD_WW2[0]</td>
+</tr>
+
+<tr><td>QUAD_EE3[1]</td>
+<td>→ QUAD_EE2[1]</td>
+<td>← QUAD_WW2[1]</td>
+</tr>
+
+<tr><td>QUAD_EE3[2]</td>
+<td>→ QUAD_EE2[2]</td>
+<td>← QUAD_WW2[2]</td>
+</tr>
+
+<tr><td>QUAD_EE3[3]</td>
+<td>→ QUAD_EE2[3]</td>
+<td>← QUAD_WW2[3]</td>
+</tr>
+
+<tr><td>QUAD_EE4[0]</td>
+<td>→ QUAD_EE3[0]</td>
+<td>← QUAD_WW3[0]</td>
+</tr>
+
+<tr><td>QUAD_EE4[1]</td>
+<td>→ QUAD_EE3[1]</td>
+<td>← QUAD_WW3[1]</td>
+</tr>
+
+<tr><td>QUAD_EE4[2]</td>
+<td>→ QUAD_EE3[2]</td>
+<td>← QUAD_WW3[2]</td>
+</tr>
+
+<tr><td>QUAD_EE4[3]</td>
+<td>→ QUAD_EE3[3]</td>
+<td>← QUAD_WW3[3]</td>
+</tr>
+
+<tr><td>QUAD_SE3[0]</td>
+<td>→ QUAD_SE2[0]</td>
+<td>← QUAD_SW2[0]</td>
+</tr>
+
+<tr><td>QUAD_SE3[1]</td>
+<td>→ QUAD_SE2[1]</td>
+<td>← QUAD_SW2[1]</td>
+</tr>
+
+<tr><td>QUAD_SE3[2]</td>
+<td>→ QUAD_SE2[2]</td>
+<td>← QUAD_SW2[2]</td>
+</tr>
+
+<tr><td>QUAD_SE3[3]</td>
+<td>→ QUAD_SE2[3]</td>
+<td>← QUAD_SW2[3]</td>
+</tr>
+
+<tr><td>QUAD_SE4[0]</td>
+<td>→ QUAD_SE3[0]</td>
+<td>← QUAD_SW3[0]</td>
+</tr>
+
+<tr><td>QUAD_SE4[1]</td>
+<td>→ QUAD_SE3[1]</td>
+<td>← QUAD_SW3[1]</td>
+</tr>
+
+<tr><td>QUAD_SE4[2]</td>
+<td>→ QUAD_SE3[2]</td>
+<td>← QUAD_SW3[2]</td>
+</tr>
+
+<tr><td>QUAD_SE4[3]</td>
+<td>→ QUAD_SE3[3]</td>
+<td>← QUAD_SW3[3]</td>
+</tr>
+
+<tr><td>QUAD_NE3[0]</td>
+<td>→ QUAD_NE2[0]</td>
+<td>-</td>
+</tr>
+
+<tr><td>QUAD_NE3[1]</td>
+<td>→ QUAD_NE2[1]</td>
+<td>-</td>
+</tr>
+
+<tr><td>QUAD_NE3[2]</td>
+<td>→ QUAD_NE2[2]</td>
+<td>-</td>
+</tr>
+
+<tr><td>QUAD_NE3[3]</td>
+<td>→ QUAD_NE2[3]</td>
+<td>-</td>
+</tr>
+
+<tr><td>QUAD_NE4[0]</td>
+<td>→ QUAD_NE3[0]</td>
+<td>← QUAD_NW3[0]</td>
+</tr>
+
+<tr><td>QUAD_NE4[1]</td>
+<td>→ QUAD_NE3[1]</td>
+<td>← QUAD_NW3[1]</td>
+</tr>
+
+<tr><td>QUAD_NE4[2]</td>
+<td>→ QUAD_NE3[2]</td>
+<td>← QUAD_NW3[2]</td>
+</tr>
+
+<tr><td>QUAD_NE4[3]</td>
+<td>→ QUAD_NE3[3]</td>
+<td>← QUAD_NW3[3]</td>
+</tr>
+
+</tbody>
+
+</table>
+</div>
+
+<h2 id="connectors--e"><a class="header" href="#connectors--e">Connectors — E</a></h2>
+<div class="table-wrapper">
+<table>
+<caption>spartan6 wires</caption>
+<thead>
+<tr><th>Wire</th>
+<th>PASS_E</th>
+<th>TERM_E</th>
+</tr>
+
+</thead>
+
+<tbody>
+<tr><td>SNG_W1[0]</td>
+<td>→ SNG_W0[0]</td>
+<td>← SNG_E0[0]</td>
+</tr>
+
+<tr><td>SNG_W1[1]</td>
+<td>→ SNG_W0[1]</td>
+<td>← SNG_E0[1]</td>
+</tr>
+
+<tr><td>SNG_W1[2]</td>
+<td>→ SNG_W0[2]</td>
+<td>← SNG_E0[2]</td>
+</tr>
+
+<tr><td>SNG_W1[3]</td>
+<td>→ SNG_W0[3]</td>
+<td>← SNG_E0[3]</td>
+</tr>
+
+<tr><td>SNG_W1[4]</td>
+<td>→ SNG_W0[4]</td>
+<td>← SNG_E0[4]</td>
+</tr>
+
+<tr><td>SNG_W1[5]</td>
+<td>→ SNG_W0[5]</td>
+<td>← SNG_E0[5]</td>
+</tr>
+
+<tr><td>SNG_W1[6]</td>
+<td>→ SNG_W0[6]</td>
+<td>← SNG_E0[6]</td>
+</tr>
+
+<tr><td>SNG_W1[7]</td>
+<td>→ SNG_W0[7]</td>
+<td>← SNG_E0[7]</td>
+</tr>
+
+<tr><td>DBL_WW1[0]</td>
+<td>→ DBL_WW0[0]</td>
+<td>← DBL_EE0[0]</td>
+</tr>
+
+<tr><td>DBL_WW1[1]</td>
+<td>→ DBL_WW0[1]</td>
+<td>← DBL_EE0[1]</td>
+</tr>
+
+<tr><td>DBL_WW1[2]</td>
+<td>→ DBL_WW0[2]</td>
+<td>← DBL_EE0[2]</td>
+</tr>
+
+<tr><td>DBL_WW1[3]</td>
+<td>→ DBL_WW0[3]</td>
+<td>← DBL_EE0[3]</td>
+</tr>
+
+<tr><td>DBL_WW2[0]</td>
+<td>→ DBL_WW1[0]</td>
+<td>← DBL_EE1[0]</td>
+</tr>
+
+<tr><td>DBL_WW2[1]</td>
+<td>→ DBL_WW1[1]</td>
+<td>← DBL_EE1[1]</td>
+</tr>
+
+<tr><td>DBL_WW2[2]</td>
+<td>→ DBL_WW1[2]</td>
+<td>← DBL_EE1[2]</td>
+</tr>
+
+<tr><td>DBL_WW2[3]</td>
+<td>→ DBL_WW1[3]</td>
+<td>← DBL_EE1[3]</td>
+</tr>
+
+<tr><td>DBL_SW2[0]</td>
+<td>→ DBL_SW1[0]</td>
+<td>← DBL_SE1[0]</td>
+</tr>
+
+<tr><td>DBL_SW2[1]</td>
+<td>→ DBL_SW1[1]</td>
+<td>← DBL_SE1[1]</td>
+</tr>
+
+<tr><td>DBL_SW2[2]</td>
+<td>→ DBL_SW1[2]</td>
+<td>← DBL_SE1[2]</td>
+</tr>
+
+<tr><td>DBL_SW2[3]</td>
+<td>→ DBL_SW1[3]</td>
+<td>← DBL_SE1[3]</td>
+</tr>
+
+<tr><td>DBL_NW2[0]</td>
+<td>→ DBL_NW1[0]</td>
+<td>← DBL_NE1[0]</td>
+</tr>
+
+<tr><td>DBL_NW2[1]</td>
+<td>→ DBL_NW1[1]</td>
+<td>← DBL_NE1[1]</td>
+</tr>
+
+<tr><td>DBL_NW2[2]</td>
+<td>→ DBL_NW1[2]</td>
+<td>← DBL_NE1[2]</td>
+</tr>
+
+<tr><td>DBL_NW2[3]</td>
+<td>→ DBL_NW1[3]</td>
+<td>← DBL_NE1[3]</td>
+</tr>
+
+<tr><td>QUAD_WW1[0]</td>
+<td>→ QUAD_WW0[0]</td>
+<td>← QUAD_EE0[0]</td>
+</tr>
+
+<tr><td>QUAD_WW1[1]</td>
+<td>→ QUAD_WW0[1]</td>
+<td>← QUAD_EE0[1]</td>
+</tr>
+
+<tr><td>QUAD_WW1[2]</td>
+<td>→ QUAD_WW0[2]</td>
+<td>← QUAD_EE0[2]</td>
+</tr>
+
+<tr><td>QUAD_WW1[3]</td>
+<td>→ QUAD_WW0[3]</td>
+<td>← QUAD_EE0[3]</td>
+</tr>
+
+<tr><td>QUAD_WW2[0]</td>
+<td>→ QUAD_WW1[0]</td>
+<td>← QUAD_EE1[0]</td>
+</tr>
+
+<tr><td>QUAD_WW2[1]</td>
+<td>→ QUAD_WW1[1]</td>
+<td>← QUAD_EE1[1]</td>
+</tr>
+
+<tr><td>QUAD_WW2[2]</td>
+<td>→ QUAD_WW1[2]</td>
+<td>← QUAD_EE1[2]</td>
+</tr>
+
+<tr><td>QUAD_WW2[3]</td>
+<td>→ QUAD_WW1[3]</td>
+<td>← QUAD_EE1[3]</td>
+</tr>
+
+<tr><td>QUAD_WW3[0]</td>
+<td>→ QUAD_WW2[0]</td>
+<td>← QUAD_EE2[0]</td>
+</tr>
+
+<tr><td>QUAD_WW3[1]</td>
+<td>→ QUAD_WW2[1]</td>
+<td>← QUAD_EE2[1]</td>
+</tr>
+
+<tr><td>QUAD_WW3[2]</td>
+<td>→ QUAD_WW2[2]</td>
+<td>← QUAD_EE2[2]</td>
+</tr>
+
+<tr><td>QUAD_WW3[3]</td>
+<td>→ QUAD_WW2[3]</td>
+<td>← QUAD_EE2[3]</td>
+</tr>
+
+<tr><td>QUAD_WW4[0]</td>
+<td>→ QUAD_WW3[0]</td>
+<td>← QUAD_EE3[0]</td>
+</tr>
+
+<tr><td>QUAD_WW4[1]</td>
+<td>→ QUAD_WW3[1]</td>
+<td>← QUAD_EE3[1]</td>
+</tr>
+
+<tr><td>QUAD_WW4[2]</td>
+<td>→ QUAD_WW3[2]</td>
+<td>← QUAD_EE3[2]</td>
+</tr>
+
+<tr><td>QUAD_WW4[3]</td>
+<td>→ QUAD_WW3[3]</td>
+<td>← QUAD_EE3[3]</td>
+</tr>
+
+<tr><td>QUAD_SW3[0]</td>
+<td>→ QUAD_SW2[0]</td>
+<td>← QUAD_SE2[0]</td>
+</tr>
+
+<tr><td>QUAD_SW3[1]</td>
+<td>→ QUAD_SW2[1]</td>
+<td>← QUAD_SE2[1]</td>
+</tr>
+
+<tr><td>QUAD_SW3[2]</td>
+<td>→ QUAD_SW2[2]</td>
+<td>← QUAD_SE2[2]</td>
+</tr>
+
+<tr><td>QUAD_SW3[3]</td>
+<td>→ QUAD_SW2[3]</td>
+<td>← QUAD_SE2[3]</td>
+</tr>
+
+<tr><td>QUAD_SW4[0]</td>
+<td>→ QUAD_SW3[0]</td>
+<td>← QUAD_SE3[0]</td>
+</tr>
+
+<tr><td>QUAD_SW4[1]</td>
+<td>→ QUAD_SW3[1]</td>
+<td>← QUAD_SE3[1]</td>
+</tr>
+
+<tr><td>QUAD_SW4[2]</td>
+<td>→ QUAD_SW3[2]</td>
+<td>← QUAD_SE3[2]</td>
+</tr>
+
+<tr><td>QUAD_SW4[3]</td>
+<td>→ QUAD_SW3[3]</td>
+<td>← QUAD_SE3[3]</td>
+</tr>
+
+<tr><td>QUAD_NW3[0]</td>
+<td>→ QUAD_NW2[0]</td>
+<td>← QUAD_NE2[0]</td>
+</tr>
+
+<tr><td>QUAD_NW3[1]</td>
+<td>→ QUAD_NW2[1]</td>
+<td>← QUAD_NE2[1]</td>
+</tr>
+
+<tr><td>QUAD_NW3[2]</td>
+<td>→ QUAD_NW2[2]</td>
+<td>← QUAD_NE2[2]</td>
+</tr>
+
+<tr><td>QUAD_NW3[3]</td>
+<td>→ QUAD_NW2[3]</td>
+<td>← QUAD_NE2[3]</td>
+</tr>
+
+<tr><td>QUAD_NW4[0]</td>
+<td>→ QUAD_NW3[0]</td>
+<td>← QUAD_NE3[0]</td>
+</tr>
+
+<tr><td>QUAD_NW4[1]</td>
+<td>→ QUAD_NW3[1]</td>
+<td>← QUAD_NE3[1]</td>
+</tr>
+
+<tr><td>QUAD_NW4[2]</td>
+<td>→ QUAD_NW3[2]</td>
+<td>← QUAD_NE3[2]</td>
+</tr>
+
+<tr><td>QUAD_NW4[3]</td>
+<td>→ QUAD_NW3[3]</td>
+<td>← QUAD_NE3[3]</td>
+</tr>
+
+</tbody>
+
+</table>
+</div>
+
+<h2 id="connectors--s"><a class="header" href="#connectors--s">Connectors — S</a></h2>
+<div class="table-wrapper">
+<table>
+<caption>spartan6 wires</caption>
+<thead>
+<tr><th>Wire</th>
+<th>PASS_S</th>
+<th>TERM_S</th>
+</tr>
+
+</thead>
+
+<tbody>
+<tr><td>SNG_W1_N3</td>
+<td>→ SNG_W1[3]</td>
+<td>← SNG_W1[4]</td>
+</tr>
+
+<tr><td>SNG_E1_N7</td>
+<td>→ SNG_E1[7]</td>
+<td>← SNG_E1[0]</td>
+</tr>
+
+<tr><td>SNG_S1_N7</td>
+<td>→ SNG_S1[7]</td>
+<td>← SNG_N1[0]</td>
+</tr>
+
+<tr><td>SNG_N1[0]</td>
+<td>→ SNG_N0[0]</td>
+<td>-</td>
+</tr>
+
+<tr><td>SNG_N1[1]</td>
+<td>→ SNG_N0[1]</td>
+<td>-</td>
+</tr>
+
+<tr><td>SNG_N1[2]</td>
+<td>→ SNG_N0[2]</td>
+<td>-</td>
+</tr>
+
+<tr><td>SNG_N1[3]</td>
+<td>→ SNG_N0[3]</td>
+<td>-</td>
+</tr>
+
+<tr><td>SNG_N1[4]</td>
+<td>→ SNG_N0[4]</td>
+<td>← SNG_S0[4]</td>
+</tr>
+
+<tr><td>SNG_N1[5]</td>
+<td>→ SNG_N0[5]</td>
+<td>← SNG_S0[5]</td>
+</tr>
+
+<tr><td>SNG_N1[6]</td>
+<td>→ SNG_N0[6]</td>
+<td>← SNG_S0[6]</td>
+</tr>
+
+<tr><td>SNG_N1[7]</td>
+<td>→ SNG_N0[7]</td>
+<td>← SNG_S0[7]</td>
+</tr>
+
+<tr><td>DBL_WW2_N3</td>
+<td>→ DBL_WW2[3]</td>
+<td>← DBL_NW2[0]</td>
+</tr>
+
+<tr><td>DBL_SS2_N3</td>
+<td>→ DBL_SS2[3]</td>
+<td>← DBL_NN2[0]</td>
+</tr>
+
+<tr><td>DBL_SW2_N3</td>
+<td>→ DBL_SW2[3]</td>
+<td>← DBL_NE2[0]</td>
+</tr>
+
+<tr><td>DBL_NN1[0]</td>
+<td>→ DBL_NN0[0]</td>
+<td>← DBL_SS0[0]</td>
+</tr>
+
+<tr><td>DBL_NN1[1]</td>
+<td>→ DBL_NN0[1]</td>
+<td>← DBL_SS0[1]</td>
+</tr>
+
+<tr><td>DBL_NN1[2]</td>
+<td>→ DBL_NN0[2]</td>
+<td>← DBL_SS0[2]</td>
+</tr>
+
+<tr><td>DBL_NN1[3]</td>
+<td>→ DBL_NN0[3]</td>
+<td>← DBL_SS0[3]</td>
+</tr>
+
+<tr><td>DBL_NN2[0]</td>
+<td>→ DBL_NN1[0]</td>
+<td>← DBL_SS1[0]</td>
+</tr>
+
+<tr><td>DBL_NN2[1]</td>
+<td>→ DBL_NN1[1]</td>
+<td>← DBL_SS1[1]</td>
+</tr>
+
+<tr><td>DBL_NN2[2]</td>
+<td>→ DBL_NN1[2]</td>
+<td>← DBL_SS1[2]</td>
+</tr>
+
+<tr><td>DBL_NN2[3]</td>
+<td>→ DBL_NN1[3]</td>
+<td>← DBL_SS1[3]</td>
+</tr>
+
+<tr><td>DBL_NW1[0]</td>
+<td>→ DBL_NW0[0]</td>
+<td>← DBL_SW0[0]</td>
+</tr>
+
+<tr><td>DBL_NW1[1]</td>
+<td>→ DBL_NW0[1]</td>
+<td>← DBL_SW0[1]</td>
+</tr>
+
+<tr><td>DBL_NW1[2]</td>
+<td>→ DBL_NW0[2]</td>
+<td>← DBL_SW0[2]</td>
+</tr>
+
+<tr><td>DBL_NW1[3]</td>
+<td>→ DBL_NW0[3]</td>
+<td>← DBL_SW0[3]</td>
+</tr>
+
+<tr><td>DBL_NE1[0]</td>
+<td>→ DBL_NE0[0]</td>
+<td>← DBL_SE0[0]</td>
+</tr>
+
+<tr><td>DBL_NE1[1]</td>
+<td>→ DBL_NE0[1]</td>
+<td>← DBL_SE0[1]</td>
+</tr>
+
+<tr><td>DBL_NE1[2]</td>
+<td>→ DBL_NE0[2]</td>
+<td>← DBL_SE0[2]</td>
+</tr>
+
+<tr><td>DBL_NE1[3]</td>
+<td>→ DBL_NE0[3]</td>
+<td>← DBL_SE0[3]</td>
+</tr>
+
+<tr><td>QUAD_SS4_N3</td>
+<td>→ QUAD_SS4[3]</td>
+<td>← QUAD_NW4[0]</td>
+</tr>
+
+<tr><td>QUAD_SW4_N3</td>
+<td>→ QUAD_SW4[3]</td>
+<td>← QUAD_WW4[0]</td>
+</tr>
+
+<tr><td>QUAD_NN1[0]</td>
+<td>→ QUAD_NN0[0]</td>
+<td>← QUAD_SS0[0]</td>
+</tr>
+
+<tr><td>QUAD_NN1[1]</td>
+<td>→ QUAD_NN0[1]</td>
+<td>← QUAD_SS0[1]</td>
+</tr>
+
+<tr><td>QUAD_NN1[2]</td>
+<td>→ QUAD_NN0[2]</td>
+<td>← QUAD_SS0[2]</td>
+</tr>
+
+<tr><td>QUAD_NN1[3]</td>
+<td>→ QUAD_NN0[3]</td>
+<td>← QUAD_SS0[3]</td>
+</tr>
+
+<tr><td>QUAD_NN2[0]</td>
+<td>→ QUAD_NN1[0]</td>
+<td>← QUAD_SS1[0]</td>
+</tr>
+
+<tr><td>QUAD_NN2[1]</td>
+<td>→ QUAD_NN1[1]</td>
+<td>← QUAD_SS1[1]</td>
+</tr>
+
+<tr><td>QUAD_NN2[2]</td>
+<td>→ QUAD_NN1[2]</td>
+<td>← QUAD_SS1[2]</td>
+</tr>
+
+<tr><td>QUAD_NN2[3]</td>
+<td>→ QUAD_NN1[3]</td>
+<td>← QUAD_SS1[3]</td>
+</tr>
+
+<tr><td>QUAD_NN3[0]</td>
+<td>→ QUAD_NN2[0]</td>
+<td>← QUAD_SS2[0]</td>
+</tr>
+
+<tr><td>QUAD_NN3[1]</td>
+<td>→ QUAD_NN2[1]</td>
+<td>← QUAD_SS2[1]</td>
+</tr>
+
+<tr><td>QUAD_NN3[2]</td>
+<td>→ QUAD_NN2[2]</td>
+<td>← QUAD_SS2[2]</td>
+</tr>
+
+<tr><td>QUAD_NN3[3]</td>
+<td>→ QUAD_NN2[3]</td>
+<td>← QUAD_SS2[3]</td>
+</tr>
+
+<tr><td>QUAD_NN4[0]</td>
+<td>→ QUAD_NN3[0]</td>
+<td>← QUAD_SS3[0]</td>
+</tr>
+
+<tr><td>QUAD_NN4[1]</td>
+<td>→ QUAD_NN3[1]</td>
+<td>← QUAD_SS3[1]</td>
+</tr>
+
+<tr><td>QUAD_NN4[2]</td>
+<td>→ QUAD_NN3[2]</td>
+<td>← QUAD_SS3[2]</td>
+</tr>
+
+<tr><td>QUAD_NN4[3]</td>
+<td>→ QUAD_NN3[3]</td>
+<td>← QUAD_SS3[3]</td>
+</tr>
+
+<tr><td>QUAD_NW1[0]</td>
+<td>→ QUAD_NW0[0]</td>
+<td>← QUAD_SW0[0]</td>
+</tr>
+
+<tr><td>QUAD_NW1[1]</td>
+<td>→ QUAD_NW0[1]</td>
+<td>← QUAD_SW0[1]</td>
+</tr>
+
+<tr><td>QUAD_NW1[2]</td>
+<td>→ QUAD_NW0[2]</td>
+<td>← QUAD_SW0[2]</td>
+</tr>
+
+<tr><td>QUAD_NW1[3]</td>
+<td>→ QUAD_NW0[3]</td>
+<td>← QUAD_SW0[3]</td>
+</tr>
+
+<tr><td>QUAD_NW2[0]</td>
+<td>→ QUAD_NW1[0]</td>
+<td>← QUAD_SW1[0]</td>
+</tr>
+
+<tr><td>QUAD_NW2[1]</td>
+<td>→ QUAD_NW1[1]</td>
+<td>← QUAD_SW1[1]</td>
+</tr>
+
+<tr><td>QUAD_NW2[2]</td>
+<td>→ QUAD_NW1[2]</td>
+<td>← QUAD_SW1[2]</td>
+</tr>
+
+<tr><td>QUAD_NW2[3]</td>
+<td>→ QUAD_NW1[3]</td>
+<td>← QUAD_SW1[3]</td>
+</tr>
+
+<tr><td>QUAD_NE1[0]</td>
+<td>→ QUAD_NE0[0]</td>
+<td>← QUAD_SE0[0]</td>
+</tr>
+
+<tr><td>QUAD_NE1[1]</td>
+<td>→ QUAD_NE0[1]</td>
+<td>← QUAD_SE0[1]</td>
+</tr>
+
+<tr><td>QUAD_NE1[2]</td>
+<td>→ QUAD_NE0[2]</td>
+<td>← QUAD_SE0[2]</td>
+</tr>
+
+<tr><td>QUAD_NE1[3]</td>
+<td>→ QUAD_NE0[3]</td>
+<td>← QUAD_SE0[3]</td>
+</tr>
+
+<tr><td>QUAD_NE2[0]</td>
+<td>→ QUAD_NE1[0]</td>
+<td>← QUAD_SE1[0]</td>
+</tr>
+
+<tr><td>QUAD_NE2[1]</td>
+<td>→ QUAD_NE1[1]</td>
+<td>← QUAD_SE1[1]</td>
+</tr>
+
+<tr><td>QUAD_NE2[2]</td>
+<td>→ QUAD_NE1[2]</td>
+<td>← QUAD_SE1[2]</td>
+</tr>
+
+<tr><td>QUAD_NE2[3]</td>
+<td>→ QUAD_NE1[3]</td>
+<td>← QUAD_SE1[3]</td>
+</tr>
+
+<tr><td>IMUX_LOGICIN21_N</td>
+<td>→ IMUX_LOGICIN21_BOUNCE</td>
+<td>← IMUX_LOGICIN20_BOUNCE</td>
+</tr>
+
+<tr><td>IMUX_LOGICIN28_N</td>
+<td>→ IMUX_LOGICIN28_BOUNCE</td>
+<td>← IMUX_LOGICIN36_BOUNCE</td>
+</tr>
+
+<tr><td>IMUX_LOGICIN52_N</td>
+<td>→ IMUX_LOGICIN52_BOUNCE</td>
+<td>← IMUX_LOGICIN44_BOUNCE</td>
+</tr>
+
+<tr><td>IMUX_LOGICIN60_N</td>
+<td>→ IMUX_LOGICIN60_BOUNCE</td>
+<td>← IMUX_LOGICIN62_BOUNCE</td>
+</tr>
+
+</tbody>
+
+</table>
+</div>
+
+<h2 id="connectors--n"><a class="header" href="#connectors--n">Connectors — N</a></h2>
+<div class="table-wrapper">
+<table>
+<caption>spartan6 wires</caption>
+<thead>
+<tr><th>Wire</th>
+<th>PASS_N</th>
+<th>TERM_N</th>
+</tr>
+
+</thead>
+
+<tbody>
+<tr><td>SNG_W1_S4</td>
+<td>→ SNG_W1[4]</td>
+<td>← SNG_W1[3]</td>
+</tr>
+
+<tr><td>SNG_E1_S0</td>
+<td>→ SNG_E1[0]</td>
+<td>← SNG_E1[7]</td>
+</tr>
+
+<tr><td>SNG_S1[0]</td>
+<td>→ SNG_S0[0]</td>
+<td>← SNG_N0[0]</td>
+</tr>
+
+<tr><td>SNG_S1[1]</td>
+<td>→ SNG_S0[1]</td>
+<td>← SNG_N0[1]</td>
+</tr>
+
+<tr><td>SNG_S1[2]</td>
+<td>→ SNG_S0[2]</td>
+<td>← SNG_N0[2]</td>
+</tr>
+
+<tr><td>SNG_S1[3]</td>
+<td>→ SNG_S0[3]</td>
+<td>← SNG_N0[3]</td>
+</tr>
+
+<tr><td>SNG_S1[4]</td>
+<td>→ SNG_S0[4]</td>
+<td>← SNG_N0[4]</td>
+</tr>
+
+<tr><td>SNG_S1[5]</td>
+<td>→ SNG_S0[5]</td>
+<td>← SNG_N0[5]</td>
+</tr>
+
+<tr><td>SNG_S1[6]</td>
+<td>→ SNG_S0[6]</td>
+<td>← SNG_N0[6]</td>
+</tr>
+
+<tr><td>SNG_S1[7]</td>
+<td>→ SNG_S0[7]</td>
+<td>← SNG_N0[7]</td>
+</tr>
+
+<tr><td>SNG_N1_S0</td>
+<td>→ SNG_N1[0]</td>
+<td>← SNG_S1[7]</td>
+</tr>
+
+<tr><td>DBL_SS1[0]</td>
+<td>→ DBL_SS0[0]</td>
+<td>← DBL_NN0[0]</td>
+</tr>
+
+<tr><td>DBL_SS1[1]</td>
+<td>→ DBL_SS0[1]</td>
+<td>← DBL_NN0[1]</td>
+</tr>
+
+<tr><td>DBL_SS1[2]</td>
+<td>→ DBL_SS0[2]</td>
+<td>← DBL_NN0[2]</td>
+</tr>
+
+<tr><td>DBL_SS1[3]</td>
+<td>→ DBL_SS0[3]</td>
+<td>← DBL_NN0[3]</td>
+</tr>
+
+<tr><td>DBL_SS2[0]</td>
+<td>→ DBL_SS1[0]</td>
+<td>← DBL_NN1[0]</td>
+</tr>
+
+<tr><td>DBL_SS2[1]</td>
+<td>→ DBL_SS1[1]</td>
+<td>← DBL_NN1[1]</td>
+</tr>
+
+<tr><td>DBL_SS2[2]</td>
+<td>→ DBL_SS1[2]</td>
+<td>← DBL_NN1[2]</td>
+</tr>
+
+<tr><td>DBL_SS2[3]</td>
+<td>→ DBL_SS1[3]</td>
+<td>← DBL_NN1[3]</td>
+</tr>
+
+<tr><td>DBL_SW1[0]</td>
+<td>→ DBL_SW0[0]</td>
+<td>← DBL_NW0[0]</td>
+</tr>
+
+<tr><td>DBL_SW1[1]</td>
+<td>→ DBL_SW0[1]</td>
+<td>← DBL_NW0[1]</td>
+</tr>
+
+<tr><td>DBL_SW1[2]</td>
+<td>→ DBL_SW0[2]</td>
+<td>← DBL_NW0[2]</td>
+</tr>
+
+<tr><td>DBL_SW1[3]</td>
+<td>→ DBL_SW0[3]</td>
+<td>← DBL_NW0[3]</td>
+</tr>
+
+<tr><td>DBL_SE1[0]</td>
+<td>→ DBL_SE0[0]</td>
+<td>← DBL_NE0[0]</td>
+</tr>
+
+<tr><td>DBL_SE1[1]</td>
+<td>→ DBL_SE0[1]</td>
+<td>← DBL_NE0[1]</td>
+</tr>
+
+<tr><td>DBL_SE1[2]</td>
+<td>→ DBL_SE0[2]</td>
+<td>← DBL_NE0[2]</td>
+</tr>
+
+<tr><td>DBL_SE1[3]</td>
+<td>→ DBL_SE0[3]</td>
+<td>← DBL_NE0[3]</td>
+</tr>
+
+<tr><td>DBL_NN2_S0</td>
+<td>→ DBL_NN2[0]</td>
+<td>← DBL_SS2[3]</td>
+</tr>
+
+<tr><td>DBL_NW2_S0</td>
+<td>→ DBL_NW2[0]</td>
+<td>← DBL_WW2[3]</td>
+</tr>
+
+<tr><td>DBL_NE2_S0</td>
+<td>→ DBL_NE2[0]</td>
+<td>← DBL_SW2[3]</td>
+</tr>
+
+<tr><td>QUAD_WW4_S0</td>
+<td>→ QUAD_WW4[0]</td>
+<td>← QUAD_SW4[3]</td>
+</tr>
+
+<tr><td>QUAD_SS1[0]</td>
+<td>→ QUAD_SS0[0]</td>
+<td>← QUAD_NN0[0]</td>
+</tr>
+
+<tr><td>QUAD_SS1[1]</td>
+<td>→ QUAD_SS0[1]</td>
+<td>← QUAD_NN0[1]</td>
+</tr>
+
+<tr><td>QUAD_SS1[2]</td>
+<td>→ QUAD_SS0[2]</td>
+<td>← QUAD_NN0[2]</td>
+</tr>
+
+<tr><td>QUAD_SS1[3]</td>
+<td>→ QUAD_SS0[3]</td>
+<td>← QUAD_NN0[3]</td>
+</tr>
+
+<tr><td>QUAD_SS2[0]</td>
+<td>→ QUAD_SS1[0]</td>
+<td>← QUAD_NN1[0]</td>
+</tr>
+
+<tr><td>QUAD_SS2[1]</td>
+<td>→ QUAD_SS1[1]</td>
+<td>← QUAD_NN1[1]</td>
+</tr>
+
+<tr><td>QUAD_SS2[2]</td>
+<td>→ QUAD_SS1[2]</td>
+<td>← QUAD_NN1[2]</td>
+</tr>
+
+<tr><td>QUAD_SS2[3]</td>
+<td>→ QUAD_SS1[3]</td>
+<td>← QUAD_NN1[3]</td>
+</tr>
+
+<tr><td>QUAD_SS3[0]</td>
+<td>→ QUAD_SS2[0]</td>
+<td>← QUAD_NN2[0]</td>
+</tr>
+
+<tr><td>QUAD_SS3[1]</td>
+<td>→ QUAD_SS2[1]</td>
+<td>← QUAD_NN2[1]</td>
+</tr>
+
+<tr><td>QUAD_SS3[2]</td>
+<td>→ QUAD_SS2[2]</td>
+<td>← QUAD_NN2[2]</td>
+</tr>
+
+<tr><td>QUAD_SS3[3]</td>
+<td>→ QUAD_SS2[3]</td>
+<td>← QUAD_NN2[3]</td>
+</tr>
+
+<tr><td>QUAD_SS4[0]</td>
+<td>→ QUAD_SS3[0]</td>
+<td>← QUAD_NN3[0]</td>
+</tr>
+
+<tr><td>QUAD_SS4[1]</td>
+<td>→ QUAD_SS3[1]</td>
+<td>← QUAD_NN3[1]</td>
+</tr>
+
+<tr><td>QUAD_SS4[2]</td>
+<td>→ QUAD_SS3[2]</td>
+<td>← QUAD_NN3[2]</td>
+</tr>
+
+<tr><td>QUAD_SS4[3]</td>
+<td>→ QUAD_SS3[3]</td>
+<td>← QUAD_NN3[3]</td>
+</tr>
+
+<tr><td>QUAD_SW1[0]</td>
+<td>→ QUAD_SW0[0]</td>
+<td>← QUAD_NW0[0]</td>
+</tr>
+
+<tr><td>QUAD_SW1[1]</td>
+<td>→ QUAD_SW0[1]</td>
+<td>← QUAD_NW0[1]</td>
+</tr>
+
+<tr><td>QUAD_SW1[2]</td>
+<td>→ QUAD_SW0[2]</td>
+<td>← QUAD_NW0[2]</td>
+</tr>
+
+<tr><td>QUAD_SW1[3]</td>
+<td>→ QUAD_SW0[3]</td>
+<td>← QUAD_NW0[3]</td>
+</tr>
+
+<tr><td>QUAD_SW2[0]</td>
+<td>→ QUAD_SW1[0]</td>
+<td>← QUAD_NW1[0]</td>
+</tr>
+
+<tr><td>QUAD_SW2[1]</td>
+<td>→ QUAD_SW1[1]</td>
+<td>← QUAD_NW1[1]</td>
+</tr>
+
+<tr><td>QUAD_SW2[2]</td>
+<td>→ QUAD_SW1[2]</td>
+<td>← QUAD_NW1[2]</td>
+</tr>
+
+<tr><td>QUAD_SW2[3]</td>
+<td>→ QUAD_SW1[3]</td>
+<td>← QUAD_NW1[3]</td>
+</tr>
+
+<tr><td>QUAD_SE1[0]</td>
+<td>→ QUAD_SE0[0]</td>
+<td>← QUAD_NE0[0]</td>
+</tr>
+
+<tr><td>QUAD_SE1[1]</td>
+<td>→ QUAD_SE0[1]</td>
+<td>← QUAD_NE0[1]</td>
+</tr>
+
+<tr><td>QUAD_SE1[2]</td>
+<td>→ QUAD_SE0[2]</td>
+<td>← QUAD_NE0[2]</td>
+</tr>
+
+<tr><td>QUAD_SE1[3]</td>
+<td>→ QUAD_SE0[3]</td>
+<td>← QUAD_NE0[3]</td>
+</tr>
+
+<tr><td>QUAD_SE2[0]</td>
+<td>→ QUAD_SE1[0]</td>
+<td>← QUAD_NE1[0]</td>
+</tr>
+
+<tr><td>QUAD_SE2[1]</td>
+<td>→ QUAD_SE1[1]</td>
+<td>← QUAD_NE1[1]</td>
+</tr>
+
+<tr><td>QUAD_SE2[2]</td>
+<td>→ QUAD_SE1[2]</td>
+<td>← QUAD_NE1[2]</td>
+</tr>
+
+<tr><td>QUAD_SE2[3]</td>
+<td>→ QUAD_SE1[3]</td>
+<td>← QUAD_NE1[3]</td>
+</tr>
+
+<tr><td>QUAD_NW4_S0</td>
+<td>→ QUAD_NW4[0]</td>
+<td>← QUAD_SS4[3]</td>
+</tr>
+
+<tr><td>IMUX_LOGICIN20_S</td>
+<td>→ IMUX_LOGICIN20_BOUNCE</td>
+<td>← IMUX_LOGICIN21_BOUNCE</td>
+</tr>
+
+<tr><td>IMUX_LOGICIN36_S</td>
+<td>→ IMUX_LOGICIN36_BOUNCE</td>
+<td>← IMUX_LOGICIN28_BOUNCE</td>
+</tr>
+
+<tr><td>IMUX_LOGICIN44_S</td>
+<td>→ IMUX_LOGICIN44_BOUNCE</td>
+<td>← IMUX_LOGICIN52_BOUNCE</td>
+</tr>
+
+<tr><td>IMUX_LOGICIN62_S</td>
+<td>→ IMUX_LOGICIN62_BOUNCE</td>
+<td>← IMUX_LOGICIN60_BOUNCE</td>
+</tr>
+
+</tbody>
+
+</table>
+</div>
+
+<h2 id="connectors--cmt_prev"><a class="header" href="#connectors--cmt_prev">Connectors — CMT_PREV</a></h2>
+<div class="table-wrapper">
+<table>
+<caption>spartan6 wires</caption>
+<thead>
+<tr><th>Wire</th>
+<th>CMT_PREV</th>
+</tr>
+
+</thead>
+
+<tbody>
+<tr><td>CMT_CLKC_I[0]</td>
+<td>→ CMT_CLKC_O[0]</td>
+</tr>
+
+<tr><td>CMT_CLKC_I[1]</td>
+<td>→ CMT_CLKC_O[1]</td>
+</tr>
+
+<tr><td>CMT_CLKC_I[2]</td>
+<td>→ CMT_CLKC_O[2]</td>
+</tr>
+
+<tr><td>CMT_CLKC_I[3]</td>
+<td>→ CMT_CLKC_O[3]</td>
+</tr>
+
+<tr><td>CMT_CLKC_I[4]</td>
+<td>→ CMT_CLKC_O[4]</td>
+</tr>
+
+<tr><td>CMT_CLKC_I[5]</td>
+<td>→ CMT_CLKC_O[5]</td>
+</tr>
+
+<tr><td>CMT_CLKC_I[6]</td>
+<td>→ CMT_CLKC_O[6]</td>
+</tr>
+
+<tr><td>CMT_CLKC_I[7]</td>
+<td>→ CMT_CLKC_O[7]</td>
+</tr>
+
+<tr><td>CMT_CLKC_I[8]</td>
+<td>→ CMT_CLKC_O[8]</td>
+</tr>
+
+<tr><td>CMT_CLKC_I[9]</td>
+<td>→ CMT_CLKC_O[9]</td>
+</tr>
+
+<tr><td>CMT_CLKC_I[10]</td>
+<td>→ CMT_CLKC_O[10]</td>
+</tr>
+
+<tr><td>CMT_CLKC_I[11]</td>
+<td>→ CMT_CLKC_O[11]</td>
+</tr>
+
+<tr><td>CMT_CLKC_I[12]</td>
+<td>→ CMT_CLKC_O[12]</td>
+</tr>
+
+<tr><td>CMT_CLKC_I[13]</td>
+<td>→ CMT_CLKC_O[13]</td>
+</tr>
+
+<tr><td>CMT_CLKC_I[14]</td>
+<td>→ CMT_CLKC_O[14]</td>
+</tr>
+
+<tr><td>CMT_CLKC_I[15]</td>
+<td>→ CMT_CLKC_O[15]</td>
+</tr>
+
+</tbody>
+
+</table>
+</div>
+
+<h2 id="connectors--cmt_next"><a class="header" href="#connectors--cmt_next">Connectors — CMT_NEXT</a></h2>
+<div class="table-wrapper">
+<table>
+<caption>spartan6 wires</caption>
+<thead>
+<tr><th>Wire</th>
+<th>CMT_NEXT</th>
+</tr>
+
+</thead>
+
+<tbody>
+</tbody>
+
+</table>
+</div>
+
+<h2 id="connectors--cmt_s"><a class="header" href="#connectors--cmt_s">Connectors — CMT_S</a></h2>
+<div class="table-wrapper">
+<table>
+<caption>spartan6 wires</caption>
+<thead>
+<tr><th>Wire</th>
+<th>CMT_S</th>
+</tr>
+
+</thead>
+
+<tbody>
+</tbody>
+
+</table>
+</div>
+
+<h2 id="connectors--cmt_n"><a class="header" href="#connectors--cmt_n">Connectors — CMT_N</a></h2>
+<div class="table-wrapper">
+<table>
+<caption>spartan6 wires</caption>
+<thead>
+<tr><th>Wire</th>
+<th>CMT_N</th>
+</tr>
+
+</thead>
+
+<tbody>
+<tr><td>CMT_BUFPLL_V_CLKOUT_N[0]</td>
+<td>→ CMT_BUFPLL_V_CLKOUT_S[0]</td>
+</tr>
+
+<tr><td>CMT_BUFPLL_V_CLKOUT_N[1]</td>
+<td>→ CMT_BUFPLL_V_CLKOUT_S[1]</td>
+</tr>
+
+<tr><td>CMT_BUFPLL_V_CLKOUT_N[2]</td>
+<td>→ CMT_BUFPLL_V_CLKOUT_S[2]</td>
+</tr>
+
+<tr><td>CMT_BUFPLL_V_CLKOUT_N[3]</td>
+<td>→ CMT_BUFPLL_V_CLKOUT_S[3]</td>
+</tr>
+
+<tr><td>CMT_BUFPLL_V_CLKOUT_N[4]</td>
+<td>→ CMT_BUFPLL_V_CLKOUT_S[4]</td>
+</tr>
+
+<tr><td>CMT_BUFPLL_V_CLKOUT_N[5]</td>
+<td>→ CMT_BUFPLL_V_CLKOUT_S[5]</td>
+</tr>
+
+<tr><td>CMT_BUFPLL_V_LOCKED_N[0]</td>
+<td>→ CMT_BUFPLL_V_LOCKED_S[0]</td>
+</tr>
+
+<tr><td>CMT_BUFPLL_V_LOCKED_N[1]</td>
+<td>→ CMT_BUFPLL_V_LOCKED_S[1]</td>
+</tr>
+
+<tr><td>CMT_BUFPLL_V_LOCKED_N[2]</td>
+<td>→ CMT_BUFPLL_V_LOCKED_S[2]</td>
+</tr>
+
+</tbody>
+
+</table>
+</div>
+
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="../../spartan6/index.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="../../spartan6/interconnect/tiles-int.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="../../spartan6/index.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="../../spartan6/interconnect/tiles-int.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+
+        <script src="../../clipboard-1626706a.min.js"></script>
+        <script src="../../highlight-abc7f01d.js"></script>
+        <script src="../../book-a0b12cfe.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

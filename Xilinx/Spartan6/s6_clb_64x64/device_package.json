@@ -1,0 +1,252 @@
+{
+  "format_version": "1.0",
+  "name": "s6_clb_64x64",
+  "version": "0.1.0",
+  "description": "Spartan-6-like logic-only fabric, 64x64 core of SLICEM, SLICEL and SLICEX tiles, dummy timing",
+  "license": "Apache-2.0",
+  "openfpga": {
+    "min_version": "1.3.17",
+    "max_version": null
+  },
+  "timing_units": {
+    "time": "ps",
+    "capacitance": "fF",
+    "resistance": "ohm"
+  },
+  "device": {
+    "layout": "64x64",
+    "lut_size": 6,
+    "channel_width": 112,
+    "bitstream": true,
+    "tags": [
+      "tileable",
+      "frac_lut",
+      "carry_chain",
+      "lutram"
+    ]
+  },
+  "corners": {
+    "default": "tt_1p20v_25c_typ",
+    "analysis": [
+      "tt_1p20v_25c_typ",
+      "ss_1p14v_85c_cworst",
+      "ff_1p26v_0c_cbest"
+    ],
+    "list": [
+      {
+        "name": "tt_1p20v_25c_typ",
+        "process": "tt",
+        "voltage": 1.2,
+        "temperature": 25,
+        "rc": "typ"
+      },
+      {
+        "name": "ss_1p14v_85c_cworst",
+        "process": "ss",
+        "voltage": 1.14,
+        "temperature": 85,
+        "rc": "cworst"
+      },
+      {
+        "name": "ff_1p26v_0c_cbest",
+        "process": "ff",
+        "voltage": 1.26,
+        "temperature": 0,
+        "rc": "cbest"
+      }
+    ]
+  },
+  "files": [
+    {
+      "type": "vpr_arch",
+      "path": "arch/vpr_arch.xml"
+    },
+    {
+      "type": "x_cell_library",
+      "path": "arch/cell_library/verilog/dff.v",
+      "license": "MIT"
+    },
+    {
+      "type": "x_cell_library",
+      "path": "arch/cell_library/verilog/gpio.v",
+      "license": "MIT"
+    },
+    {
+      "type": "x_tech_model",
+      "path": "arch/tech/45nm.pm",
+      "license": "MIT"
+    },
+    {
+      "type": "x_cell_library",
+      "path": "arch/cell_library/verilog/s6_cell.v"
+    },
+    {
+      "type": "x_cell_library",
+      "path": "arch/cell_library/verilog/s6_logic.v"
+    },
+    {
+      "type": "x_cell_library",
+      "path": "arch/cell_library/verilog/s6_mlut.v"
+    },
+    {
+      "type": "openfpga_arch",
+      "path": "arch/openfpga_arch.xml"
+    },
+    {
+      "type": "simulation_setting",
+      "path": "arch/simulation_setting.xml",
+      "license": "MIT"
+    },
+    {
+      "type": "crr_sb_maps",
+      "path": "routing/sb_maps.yml"
+    },
+    {
+      "type": "crr_sb_template",
+      "path": "routing/templates/EMPTY.csv"
+    },
+    {
+      "type": "crr_sb_template",
+      "path": "routing/templates/clb.csv"
+    },
+    {
+      "type": "crr_sb_template",
+      "path": "routing/templates/clbm.csv"
+    },
+    {
+      "type": "crr_sb_template",
+      "path": "routing/templates/io.csv"
+    },
+    {
+      "type": "yosys_script",
+      "path": "synthesis/synth_script.ys"
+    },
+    {
+      "type": "yosys_cell_sim",
+      "path": "synthesis/techlib/cell_sim.v"
+    },
+    {
+      "type": "yosys_ff_map",
+      "path": "synthesis/techlib/ff_map.v"
+    },
+    {
+      "type": "timing_data",
+      "path": "corners/tt_1p20v_25c_typ/timing_data.json",
+      "corner": "tt_1p20v_25c_typ"
+    },
+    {
+      "type": "timing_data",
+      "path": "corners/ss_1p14v_85c_cworst/timing_data.json",
+      "corner": "ss_1p14v_85c_cworst"
+    },
+    {
+      "type": "timing_data",
+      "path": "corners/ff_1p26v_0c_cbest/timing_data.json",
+      "corner": "ff_1p26v_0c_cbest"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/counter8.v"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/carry.blif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/ff.blif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/ff_pair.blif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/gate_latch.blif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/latch.blif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/lut5x2.blif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/lut6.blif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/lutram.blif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/muxf7.blif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/muxf8.blif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/ram128.blif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/ram256.blif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/srl.blif"
+    },
+    {
+      "type": "x_reference_results",
+      "path": "reference/expected.json"
+    },
+    {
+      "type": "x_notice",
+      "path": "NOTICE"
+    }
+  ],
+  "flow_defaults": {
+    "vpr_options": {
+      "clock_modeling": "ideal",
+      "constant_net_method": "route",
+      "absorb_buffer_luts": "off",
+      "annotated_rr_graph": "on",
+      "remove_dangling_nodes": "off",
+      "skip_sync_clustering_and_routing_results": "on"
+    },
+    "bitstream": {
+      "link_options": [
+        "--sort_gsb_chan_node_in_edges"
+      ],
+      "fixups": [
+        "pb_pin_fixup",
+        "lut_truth_table_fixup"
+      ],
+      "fabric_options": [
+        "--compress_routing"
+      ]
+    }
+  },
+  "reference": {
+    "design": "reference/counter8.v",
+    "top": "counter8",
+    "expected": {
+      "bitstreams": {
+        "build_bitstream": "a33839c6bae5cbd927d5b25e8ac9b3adc6ee6a8b2a0ca55846caa3179532d610"
+      },
+      "channel_width": 112,
+      "critical_path_delay_ns": 1.76086,
+      "fmax_mhz": 567.903,
+      "wirelength": 87,
+      "netlist_blocks": {
+        "io": 12,
+        "clb": 2,
+        "clbm": 0
+      }
+    }
+  }
+}

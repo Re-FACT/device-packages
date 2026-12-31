@@ -1,0 +1,6 @@
+<openfpga_bitstream_setting>
+  <pb_type name="ramb16[ramb16].prim" source="eblif" content=".param MODE" is_mode_select_bitstream="true" bitstream_offset="0"/>
+  <pb_type name="ramb16[ramb8].lower" source="eblif" content=".param MODE" is_mode_select_bitstream="true" bitstream_offset="13"/>
+  <pb_type name="ramb16[ramb8].upper" source="eblif" content=".param MODE" is_mode_select_bitstream="true" bitstream_offset="25"/>
+  <pb_type name="dsp48a1.prim" source="eblif" content=".param MODE" is_mode_select_bitstream="true" bitstream_offset="0"/>
+</openfpga_bitstream_setting>

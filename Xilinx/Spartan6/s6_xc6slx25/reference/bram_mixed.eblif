@@ -1,0 +1,9 @@
+.model bram_mixed
+.inputs clk wad0 wad1 wad2 sub0 sub1 sub2 rad0 rad1 rad2 wen we d0 d1 d2 d3 d4 d5 d6 d7 d8 d9 d10 d11 d12 d13 d14 d15 d16 d17 d18 d19 d20 d21 d22 d23 d24 d25 d26 d27 d28 d29 d30 d31 p0 p1 p2 p3
+.outputs q0 q1 q2 q3
+.names gnd
+.names vcc
+1
+.subckt RAMB16 clk=clk ena=wen wea[0]=we wea[1]=we wea[2]=we wea[3]=we rsta=gnd regcea=vcc addra[0]=gnd addra[1]=gnd addra[2]=gnd addra[3]=gnd addra[4]=gnd addra[5]=wad0 addra[6]=wad1 addra[7]=wad2 addra[8]=gnd addra[9]=gnd addra[10]=gnd addra[11]=gnd addra[12]=gnd addra[13]=gnd dia[0]=d0 dia[1]=d1 dia[2]=d2 dia[3]=d3 dia[4]=d4 dia[5]=d5 dia[6]=d6 dia[7]=d7 dia[8]=d8 dia[9]=d9 dia[10]=d10 dia[11]=d11 dia[12]=d12 dia[13]=d13 dia[14]=d14 dia[15]=d15 dia[16]=d16 dia[17]=d17 dia[18]=d18 dia[19]=d19 dia[20]=d20 dia[21]=d21 dia[22]=d22 dia[23]=d23 dia[24]=d24 dia[25]=d25 dia[26]=d26 dia[27]=d27 dia[28]=d28 dia[29]=d29 dia[30]=d30 dia[31]=d31 dipa[0]=p0 dipa[1]=p1 dipa[2]=p2 dipa[3]=p3 enb=vcc web[0]=gnd web[1]=gnd web[2]=gnd web[3]=gnd rstb=gnd regceb=vcc addrb[0]=gnd addrb[1]=gnd addrb[2]=sub0 addrb[3]=sub1 addrb[4]=sub2 addrb[5]=rad0 addrb[6]=rad1 addrb[7]=rad2 addrb[8]=gnd addrb[9]=gnd addrb[10]=gnd addrb[11]=gnd addrb[12]=gnd addrb[13]=gnd dib[0]=gnd dib[1]=gnd dib[2]=gnd dib[3]=gnd dib[4]=gnd dib[5]=gnd dib[6]=gnd dib[7]=gnd dib[8]=gnd dib[9]=gnd dib[10]=gnd dib[11]=gnd dib[12]=gnd dib[13]=gnd dib[14]=gnd dib[15]=gnd dib[16]=gnd dib[17]=gnd dib[18]=gnd dib[19]=gnd dib[20]=gnd dib[21]=gnd dib[22]=gnd dib[23]=gnd dib[24]=gnd dib[25]=gnd dib[26]=gnd dib[27]=gnd dib[28]=gnd dib[29]=gnd dib[30]=gnd dib[31]=gnd dipb[0]=gnd dipb[1]=gnd dipb[2]=gnd dipb[3]=gnd dob[0]=q0 dob[1]=q1 dob[2]=q2 dob[3]=q3
+.param MODE 101010000000
+.end

@@ -1,0 +1,21 @@
+# Logic only: LUT6 and the FD*/LD* primitives. Arithmetic and wide functions stay
+# in LUTs; CARRY1, MUXF7/8 and the LUT RAM/SRL primitives are used only if the
+# design instantiates them.
+read_verilog ${READ_VERILOG_OPTIONS} ${VERILOG_FILES}
+read_verilog -lib ${YOSYS_CELL_SIM_VERILOG}
+hierarchy -check -top ${TOP_MODULE}
+${CONSTRAINT_SYNTHESIS}
+synth -top ${TOP_MODULE} -flatten -run begin:fine
+memory_map
+opt -full
+techmap
+opt -fast
+dfflegalize -cell $_DFF_?_ 01 -cell $_DFFE_?P_ 01 -cell $_SDFF_?P?_ r -cell $_SDFFE_?P?P_ r -cell $_DFF_?P?_ r -cell $_DFFE_?P?P_ r -cell $_DLATCH_?_ 01 -cell $_DLATCH_?P?_ r
+techmap -map ${YOSYS_FF_MAP_VERILOG}
+opt -fast
+abc -lut ${LUT_SIZE}
+opt_clean
+splitnets -ports -format __
+opt_clean -purge
+check -assert
+write_blif ${OUTPUT_BLIF}

@@ -1,0 +1,35 @@
+# Latches: gate active high and low, gate enable, clear and preset.
+.model latch
+.inputs clk d0 d1 d2 d3 d4 ce rs
+.outputs q0 q1 q2 q3 q4
+.subckt LD d=d0 clk=clk q=q0
+.subckt LD_1 d=d1 clk=clk q=q1
+.subckt LDE d=d2 clk=clk ce=ce q=q2
+.subckt LDCE d=d3 clk=clk ce=ce sr=rs q=q3
+.subckt LDPE d=d4 clk=clk ce=ce sr=rs q=q4
+.end
+.model LD
+.inputs d clk
+.outputs q
+.blackbox
+.end
+.model LD_1
+.inputs d clk
+.outputs q
+.blackbox
+.end
+.model LDE
+.inputs d clk ce
+.outputs q
+.blackbox
+.end
+.model LDCE
+.inputs d clk ce sr
+.outputs q
+.blackbox
+.end
+.model LDPE
+.inputs d clk ce sr
+.outputs q
+.blackbox
+.end

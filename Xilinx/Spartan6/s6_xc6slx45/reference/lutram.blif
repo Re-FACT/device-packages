@@ -1,0 +1,25 @@
+# Distributed RAM: a 64 x 2 memory of two RAM64X1 and a 32 x 2 RAM32X2, with
+# separate read and write addresses.
+.model lutram
+.inputs clk a0 a1 a2 a3 a4 a5 w0 w1 w2 w3 w4 w5 d0 d1 we
+.outputs q0 q1 p0 p1 r0
+.subckt RAM64X1 a[0]=a0 a[1]=a1 a[2]=a2 a[3]=a3 a[4]=a4 a[5]=a5 wa[0]=w0 wa[1]=w1 wa[2]=w2 wa[3]=w3 wa[4]=w4 wa[5]=w5 d=d0 we=we clk=clk o=q0
+.subckt RAM64X1 a[0]=a0 a[1]=a1 a[2]=a2 a[3]=a3 a[4]=a4 a[5]=a5 wa[0]=w0 wa[1]=w1 wa[2]=w2 wa[3]=w3 wa[4]=w4 wa[5]=w5 d=d1 we=we clk=clk o=q1
+.subckt RAM32X2 a[0]=a0 a[1]=a1 a[2]=a2 a[3]=a3 a[4]=a4 wa[0]=w0 wa[1]=w1 wa[2]=w2 wa[3]=w3 wa[4]=w4 d1=d0 d2=d1 we=we clk=clk o1=p0 o2=p1
+.subckt FD d=q0 clk=clk q=r0
+.end
+.model FD
+.inputs d clk
+.outputs q
+.blackbox
+.end
+.model RAM64X1
+.inputs a[0] a[1] a[2] a[3] a[4] a[5] wa[0] wa[1] wa[2] wa[3] wa[4] wa[5] d we clk
+.outputs o
+.blackbox
+.end
+.model RAM32X2
+.inputs a[0] a[1] a[2] a[3] a[4] wa[0] wa[1] wa[2] wa[3] wa[4] d1 d2 we clk
+.outputs o1 o2
+.blackbox
+.end
