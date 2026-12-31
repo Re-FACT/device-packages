@@ -309,12 +309,16 @@ def cascade_directs(block):
             yield f"{name}_rest", source_out, source_in, f"{width - 1}:1"
 
 
-def layout(columns, rows):
+def layout(columns, rows, holes=()):
+    """holes: (first column, last column, first row, last row) of areas with routing only,
+    counted from 0 inside the I/O ring."""
     width, height = len(columns) + 4, rows + 4
     ring = "".join(f'<single type="EMPTY" x="{x}" y="{y}" priority="110"/>'
                    for x in (1, width - 2) for y in (1, height - 2))
     regions = "".join(f'<region type="{TILES[kind]}" startx="{x}" endx="{x}" starty="2" endy="{rows + 1}" priority="10"/>'
                       for x, kind in enumerate(columns, 2))
+    regions += "".join(f'<region type="EMPTY" startx="{x0 + 2}" endx="{x1 + 2}" starty="{y0 + 2}" endy="{y1 + 2}" '
+                       'priority="20"/>' for x0, x1, y0, y1 in holes)
     return (f'<fixed_layout name="t" width="{width}" height="{height}">'
             f'<row type="io" starty="1" priority="100"/><row type="io" starty="{height - 2}" priority="100"/>'
             f'<col type="io" startx="1" priority="100"/><col type="io" startx="{width - 2}" priority="100"/>'
@@ -342,11 +346,13 @@ def vpr_arch(text, columns, rows, blocks):
 # ---------------------------------------------------------------------------
 # routing
 
-def switch_block_map(columns, rows):
+def switch_block_map(columns, rows, holes=()):
+    """The first line that matches a switch block counts."""
     width, height = len(columns) + 4, rows + 4
     lines = ["SB_0__*_: null", f"SB_{width - 1}__*_: null", "SB_*__0_: null", f"SB_*__{height - 1}_: null"]
     lines += [f"SB_{x}__{y}_: EMPTY.csv" for x in (1, width - 2) for y in (1, height - 2)]
     lines += ["SB_1__*_: io.csv", f"SB_{width - 2}__*_: io.csv", "SB_*__1_: io.csv", f"SB_*__{height - 2}_: io.csv"]
+    lines += [f"SB_{x + 2}__[{y0 + 2}:{y1 + 2}:1]_: EMPTY.csv" for x0, x1, y0, y1 in holes for x in range(x0, x1 + 1)]
     for x, kind in enumerate(columns, 2):
         if TILES[kind] in MODE_BITS:
             lines += [f"SB_{x}__[{2 + row}:{rows + 1}:{HEIGHT}]_: {TILES[kind]}_{row}.csv" for row in range(HEIGHT)]
