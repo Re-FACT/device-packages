@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Check the Spartan-7 fabric by simulation. Needs xrun or iverilog.
 
-    check.py <OpenFPGA tree with build/> <empty work directory> [--only <name>] [--synth]
+    check.py <OpenFPGA tree with build/> <empty work directory> [<name>...] [--synth]
 
   cell   s7_cell.v against a behavioural model of each storage primitive
   seq    a design with every storage primitive, on a programmed fabric
   <name> each slice netlist of docs/spartan6/spartan6_routing/references, on a
          programmed fabric against its Verilog model
+  <name> each block RAM and DSP netlist of references/, likewise; without a fabric
+         they are checked by check_references.py
   <name>.v  each design that holds no primitive, synthesized with the script of the
          package, on a programmed fabric against its source
 Every fabric check is repeated with a broken model, which it has to notice.
@@ -14,11 +16,15 @@ Every fabric check is repeated with a broken model, which it has to notice.
 """
 import collections
 import concurrent.futures
+import fcntl
 import importlib.util
+import itertools
 import os
 import re
 import subprocess
 import sys
+import tempfile
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -26,12 +32,18 @@ spec = importlib.util.spec_from_file_location("s7_generate", HERE / "generate.py
 s7 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(s7)
 references = s7.load(s7.SPARTAN6 / "check_references.py")
+# the same check on the block RAM and DSP netlists
+hard = s7.load(s7.SPARTAN6 / "check_references.py")
+hard.DESIGNS, hard.NETLISTS = s7.load(HERE / "check_references.py").DESIGNS, HERE / "references"
 
 synthesis = s7.load(s7.SPARTAN6 / "check_synth_package.py")
 PACKAGE = HERE.parents[2] / "Xilinx/Spartan7/s7_xc7s15"
 
-COLUMNS, ROWS = "LMBDML", 6
-FF_COLUMNS = "LMLMBMLMLM"       # seq needs room for its many control sets
+JOBS = 12       # each needs 2 GB; the simulations among them wait for a license
+COLUMNS, ROWS = "LMBDML", 5       # a site of block RAM and one of DSP
+TALL = 10                       # for two sites, and for the pads of a wide netlist
+PADS = 150
+FF_COLUMNS = "LMLMMLMLM"        # seq needs room for its many control sets
 NETLISTS = [name for name in references.DESIGNS if references.netlist(name).suffix == ".blif"]
 
 # design -> as in check_synth_package.py
@@ -44,8 +56,32 @@ synthesis.DESIGNS.update(OWN)
 DESIGNS = ["slice_logic", "lutram", "lutram_deep", "srl", *OWN]
 
 
+def with_license(simulate):
+    """Few simulations at a time, over all the processes of this script, and patience when
+    other users hold the licenses."""
+    def run(*arguments):
+        for attempt in range(20):
+            for slot in itertools.cycle(range(references.LICENSES)):
+                with open(Path(tempfile.gettempdir()) / f"s7_check_{os.getuid()}_{slot}", "w") as lock:
+                    try:
+                        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    except BlockingIOError:
+                        time.sleep(0.5)
+                        continue
+                    try:
+                        return simulate(*arguments)
+                    except subprocess.CalledProcessError as error:
+                        if "NOLICN" not in (error.stdout or ""):
+                            raise
+                break
+            time.sleep(15)
+        raise RuntimeError("no simulator license")
+    return run
+
+
 def sequential():
     seq = s7.load(s7.SPARTAN6 / "check_seq.py")
+    seq.simulate = with_license(seq.simulate)
     seq.g, seq.PRIMITIVES, seq.PREFIX, seq.CELL = s7.g, s7.slices.PRIMITIVES, "s7", HERE / "s7_cell.v"
     return seq
 
@@ -60,9 +96,12 @@ def check(name, openfpga, work, synth_only=False):
     if name.endswith(".v"):
         check_design(name[:-2], openfpga, work, seq, synth_only)
         return
-    s7.generate(openfpga, work, *((FF_COLUMNS, 8) if name == "seq" else (COLUMNS, ROWS)), quiet=True)
+    columns, rows = (FF_COLUMNS, 8) if name == "seq" else (COLUMNS, ROWS)
+    if name in hard.DESIGNS and (sum(map(len, hard.ports(name))) > PADS or hard.DESIGNS[name][0].get("dsp48e1", 1) > 1):
+        rows = TALL
+    s7.generate(openfpga, work, columns, rows, quiet=True)
     if name != "seq":
-        references.check_netlist(name, openfpga, seq)
+        (hard if name in hard.DESIGNS else references).check_netlist(name, openfpga, seq)
         return
     inputs, outputs = seq.make_design()
     seq.run_openfpga(openfpga)
@@ -104,8 +143,9 @@ def main(argv):
         done = subprocess.run([sys.executable, "-B", __file__, *argv, "--only", name] + ["--synth"] * synth_only, capture_output=True, text=True)
         return done.returncode, done.stdout + done.stderr
 
-    names, failed = ([] if synth_only else ["cell", "seq", *NETLISTS]) + [f"{d}.v" for d in DESIGNS], []
-    with concurrent.futures.ThreadPoolExecutor(references.LICENSES) as pool:
+    names = argv[2:] or ([] if synth_only else ["cell", "seq", *NETLISTS, *hard.DESIGNS]) + [f"{d}.v" for d in DESIGNS]
+    argv, failed = argv[:2], []
+    with concurrent.futures.ThreadPoolExecutor(JOBS) as pool:
         for name, (code, text) in zip(names, pool.map(one, names)):
             print(f"{name}: {'ok' if not code else 'FAILED'}", flush=True)
             failed += [name] if code else []

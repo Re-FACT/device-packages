@@ -31,5 +31,9 @@
   "lutram_setup_T": 82.5,
   "lutram_read_T": 325.0,
   "srl_read_T": 325.0,
-  "srl_cascade_clk_to_q_T": 155.0
+  "srl_cascade_clk_to_q_T": 155.0,
+  "ramb36_setup_T": 125.0,
+  "ramb36_clk_to_q_T": 1250.0,
+  "dsp48e1_setup_T": 125.0,
+  "dsp48e1_clk_to_q_T": 1250.0
 }

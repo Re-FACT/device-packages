@@ -20,8 +20,8 @@ This is the Spartan-6 generator (docs/spartan6/spartan6_routing) with the data o
     or only the horizontal wires use are there in both, undriven in the other.
   - only the end of a wire is a source of a mux, never a tap on the way.
 
-The long lines (LH, LV, LVB) are not modelled. Columns B and D (block RAM, DSP)
-are empty for now: the wires and their switch boxes are there, the blocks are not.
+The long lines (LH, LV, LVB) are not modelled. Columns B and D (block RAM, DSP) are
+in blocks.py; with them the rows have to be a multiple of 5.
 """
 import argparse
 import collections
@@ -42,6 +42,7 @@ def load(path):
 
 
 database = load(HERE / "database.py")
+blocks = load(HERE / "blocks.py")
 g = load(SPARTAN6 / "generate.py")
 hard = load(SPARTAN6 / "hard.py")
 slices = g.slices
@@ -60,7 +61,8 @@ g.LANES = {1: 32, 2: 4, 4: 8, 6: 4}
 g.WIDTH = WIDTH = sum(2 * length * lanes for length, lanes in g.LANES.items())
 g.CHAINS = 2
 
-hard.TILES = {"M": "clbm", "L": "clb", "B": "EMPTY", "D": "EMPTY"}
+hard.g = g
+blocks.setup(hard)
 
 # slices of a tile by SLICE number: (pb_type, index)
 PLACES = {False: (("slicel", 0), ("slicel", 1)), True: (("slicem", 0), ("slicel", 0))}
@@ -242,6 +244,7 @@ def tile_architecture(base, memory, rows):
 def generate(openfpga, out, columns, rows, quiet=False):
     """Write the fabric with these column types into out and return the two models."""
     assert set(columns) <= set(hard.TILES) and {"M", "L"} <= set(columns), columns
+    assert not set(columns) & set("BD") or rows % blocks.HEIGHT == 0, rows
     check_steps()
     out, flow = Path(out), Path(openfpga) / "openfpga_flow"
     (out / "tpl").mkdir(parents=True, exist_ok=True)
@@ -286,6 +289,11 @@ def generate(openfpga, out, columns, rows, quiet=False):
     fabric = g.sub_once("</direct_connection>", "".join(
         f'<direct name="{name}" circuit_model_name="direct_interc"/>' for name, _ in g.carry_directs("clbm", "carrym"))
         + "</direct_connection>", fabric)
+    # an unused mux gives the inverse of its constant input: 1, as in the hardware
+    assert fabric.count('const_input_val="1"') == 3
+    fabric = fabric.replace('const_input_val="1"', 'const_input_val="0"')
+    configure(False)
+    arch, fabric = blocks.add(hard, slices.direct, database, model, database.muxes(), out, columns, arch, fabric)
     (out / "arch.xml").write_text(rename(arch))
     (out / "openfpga.xml").write_text(rename(fabric))
 

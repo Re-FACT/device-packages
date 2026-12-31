@@ -2,7 +2,7 @@
   "format_version": "1.0",
   "name": "s7_xc7s15",
   "version": "0.1.0",
-  "description": "Fabric with the CLBs, routing and floorplan of an XC7S15; no block RAM or DSP yet, dummy timing",
+  "description": "Spartan-7-like fabric with the columns of an XC7S15: logic, block RAM and DSP, dummy timing",
   "license": "Apache-2.0",
   "openfpga": {
     "min_version": "1.3.17",
@@ -22,7 +22,9 @@
       "tileable",
       "frac_lut",
       "carry_chain",
-      "lutram"
+      "lutram",
+      "bram",
+      "dsp"
     ]
   },
   "corners": {
@@ -82,6 +84,10 @@
     },
     {
       "type": "x_cell_library",
+      "path": "arch/cell_library/verilog/s7_dsp48e1_block.v"
+    },
+    {
+      "type": "x_cell_library",
       "path": "arch/cell_library/verilog/s7_logic.v"
     },
     {
@@ -89,8 +95,16 @@
       "path": "arch/cell_library/verilog/s7_mlut.v"
     },
     {
+      "type": "x_cell_library",
+      "path": "arch/cell_library/verilog/s7_ramb36_block.v"
+    },
+    {
       "type": "openfpga_arch",
       "path": "arch/openfpga_arch.xml"
+    },
+    {
+      "type": "bitstream_setting",
+      "path": "arch/bitstream_setting.xml"
     },
     {
       "type": "simulation_setting",
@@ -115,7 +129,47 @@
     },
     {
       "type": "crr_sb_template",
+      "path": "routing/templates/dsp48e1_0.csv"
+    },
+    {
+      "type": "crr_sb_template",
+      "path": "routing/templates/dsp48e1_1.csv"
+    },
+    {
+      "type": "crr_sb_template",
+      "path": "routing/templates/dsp48e1_2.csv"
+    },
+    {
+      "type": "crr_sb_template",
+      "path": "routing/templates/dsp48e1_3.csv"
+    },
+    {
+      "type": "crr_sb_template",
+      "path": "routing/templates/dsp48e1_4.csv"
+    },
+    {
+      "type": "crr_sb_template",
       "path": "routing/templates/io.csv"
+    },
+    {
+      "type": "crr_sb_template",
+      "path": "routing/templates/ramb36_0.csv"
+    },
+    {
+      "type": "crr_sb_template",
+      "path": "routing/templates/ramb36_1.csv"
+    },
+    {
+      "type": "crr_sb_template",
+      "path": "routing/templates/ramb36_2.csv"
+    },
+    {
+      "type": "crr_sb_template",
+      "path": "routing/templates/ramb36_3.csv"
+    },
+    {
+      "type": "crr_sb_template",
+      "path": "routing/templates/ramb36_4.csv"
     },
     {
       "type": "yosys_script",
@@ -213,12 +267,104 @@
       "path": "reference/srl.blif"
     },
     {
-      "type": "x_notice",
-      "path": "NOTICE"
+      "type": "reference_design",
+      "path": "reference/dsp_cascade.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/dsp_logic.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/dsp_mac.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/dsp_mult.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/dsp_pattern.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/dsp_pipeline.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/dsp_preadd.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/dsp_simd.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/dsp_wide.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/ram18_pair.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/ram18_x1.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/ram18_x9_x36.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/ram36_x1.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/ram36_x18.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/ram36_x2.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/ram36_x36.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/ram36_x4.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/ram36_x72.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/ram36_x72_x18.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/ram36_x9.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/ram_mixed.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/ram_no_change.eblif"
+    },
+    {
+      "type": "reference_design",
+      "path": "reference/ram_outreg.eblif"
     },
     {
       "type": "x_reference_results",
       "path": "reference/expected.json"
+    },
+    {
+      "type": "x_notice",
+      "path": "NOTICE"
     }
   ],
   "flow_defaults": {
@@ -228,6 +374,7 @@
       "absorb_buffer_luts": "off",
       "annotated_rr_graph": "on",
       "remove_dangling_nodes": "off",
+      "circuit_format": "eblif",
       "skip_sync_clustering_and_routing_results": "on"
     },
     "bitstream": {
@@ -248,16 +395,18 @@
     "top": "counter8",
     "expected": {
       "bitstreams": {
-        "build_bitstream": "82ef40eeded3ac44c9794b972d649833853a83c783d38d36210187db104b7d1d"
+        "build_bitstream": "922a864926926a90df998ed6cf682656b7624236552f6b969b2cf0b2217432bc"
       },
       "channel_width": 192,
       "critical_path_delay_ns": 1.72167,
       "fmax_mhz": 580.83,
-      "wirelength": 109,
+      "wirelength": 106,
       "netlist_blocks": {
         "io": 12,
         "clb": 3,
-        "clbm": 0
+        "clbm": 0,
+        "ramb36": 0,
+        "dsp48e1": 0
       }
     }
   }

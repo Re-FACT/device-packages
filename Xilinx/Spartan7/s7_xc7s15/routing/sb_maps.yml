@@ -25,10 +25,18 @@ SB_MAPS:
   SB_13__*_: clbm.csv
   SB_14__*_: clbm.csv
   SB_15__*_: clbm.csv
-  SB_16__*_: EMPTY.csv
+  SB_16__[2:51:5]_: dsp48e1_0.csv
+  SB_16__[3:51:5]_: dsp48e1_1.csv
+  SB_16__[4:51:5]_: dsp48e1_2.csv
+  SB_16__[5:51:5]_: dsp48e1_3.csv
+  SB_16__[6:51:5]_: dsp48e1_4.csv
   SB_17__*_: clbm.csv
   SB_18__*_: clbm.csv
-  SB_19__*_: EMPTY.csv
+  SB_19__[2:51:5]_: ramb36_0.csv
+  SB_19__[3:51:5]_: ramb36_1.csv
+  SB_19__[4:51:5]_: ramb36_2.csv
+  SB_19__[5:51:5]_: ramb36_3.csv
+  SB_19__[6:51:5]_: ramb36_4.csv
   SB_20__*_: clb.csv
   SB_21__*_: clbm.csv
   SB_22__*_: clb.csv

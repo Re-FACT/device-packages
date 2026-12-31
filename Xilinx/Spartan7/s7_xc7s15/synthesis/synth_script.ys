@@ -1,5 +1,6 @@
 # Synthesis for s7_xc7s15: LUT6, flip-flops and latches, CARRY1, MUXF7/8,
-# RAM64X1/32X2/128X1/256X1 and SRL32. No block RAM or DSP yet.
+# RAM64X1/32X2/128X1/256X1 and SRL32. RAMB36, RAMB18 and
+# DSP48E1 are not inferred yet: instantiate them.
 read_verilog ${READ_VERILOG_OPTIONS} ${VERILOG_FILES}
 read_verilog -lib ${YOSYS_CELL_SIM_VERILOG}
 hierarchy -check -top ${TOP_MODULE}

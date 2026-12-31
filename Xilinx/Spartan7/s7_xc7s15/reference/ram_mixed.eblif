@@ -1,0 +1,11 @@
+.model ram_mixed
+.inputs clk wad0 wad1 wad2 sub0 sub1 sub2 rad0 rad1 rad2 wen we d0 d1 d2 d3 d4 d5 d6 d7 d8 d9 d10 d11 d12 d13 d14 d15 d16 d17 d18 d19 d20 d21 d22 d23 d24 d25 d26 d27 d28 d29 d30 d31
+.outputs q0 q1 q2 q3
+.names gnd
+.names vcc
+1
+.names  zero
+
+.subckt RAMB36 clk=clk ena=wen enb=zero wea[0]=we wea[1]=we wea[2]=we wea[3]=we web[0]=zero web[1]=zero web[2]=zero web[3]=zero web[4]=zero web[5]=zero web[6]=zero web[7]=zero dia0[0]=d0 dia0[1]=d2 dia0[2]=d4 dia0[3]=d6 dia0[4]=d8 dia0[5]=d10 dia0[6]=d12 dia0[7]=d14 dia0[8]=d16 dia0[9]=d18 dia0[10]=d20 dia0[11]=d22 dia0[12]=d24 dia0[13]=d26 dia0[14]=d28 dia0[15]=d30 dia1[0]=d1 dia1[1]=d3 dia1[2]=d5 dia1[3]=d7 dia1[4]=d9 dia1[5]=d11 dia1[6]=d13 dia1[7]=d15 dia1[8]=d17 dia1[9]=d19 dia1[10]=d21 dia1[11]=d23 dia1[12]=d25 dia1[13]=d27 dia1[14]=d29 dia1[15]=d31 addra[5]=wad0 addra[6]=wad1 addra[7]=wad2 addrb[2]=sub0 addrb[3]=sub1 addrb[4]=sub2 addrb[5]=rad0 addrb[6]=rad1 addrb[7]=rad2 dob0[0]=q0 dob0[1]=q2 dob1[0]=q1 dob1[1]=q3
+.param MODE 10110101001000000000011111
+.end

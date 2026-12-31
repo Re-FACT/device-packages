@@ -1,13 +1,13 @@
 # Spartan-7 modelling
 
-A model of the Spartan-7 CLB, switch box and floorplan for VPR and OpenFPGA,
+A model of the Spartan-7 CLB, block RAM, DSP, switch box and floorplan for VPR and OpenFPGA,
 starting with the XC7S15. It is built on the generator of the
 [Spartan-6 model](../spartan6/spartan6-routing.md), which explains the method:
 one switch block template per tile type, block input muxes split into two tile
 pins and a mux in the cluster, diagonal wires as bends of 0 ps.
 
-Status: CLBs, routing and synthesis of logic. Block RAM and DSP are next; their
-columns are already in place, with routing only.
+Status: CLBs, routing, synthesis of logic, block RAM and DSP. Block RAM and DSP have
+to be instantiated; synthesis does not infer them yet.
 
 ## Sources
 
@@ -35,8 +35,8 @@ L is CLBLL (two SLICEL), M is CLBLM (SLICEM and SLICEL), B block RAM, D DSP.
 | CLBs | 1000 | 1000 |
 | LUT6 | 8000 | 8000 |
 | LUT6 usable as RAM | 2400 | 2400 |
-| 36 Kb block RAM sites | 10, empty | 10 |
-| DSP48E1 | 20, empty | 20 |
+| 36 Kb block RAM sites | 10 | 10 |
+| DSP48E1 | 20 | 20 |
 
 The database lists 26 CLB columns, 1300 CLBs. The part has 1000: the configuration
 block covers the six CLBLL columns to the left of its own column. The database
@@ -120,6 +120,65 @@ are full (500 of them fit). Both chains of a tile are in the fabric. Another nam
 for the pattern in CLBLM would not help, since a chain is tied to one pattern before
 packing. It takes a change in VPR.
 
+## Unused inputs
+
+An unused routing mux gives the inverse of its constant input. The generator sets that
+constant to 0, so **an open input reads 1**, as in the hardware. The Spartan-6 model
+keeps the constant of the OpenFPGA sample, 1, so an open input there reads 0; its
+netlists drive every input of a hard block.
+
+## Block RAM
+
+A site is one `RAMB36` or two `RAMB18`, five rows tall, with one switch block template
+for each row. [blocks.py](spartan7_routing/blocks.py) has the pins and
+[s7_bram.v](spartan7_routing/s7_bram.v) the circuit with its 79 configuration bits: 26
+for each of the three RAMs, and one that splits the site.
+
+The pins come from the database (tile class `BRAM`). A `RAMB36` has its even data bits
+on the pins of the lower half and the odd ones on those of the upper. OpenFPGA maps a
+port onto a range of pins, so the primitive has two ports for each word: `dia0` holds
+the even bits and `dia1` the odd ones.
+
+Assumed, because the database does not say it:
+
+- A `RAMB36` takes address, enables and resets from the pins of the lower half. Vivado
+  drives both halves.
+- The write enables of a `RAMB18` are on WEA0 and WEA1, and WEBWE0 to WEBWE3, of its half.
+
+Not modelled: initial contents, INIT and SRVAL other than 0, FIFO, ECC, the 64K cascade
+and separate clocks. A read of a word that the other port writes at the same edge gives
+the old word; the hardware does not define that in every mode.
+
+A port that only reads still needs a 0 on its write enables, also the read port of a
+simple dual port RAM: they have no inversion, and open they read 1.
+
+## DSP48E1
+
+A tile is two slices, five rows tall. [s7_dsp48e1.v](spartan7_routing/s7_dsp48e1.v) is
+one slice with 139 configuration bits, 96 of them for PATTERN and MASK. It has the
+pre-adder, multiplier, ALU with SIMD and logic functions, pattern detector, all the
+pipeline registers and all five cascades.
+
+The cascades run from slice 0 to slice 1 inside the tile and from slice 1 to slice 0 of
+the tile above. Bit 0 of the A, B and P cascades has a pack pattern each, so VPR packs
+and places connected slices as a chain. The netlist `dsp_cascade` is one of three slices:
+it takes both slices of a tile and slice 0 of the tile above.
+
+CARRYOUT bits that UG479 calls invalid in a mode are not masked.
+
+## Checks of the blocks
+
+| Check | What | Result |
+|---|---|---|
+| `check_vendor.py` | the cells against the Xilinx UNISIM models, random configurations and inputs | 40 RAMB36, 48 RAMB18 and 96 DSP48E1 configurations agree |
+| `check_references.py` | 23 netlists on the cells against check models written from their purpose | all agree |
+| `check.py` | the same netlists on a programmed fabric | all agree, with 1,500 half cycles of random inputs |
+
+`check_vendor.py` needs `RAMB36E1.v`, `RAMB18E1.v`, `DSP48E1.v` and `glbl.v` of the
+[UNISIM library](https://github.com/Xilinx/XilinxUnisimLibrary) (Apache-2.0), which are
+not kept here. The checks of the netlists are repeated with a broken check model, which
+they have to notice.
+
 ## Scripts
 
 In [spartan7_routing](spartan7_routing). They load the Spartan-6 modules and change
@@ -129,20 +188,22 @@ Spartan-6 packages with `new_device.py --no-build`, which must leave them as the
 ```bash
 python3 database.py                                          # the parts
 python3 generate.py <OpenFPGA tree> <directory> --part xc7s15
+python3 make_references.py                                   # block RAM and DSP netlists
+python3 check_references.py <work directory>                 # the netlists on the cells
+python3 check_vendor.py <vendor directory> <work directory>  # the cells against UNISIM
 python3 check.py <OpenFPGA tree> <empty work directory>      # simulation
 python3 make_package.py xc7s15 --openfpga <OpenFPGA tree>    # the package
 ```
 
-With `--references` it also takes the 13 slice netlists to a bitstream on the full-size
-part; all pass for the XC7S15 and `reference/expected.json` has the results.
+With `--references` it also takes the 13 slice netlists and the 23 of the block RAM and
+DSP to a bitstream on the full-size part; all pass for the XC7S15 and `reference/expected.json` has the results.
 
 `make_package.py` needs `weft` on `PYTHONPATH`, as `new_device.py` does.
 
 ## Next steps
 
-1. Block RAM: a 5-row site with one RAMB36 or two RAMB18. The pins are in the
-   database (tile class `BRAM`).
-2. DSP48E1: two slices per 5-row site, with the cascades up the column.
+1. Inference of block RAM and DSP in synthesis.
+2. Initial contents of block RAM.
 3. Long lines.
 4. Delays from prjxray in place of the dummy values.
 5. XC7S25 and XC7S50: a grid with the hole of the configuration block, and the

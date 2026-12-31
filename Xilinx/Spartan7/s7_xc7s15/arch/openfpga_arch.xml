@@ -105,7 +105,7 @@
       <wire_param model_type="pi" R="0" C="0" num_level="1"/>
     </circuit_model>
     <circuit_model type="mux" name="mux_2level" prefix="mux_2level" dump_structural_verilog="true">
-      <design_technology type="cmos" structure="multi_level" num_level="2" add_const_input="true" const_input_val="1"/>
+      <design_technology type="cmos" structure="multi_level" num_level="2" add_const_input="true" const_input_val="0"/>
       <input_buffer exist="true" circuit_model_name="INVTX1"/>
       <output_buffer exist="true" circuit_model_name="INVTX1"/>
       <pass_gate_logic circuit_model_name="TGATE"/>
@@ -114,7 +114,7 @@
       <port type="sram" prefix="sram" size="1"/>
     </circuit_model>
     <circuit_model type="mux" name="mux_2level_tapbuf" prefix="mux_2level_tapbuf" dump_structural_verilog="true">
-      <design_technology type="cmos" structure="multi_level" num_level="2" add_const_input="true" const_input_val="1"/>
+      <design_technology type="cmos" structure="multi_level" num_level="2" add_const_input="true" const_input_val="0"/>
       <input_buffer exist="true" circuit_model_name="INVTX1"/>
       <output_buffer exist="true" circuit_model_name="tap_buf4"/>
       <pass_gate_logic circuit_model_name="TGATE"/>
@@ -123,7 +123,7 @@
       <port type="sram" prefix="sram" size="1"/>
     </circuit_model>
     <circuit_model type="mux" name="mux_1level_tapbuf" prefix="mux_1level_tapbuf" is_default="true" dump_structural_verilog="true">
-      <design_technology type="cmos" structure="one_level" add_const_input="true" const_input_val="1"/>
+      <design_technology type="cmos" structure="one_level" add_const_input="true" const_input_val="0"/>
       <input_buffer exist="true" circuit_model_name="INVTX1"/>
       <output_buffer exist="true" circuit_model_name="tap_buf4"/>
       <pass_gate_logic circuit_model_name="TGATE"/>
@@ -232,6 +232,92 @@
       <port type="sram" prefix="sram" size="64"/>
       <port type="sram" prefix="mode" size="8" mode_select="true" circuit_model_name="DFFR" default_val="00000000"/>
     </circuit_model>
+    <!-- Block RAM site with its 79 configuration bits -->
+    <circuit_model type="hard_logic" name="s7_ramb36_block" prefix="s7_ramb36_block" verilog_netlist="arch/cell_library/verilog/s7_ramb36_block.v">
+      <design_technology type="cmos"/>
+      <input_buffer exist="true" circuit_model_name="INVTX1"/>
+      <output_buffer exist="true" circuit_model_name="INVTX1"/>
+      <port type="clock" prefix="clk" size="1" is_global="true" default_val="0"/>
+      <port type="input" prefix="gsr" size="1" is_global="true" default_val="0"/>
+      <port type="input" prefix="ena" size="2"/>
+      <port type="input" prefix="rstrama" size="2"/>
+      <port type="input" prefix="rstrega" size="2"/>
+      <port type="input" prefix="regcea" size="2"/>
+      <port type="input" prefix="addra" size="29"/>
+      <port type="input" prefix="wea" size="6"/>
+      <port type="input" prefix="dia" size="32"/>
+      <port type="input" prefix="dipa" size="4"/>
+      <port type="input" prefix="enb" size="2"/>
+      <port type="input" prefix="rstramb" size="2"/>
+      <port type="input" prefix="rstregb" size="2"/>
+      <port type="input" prefix="regceb" size="2"/>
+      <port type="input" prefix="addrb" size="29"/>
+      <port type="input" prefix="web" size="12"/>
+      <port type="input" prefix="dib" size="32"/>
+      <port type="input" prefix="dipb" size="4"/>
+      <port type="output" prefix="doa" size="32"/>
+      <port type="output" prefix="dopa" size="4"/>
+      <port type="output" prefix="dob" size="32"/>
+      <port type="output" prefix="dopb" size="4"/>
+      <port type="sram" prefix="mode" size="79" mode_select="true" circuit_model_name="DFFR" default_val="0000000000000000000000000000000000000000000000000000000000000000000000000000000"/>
+    </circuit_model>
+    <!-- DSP slice with its 139 configuration bits -->
+    <circuit_model type="hard_logic" name="s7_dsp48e1_block" prefix="s7_dsp48e1_block" verilog_netlist="arch/cell_library/verilog/s7_dsp48e1_block.v">
+      <design_technology type="cmos"/>
+      <input_buffer exist="true" circuit_model_name="INVTX1"/>
+      <output_buffer exist="true" circuit_model_name="INVTX1"/>
+      <port type="clock" prefix="clk" size="1" is_global="true" default_val="0"/>
+      <port type="input" prefix="gsr" size="1" is_global="true" default_val="0"/>
+      <port type="input" prefix="a" size="30"/>
+      <port type="input" prefix="b" size="18"/>
+      <port type="input" prefix="c" size="48"/>
+      <port type="input" prefix="d" size="25"/>
+      <port type="input" prefix="opmode" size="7"/>
+      <port type="input" prefix="alumode" size="4"/>
+      <port type="input" prefix="inmode" size="5"/>
+      <port type="input" prefix="carryinsel" size="3"/>
+      <port type="input" prefix="carryin" size="1"/>
+      <port type="input" prefix="cea1" size="1"/>
+      <port type="input" prefix="cea2" size="1"/>
+      <port type="input" prefix="ceb1" size="1"/>
+      <port type="input" prefix="ceb2" size="1"/>
+      <port type="input" prefix="cec" size="1"/>
+      <port type="input" prefix="ced" size="1"/>
+      <port type="input" prefix="cead" size="1"/>
+      <port type="input" prefix="cem" size="1"/>
+      <port type="input" prefix="cep" size="1"/>
+      <port type="input" prefix="cectrl" size="1"/>
+      <port type="input" prefix="cecarryin" size="1"/>
+      <port type="input" prefix="cealumode" size="1"/>
+      <port type="input" prefix="ceinmode" size="1"/>
+      <port type="input" prefix="rsta" size="1"/>
+      <port type="input" prefix="rstb" size="1"/>
+      <port type="input" prefix="rstc" size="1"/>
+      <port type="input" prefix="rstd" size="1"/>
+      <port type="input" prefix="rstm" size="1"/>
+      <port type="input" prefix="rstp" size="1"/>
+      <port type="input" prefix="rstctrl" size="1"/>
+      <port type="input" prefix="rstallcarryin" size="1"/>
+      <port type="input" prefix="rstalumode" size="1"/>
+      <port type="input" prefix="rstinmode" size="1"/>
+      <port type="input" prefix="acin" size="30"/>
+      <port type="input" prefix="bcin" size="18"/>
+      <port type="input" prefix="pcin" size="48"/>
+      <port type="input" prefix="carrycascin" size="1"/>
+      <port type="input" prefix="multsignin" size="1"/>
+      <port type="output" prefix="p" size="48"/>
+      <port type="output" prefix="carryout" size="4"/>
+      <port type="output" prefix="patterndetect" size="1"/>
+      <port type="output" prefix="patternbdetect" size="1"/>
+      <port type="output" prefix="overflow" size="1"/>
+      <port type="output" prefix="underflow" size="1"/>
+      <port type="output" prefix="acout" size="30"/>
+      <port type="output" prefix="bcout" size="18"/>
+      <port type="output" prefix="pcout" size="48"/>
+      <port type="output" prefix="carrycascout" size="1"/>
+      <port type="output" prefix="multsignout" size="1"/>
+      <port type="sram" prefix="mode" size="139" mode_select="true" circuit_model_name="DFFR" default_val="0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"/>
+    </circuit_model>
   </circuit_library>
   <configuration_protocol>
     <organization type="scan_chain" circuit_model_name="DFFR"/>
@@ -250,12 +336,20 @@
     <segment name="L4" circuit_model_name="chan_segment"/>
     <segment name="L6" circuit_model_name="chan_segment"/>
   </routing_segment>
-  <!-- Carry chains between tiles -->
+  <!-- Carry chains and DSP cascades between tiles -->
   <direct_connection>
     <direct name="carry0" circuit_model_name="direct_interc"/>
     <direct name="carry1" circuit_model_name="direct_interc"/>
     <direct name="carrym0" circuit_model_name="direct_interc"/>
     <direct name="carrym1" circuit_model_name="direct_interc"/>
+    <direct name="dsp48e1_acout" circuit_model_name="direct_interc"/>
+    <direct name="dsp48e1_acout_rest" circuit_model_name="direct_interc"/>
+    <direct name="dsp48e1_bcout" circuit_model_name="direct_interc"/>
+    <direct name="dsp48e1_bcout_rest" circuit_model_name="direct_interc"/>
+    <direct name="dsp48e1_pcout" circuit_model_name="direct_interc"/>
+    <direct name="dsp48e1_pcout_rest" circuit_model_name="direct_interc"/>
+    <direct name="dsp48e1_carrycascout" circuit_model_name="direct_interc"/>
+    <direct name="dsp48e1_multsignout" circuit_model_name="direct_interc"/>
   </direct_connection>
   <pb_type_annotations>
     <pb_type name="io" physical_mode_name="physical" idle_mode_name="inpad"/>
@@ -886,5 +980,85 @@
     <pb_type name="clbm.slicel[logic].regs[latch_ce1_async_n].ff[LDPE_1].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="11101101" physical_pb_type_index_offset="0"/>
     <pb_type name="clbm.slicel[logic].regs[gate].ff[AND2B1L].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="10100010" physical_pb_type_index_offset="0"/>
     <pb_type name="clbm.slicel[logic].regs[gate].ff[OR2L].prim" physical_pb_type_name="clbm.slicel[physical].cell" mode_bits="10100110" physical_pb_type_index_offset="0"/>
+    <pb_type name="ramb36" physical_mode_name="physical"/>
+    <pb_type name="ramb36[physical].prim" circuit_model_name="s7_ramb36_block" mode_bits="0000000000000000000000000000000000000000000000000000000000000000000000000000000"/>
+    <pb_type name="ramb36[ramb36].prim" physical_pb_type_name="ramb36[physical].prim" mode_bits="0000000000000000000000000000000000000000000000000000000000000000000000000000000">
+      <port name="ena" physical_mode_port="ena[0:0]"/>
+      <port name="rstrama" physical_mode_port="rstrama[0:0]"/>
+      <port name="rstrega" physical_mode_port="rstrega[0:0]"/>
+      <port name="regcea" physical_mode_port="regcea[0:0]"/>
+      <port name="addra" physical_mode_port="addra[0:14]"/>
+      <port name="wea" physical_mode_port="wea[0:3]"/>
+      <port name="dia0" physical_mode_port="dia[0:15]"/>
+      <port name="dia1" physical_mode_port="dia[16:31]"/>
+      <port name="dipa0" physical_mode_port="dipa[0:1]"/>
+      <port name="dipa1" physical_mode_port="dipa[2:3]"/>
+      <port name="doa0" physical_mode_port="doa[0:15]"/>
+      <port name="doa1" physical_mode_port="doa[16:31]"/>
+      <port name="dopa0" physical_mode_port="dopa[0:1]"/>
+      <port name="dopa1" physical_mode_port="dopa[2:3]"/>
+      <port name="enb" physical_mode_port="enb[0:0]"/>
+      <port name="rstramb" physical_mode_port="rstramb[0:0]"/>
+      <port name="rstregb" physical_mode_port="rstregb[0:0]"/>
+      <port name="regceb" physical_mode_port="regceb[0:0]"/>
+      <port name="addrb" physical_mode_port="addrb[0:14]"/>
+      <port name="web" physical_mode_port="web[0:7]"/>
+      <port name="dib0" physical_mode_port="dib[0:15]"/>
+      <port name="dib1" physical_mode_port="dib[16:31]"/>
+      <port name="dipb0" physical_mode_port="dipb[0:1]"/>
+      <port name="dipb1" physical_mode_port="dipb[2:3]"/>
+      <port name="dob0" physical_mode_port="dob[0:15]"/>
+      <port name="dob1" physical_mode_port="dob[16:31]"/>
+      <port name="dopb0" physical_mode_port="dopb[0:1]"/>
+      <port name="dopb1" physical_mode_port="dopb[2:3]"/>
+      <port name="clk" physical_mode_port="clk"/>
+    </pb_type>
+    <pb_type name="ramb36[ramb18].lower" physical_pb_type_name="ramb36[physical].prim" mode_bits="0000000000000000000000000010000000000000000000000000000000000000000000000000000">
+      <port name="ena" physical_mode_port="ena[0:0]"/>
+      <port name="rstrama" physical_mode_port="rstrama[0:0]"/>
+      <port name="rstrega" physical_mode_port="rstrega[0:0]"/>
+      <port name="regcea" physical_mode_port="regcea[0:0]"/>
+      <port name="addra" physical_mode_port="addra[0:13]"/>
+      <port name="wea" physical_mode_port="wea[0:1]"/>
+      <port name="dia" physical_mode_port="dia[0:15]"/>
+      <port name="dipa" physical_mode_port="dipa[0:1]"/>
+      <port name="doa" physical_mode_port="doa[0:15]"/>
+      <port name="dopa" physical_mode_port="dopa[0:1]"/>
+      <port name="enb" physical_mode_port="enb[0:0]"/>
+      <port name="rstramb" physical_mode_port="rstramb[0:0]"/>
+      <port name="rstregb" physical_mode_port="rstregb[0:0]"/>
+      <port name="regceb" physical_mode_port="regceb[0:0]"/>
+      <port name="addrb" physical_mode_port="addrb[0:13]"/>
+      <port name="web" physical_mode_port="web[0:3]"/>
+      <port name="dib" physical_mode_port="dib[0:15]"/>
+      <port name="dipb" physical_mode_port="dipb[0:1]"/>
+      <port name="dob" physical_mode_port="dob[0:15]"/>
+      <port name="dopb" physical_mode_port="dopb[0:1]"/>
+      <port name="clk" physical_mode_port="clk"/>
+    </pb_type>
+    <pb_type name="ramb36[ramb18].upper" physical_pb_type_name="ramb36[physical].prim" mode_bits="0000000000000000000000000010000000000000000000000000000000000000000000000000000">
+      <port name="ena" physical_mode_port="ena[1:1]"/>
+      <port name="rstrama" physical_mode_port="rstrama[1:1]"/>
+      <port name="rstrega" physical_mode_port="rstrega[1:1]"/>
+      <port name="regcea" physical_mode_port="regcea[1:1]"/>
+      <port name="addra" physical_mode_port="addra[15:28]"/>
+      <port name="wea" physical_mode_port="wea[4:5]"/>
+      <port name="dia" physical_mode_port="dia[16:31]"/>
+      <port name="dipa" physical_mode_port="dipa[2:3]"/>
+      <port name="doa" physical_mode_port="doa[16:31]"/>
+      <port name="dopa" physical_mode_port="dopa[2:3]"/>
+      <port name="enb" physical_mode_port="enb[1:1]"/>
+      <port name="rstramb" physical_mode_port="rstramb[1:1]"/>
+      <port name="rstregb" physical_mode_port="rstregb[1:1]"/>
+      <port name="regceb" physical_mode_port="regceb[1:1]"/>
+      <port name="addrb" physical_mode_port="addrb[15:28]"/>
+      <port name="web" physical_mode_port="web[8:11]"/>
+      <port name="dib" physical_mode_port="dib[16:31]"/>
+      <port name="dipb" physical_mode_port="dipb[2:3]"/>
+      <port name="dob" physical_mode_port="dob[16:31]"/>
+      <port name="dopb" physical_mode_port="dopb[2:3]"/>
+      <port name="clk" physical_mode_port="clk"/>
+    </pb_type>
+    <pb_type name="dsp48e1.prim" circuit_model_name="s7_dsp48e1_block" mode_bits="0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"/>
   </pb_type_annotations>
 </openfpga_architecture>

@@ -1,0 +1,13 @@
+.model ram36_x4
+.inputs clk aad0 aad1 aad2 aad3 atop aen awe0 ad0 ad1 ad2 ad3 rsa bad0 bad1 bad2 bad3 btop ben bwe0 bd0 bd1 bd2 bd3 rsb
+.outputs aq0 aq1 aq2 aq3 bq0 bq1 bq2 bq3
+.names gnd
+.names vcc
+1
+.names awe0 atop aw0
+10 1
+.names bwe0 btop bw0
+11 1
+.subckt RAMB36 clk=clk ena=aen addra[2]=aad0 addra[3]=aad1 addra[4]=aad2 addra[5]=aad3 addra[14]=atop wea[0]=aw0 wea[1]=aw0 wea[2]=aw0 wea[3]=aw0 dia0[0]=ad0 dia0[1]=ad2 dia1[0]=ad1 dia1[1]=ad3 rstrama=rsa enb=ben addrb[2]=bad0 addrb[3]=bad1 addrb[4]=bad2 addrb[5]=bad3 addrb[14]=btop web[0]=bw0 web[1]=bw0 web[2]=bw0 web[3]=bw0 web[4]=bw0 web[5]=bw0 web[6]=bw0 web[7]=bw0 dib0[0]=bd0 dib0[1]=bd2 dib1[0]=bd1 dib1[1]=bd3 rstramb=rsb doa0[0]=aq0 doa0[1]=aq2 doa1[0]=aq1 doa1[1]=aq3 dob0[0]=bq0 dob0[1]=bq2 dob1[0]=bq1 dob1[1]=bq3
+.param MODE 01001001001000000000000011
+.end

@@ -1,9 +1,9 @@
 # s7_xc7s15
 
-A fabric with the CLBs, the switch box and the floorplan of the Spartan-7 XC7S15,
-for the VPR and OpenFPGA flow. It is a first step: **the block RAM and DSP are not
-there yet, and all timing values are placeholders.** It is a model for trying out
-the flow, not a description of the silicon.
+A fabric with the CLBs, block RAM, DSP, switch box and floorplan of the Spartan-7
+XC7S15, for the VPR and OpenFPGA flow. **All timing values are placeholders, and
+synthesis does not infer block RAM and DSP yet.** It is a model for trying out the
+flow, not a description of the silicon.
 
 | | This package | XC7S15 |
 |---|---|---|
@@ -12,14 +12,15 @@ the flow, not a description of the silicon.
 | LUT6 | 8000 | 8000 |
 | LUT6 usable as RAM | 2400 | 2400 |
 | Flip-flops | 16000 | 16000 |
-| 36 Kb block RAM | none; 10 sites reserved | 10 |
-| DSP48E1 | none; 20 sites reserved | 20 |
+| 36 Kb block RAM | 10, each one RAMB36 or two RAMB18 | 10 |
+| DSP48E1 | 20 | 20 |
 | Routing | custom graph (`routing/`), 192 tracks, segments L1, L2, L4, L6 | singles, doubles, quads, hexes and long lines |
 | I/O | a ring of generic pads | 3.3 V I/O with SERDES and delay lines |
 | Configuration | scan chain | frames |
 
 Columns, from x = 2, as in the prjcombine database: `LMLMLMLMLMLMMMDMMBLMLM`
-(L CLBLL, M CLBLM, B block RAM, D DSP). The B and D columns hold routing only.
+(L CLBLL, M CLBLM, B block RAM, D DSP). A site of B is five rows tall, and so is one
+of D, which holds two slices.
 The six CLB columns that the configuration block covers are left out.
 
 ## Primitives
@@ -33,12 +34,65 @@ The six CLB columns that the configuration block covers are left out.
 | `RAM64X1`, `RAM32X2`, `RAM128X1`, `RAM256X1` | memory with an asynchronous read | no initial contents |
 | `SRL32` | chain of 4 or more flip-flops without reset | starts at 0 |
 | `SRL16X2`, `AND2B1L`, `OR2L` | no | instantiate them |
-| Block RAM, DSP48E1 | not available | a memory with a clocked read becomes LUT RAM and flip-flops, a multiplier LUTs |
+| `RAMB36`, `RAMB18` | no | instantiate them; a memory with a clocked read becomes LUT RAM and flip-flops |
+| `DSP48E1` | no | instantiate it; a multiplier becomes LUTs |
+
+## Using the hard blocks
+
+Instantiate them in Verilog (`MODE` is a parameter) or EBLIF:
+
+    .subckt RAMB18 clk=clk ena=... wea[0]=... addra[0]=... dia[0]=... doa[0]=...
+    .param MODE 01101101101100000000011111
+
+`clk` is the one global clock. **An input that is left open reads 1**, as in the
+hardware. The enables, resets and mode inputs that the hardware can invert have a bit
+for that in `MODE`, so they need no net for a constant. The write enables, the resets
+of the DSP and `carryinsel` have none and need a net with 0. So does the write enable
+of a RAM port that only reads.
+
+`MODE` of `RAMB36` and `RAMB18`, first bit first:
+
+| Bits | Meaning |
+|---|---|
+| 0-2, 3-5 | read width, write width of port A: `000` x1, `001` x2, `010` x4, `011` x9, `100` x18, `101` x36, `110` x72 |
+| 6-8, 9-11 | read width, write width of port B |
+| 12-13, 14-15 | write mode of A, of B: `00` WRITE_FIRST, `01` READ_FIRST, `10` NO_CHANGE |
+| 16, 17 | output register of A, of B |
+| 18, 19 | reset priority of the output register of A, of B: 0 RSTREG, 1 REGCE |
+| 20-25 | inverted: `ena`, `enb`, `rstrama`, `rstramb`, `rstrega`, `rstregb` |
+
+A port of 2^n data bits uses `addr[13:n]`, in a `RAMB36` `addr[14:n]`. Up to x9 only
+`we[0]` counts. x72, or x36 in a `RAMB18`, is the simple dual port mode: A reads, B
+writes, and the low half of the word is on the data pins of A. The data ports of a
+`RAMB36` come in two: `dia0[k]` is bit 2k of DIA and `dia1[k]` bit 2k + 1; likewise
+`dib`, `dipa`, `dipb` and the outputs.
+
+`MODE` of `DSP48E1`:
+
+| Bits | Meaning |
+|---|---|
+| 0-1, 2, 3 | A: number of registers (`00`, `01`, `10`), one register less to the cascade, input from the cascade |
+| 4-5, 6, 7 | the same for B |
+| 8-17 | register used: C D AD INMODE M OPMODE CARRYINSEL CARRYIN ALUMODE P |
+| 18 | pre-adder and D used |
+| 19-20 | SIMD: `00` one of 48 bits, `01` two of 24, `10` four of 12 |
+| 21, 22-23 | pattern from C; mask: `00` MASK, `01` C, `10` and `11` the rounding modes |
+| 24-25 | P is reset by the pattern: `01` on a match, `10` when a match ends |
+| 26-42 | inverted: `alumode` 0-3, `inmode` 0-4, `opmode` 0-6, `carryin` |
+| 43-90, 91-138 | PATTERN, MASK, bit 0 first |
+
+The cascade ports (`acin`, `bcin`, `pcin`, `carrycascin`, `multsignin`) reach only the
+next slice above.
 
 ## Limits
 
 - VPR puts a carry chain of more than 4 bits only into CLBLL tiles, one per tile. That
   is 1600 carry bits in all. A design that needs more does not pack.
+- Block RAM: no initial contents, no INIT or SRVAL other than 0, no FIFO, ECC or 64K
+  cascade, and one clock for both ports. A `RAMB36` takes its address and controls from
+  the pins of the lower half.
+- Hard block timing is one setup and one clock-to-output value for all ports, also on
+  the combinational paths of a DSP without registers.
 - The long lines (LH, LV, LVB) are left out, so a long connection takes several
   hexes or quads.
 - A wire that ends in the row above or below its switch box is not heard there.

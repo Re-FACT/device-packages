@@ -30,6 +30,14 @@ s6 = s7.load(s7.SPARTAN6 / "make_package.py")
 new_device = s7.load(s7.SPARTAN6 / "new_device.py")
 synth = s7.load(s7.SPARTAN6 / "synth.py")
 synth.slices = s7.slices
+s6.HARD_BLOCKS = ("ramb36", "dsp48e1")
+
+# "check_references.py package" on the netlists of both families: the slices are alike
+hard_references = s7.load(HERE / "check_references.py")
+references, slice_netlist = new_device.check_references, new_device.check_references.netlist
+references.DESIGNS.update(hard_references.DESIGNS)
+references.netlist = lambda name: (HERE / f"references/{name}.eblif" if name in hard_references.DESIGNS
+                                   else slice_netlist(name))
 
 # longest carry chain synthesis makes, in bits: half a column of 50 rows
 MAX_CHAIN = s6.MAX_CHAIN = 100
@@ -45,7 +53,7 @@ VPR_COMMENTS = [
     ('<model name="RAM64X1">', 0, "SLICEM RAM and shift registers. RAM128X1 and RAM256X1 are one LUT of a deep RAM"),
     ('<tile name="clb"', 0, "CLBLL tile: two SLICEL, each with a carry chain through the tile"),
     ('<tile name="clbm"', 0, "CLBLM tile: a SLICEM and a SLICEL"),
-    ('<fixed_layout ', 0, "I/O ring around the logic array. The EMPTY columns inside are those of the block RAM and DSP"),
+    ('<fixed_layout ', 0, "I/O ring around the logic, block RAM and DSP columns"),
     ('<segmentlist>', 0, "Singles, doubles, quads (east, west) and hexes (north, south). Diagonals are bends in "
                          "the switch block templates"),
     ('<pb_type name="clb">', 0, "CLB of two SLICEL"),
@@ -53,15 +61,25 @@ VPR_COMMENTS = [
     ('<mode name="logic"', 0, "Packing mode: LUTs, carry chain, wide multiplexers and storage"),
     ('<pb_type name="clbm">', 0, "CLB of a SLICEM and a SLICEL"),
     ('<pb_type name="luta"', 0, "The LUTs of a SLICEM, A to D, are different primitives"),
-    ('<directlist>', 0, "Carry chains up the column, one for each slice of a tile"),
+    ('<model name="s7_bram">', 0, "Physical block RAM site"),
+    ('<model name="RAMB36">', 0, "36 Kb block RAM; configured by the netlist parameter MODE"),
+    ('<model name="RAMB18">', 0, "18 Kb block RAM, two to a site"),
+    ('<model name="DSP48E1">', 0, "Pre-adder, 25x18 multiplier, 48 bit ALU, pattern detector; configured by MODE"),
+    ('<tile name="ramb36"', 0, "Block RAM site, five tiles tall: one RAMB36 or two RAMB18"),
+    ('<tile name="dsp48e1"', 0, "DSP site, five tiles tall: two slices"),
+    ('<pb_type name="ramb36">', 0, "The even data bits of a RAMB36 are on dia0, the odd ones on dia1; likewise the rest"),
+    ('<pb_type name="dsp48e1">', 0, "The cascades go from slice 0 to slice 1 and on to slice 0 of the tile above"),
+    ('<directlist>', 0, "Carry chains up the column, one for each slice of a tile, and the DSP cascades"),
 ]
 OPENFPGA_COMMENTS = [
     ('<circuit_model type="hard_logic" name="s7_cell"', 0, "Storage element: flip-flop or latch"),
     ('<circuit_model type="hard_logic" name="s7_mux2"', 0, "F7 and F8 multiplexer"),
     ('<circuit_model type="hard_logic" name="s7_carry1"', 0, "One bit of the carry chain"),
     ('<circuit_model type="lut" name="s7_mlut"', 0, "SLICEM LUT6: logic, RAM or shift register"),
+    ('<circuit_model type="hard_logic" name="s7_ramb36_block"', 0, "Block RAM site with its 79 configuration bits"),
+    ('<circuit_model type="hard_logic" name="s7_dsp48e1_block"', 0, "DSP slice with its 139 configuration bits"),
     ('<switch name="sw_zero"', 0, "The bend of a diagonal wire"),
-    ('<direct_connection>', 0, "Carry chains between tiles"),
+    ('<direct_connection>', 0, "Carry chains and DSP cascades between tiles"),
 ]
 
 
@@ -82,7 +100,7 @@ def yosys_script(package):
     text = cut(text, "# again: a registered sum", "\n# shift registers with a variable tap")
     header = "# RAM64X1/32X2/128X1/256X1, SRL32, RAMB8, RAMB16 and DSP48A1."
     assert header in text
-    text = text.replace(header, "# RAM64X1/32X2/128X1/256X1 and SRL32. No block RAM or DSP yet.")
+    text = text.replace(header, "# RAM64X1/32X2/128X1/256X1 and SRL32. RAMB36, RAMB18 and\n# DSP48E1 are not inferred yet: instantiate them.")
     legalize = next(line for line in s6.yosys_script(synth).splitlines() if line.startswith("dfflegalize "))
     return family(text.replace("@PACKAGE@", package).replace("dfflegalize LEGALIZE", legalize))
 
@@ -95,12 +113,20 @@ def reused(name, *pieces):
     return family(text)
 
 
+def hard_cells():
+    """Black boxes of RAMB36, RAMB18 and DSP48E1."""
+    text = s7.database.text()
+    ram, (_, dsp) = s7.blocks.ramb36(s7.hard, text), s7.blocks.dsp48e1(s7.hard, text)
+    cells = [(p.model, *s7.hard.primitive_ports(ram, p), s7.blocks.RAM_MODE) for p in ram.primitives if p.pb != "upper"]
+    return s6.mode_cells(cells + [("DSP48E1", dsp.all_inputs(), dsp.all_outputs(), dsp.mode_bits)])
+
+
 README = """# @PACKAGE@
 
-A fabric with the CLBs, the switch box and the floorplan of the Spartan-7 @PART@,
-for the VPR and OpenFPGA flow. It is a first step: **the block RAM and DSP are not
-there yet, and all timing values are placeholders.** It is a model for trying out
-the flow, not a description of the silicon.
+A fabric with the CLBs, block RAM, DSP, switch box and floorplan of the Spartan-7
+@PART@, for the VPR and OpenFPGA flow. **All timing values are placeholders, and
+synthesis does not infer block RAM and DSP yet.** It is a model for trying out the
+flow, not a description of the silicon.
 
 | | This package | @PART@ |
 |---|---|---|
@@ -109,14 +135,15 @@ the flow, not a description of the silicon.
 | LUT6 | @LUTS@ | @REAL_LUTS@ |
 | LUT6 usable as RAM | @RAM_LUTS@ | @REAL_RAM_LUTS@ |
 | Flip-flops | @FLIP_FLOPS@ | @REAL_FLIP_FLOPS@ |
-| 36 Kb block RAM | none; @BRAMS@ sites reserved | @REAL_BRAMS@ |
-| DSP48E1 | none; @DSPS@ sites reserved | @REAL_DSPS@ |
+| 36 Kb block RAM | @BRAMS@, each one RAMB36 or two RAMB18 | @REAL_BRAMS@ |
+| DSP48E1 | @DSPS@ | @REAL_DSPS@ |
 | Routing | custom graph (`routing/`), @WIDTH@ tracks, segments L1, L2, L4, L6 | singles, doubles, quads, hexes and long lines |
 | I/O | a ring of generic pads | @REAL_IO@ |
 | Configuration | scan chain | frames |
 
 Columns, from x = 2, as in the prjcombine database: `@COLUMNS@`
-(L CLBLL, M CLBLM, B block RAM, D DSP). The B and D columns hold routing only.
+(L CLBLL, M CLBLM, B block RAM, D DSP). A site of B is five rows tall, and so is one
+of D, which holds two slices.
 The six CLB columns that the configuration block covers are left out.
 
 ## Primitives
@@ -130,12 +157,65 @@ The six CLB columns that the configuration block covers are left out.
 | `RAM64X1`, `RAM32X2`, `RAM128X1`, `RAM256X1` | memory with an asynchronous read | no initial contents |
 | `SRL32` | chain of 4 or more flip-flops without reset | starts at 0 |
 | `SRL16X2`, `AND2B1L`, `OR2L` | no | instantiate them |
-| Block RAM, DSP48E1 | not available | a memory with a clocked read becomes LUT RAM and flip-flops, a multiplier LUTs |
+| `RAMB36`, `RAMB18` | no | instantiate them; a memory with a clocked read becomes LUT RAM and flip-flops |
+| `DSP48E1` | no | instantiate it; a multiplier becomes LUTs |
+
+## Using the hard blocks
+
+Instantiate them in Verilog (`MODE` is a parameter) or EBLIF:
+
+    .subckt RAMB18 clk=clk ena=... wea[0]=... addra[0]=... dia[0]=... doa[0]=...
+    .param MODE 01101101101100000000011111
+
+`clk` is the one global clock. **An input that is left open reads 1**, as in the
+hardware. The enables, resets and mode inputs that the hardware can invert have a bit
+for that in `MODE`, so they need no net for a constant. The write enables, the resets
+of the DSP and `carryinsel` have none and need a net with 0. So does the write enable
+of a RAM port that only reads.
+
+`MODE` of `RAMB36` and `RAMB18`, first bit first:
+
+| Bits | Meaning |
+|---|---|
+| 0-2, 3-5 | read width, write width of port A: `000` x1, `001` x2, `010` x4, `011` x9, `100` x18, `101` x36, `110` x72 |
+| 6-8, 9-11 | read width, write width of port B |
+| 12-13, 14-15 | write mode of A, of B: `00` WRITE_FIRST, `01` READ_FIRST, `10` NO_CHANGE |
+| 16, 17 | output register of A, of B |
+| 18, 19 | reset priority of the output register of A, of B: 0 RSTREG, 1 REGCE |
+| 20-25 | inverted: `ena`, `enb`, `rstrama`, `rstramb`, `rstrega`, `rstregb` |
+
+A port of 2^n data bits uses `addr[13:n]`, in a `RAMB36` `addr[14:n]`. Up to x9 only
+`we[0]` counts. x72, or x36 in a `RAMB18`, is the simple dual port mode: A reads, B
+writes, and the low half of the word is on the data pins of A. The data ports of a
+`RAMB36` come in two: `dia0[k]` is bit 2k of DIA and `dia1[k]` bit 2k + 1; likewise
+`dib`, `dipa`, `dipb` and the outputs.
+
+`MODE` of `DSP48E1`:
+
+| Bits | Meaning |
+|---|---|
+| 0-1, 2, 3 | A: number of registers (`00`, `01`, `10`), one register less to the cascade, input from the cascade |
+| 4-5, 6, 7 | the same for B |
+| 8-17 | register used: C D AD INMODE M OPMODE CARRYINSEL CARRYIN ALUMODE P |
+| 18 | pre-adder and D used |
+| 19-20 | SIMD: `00` one of 48 bits, `01` two of 24, `10` four of 12 |
+| 21, 22-23 | pattern from C; mask: `00` MASK, `01` C, `10` and `11` the rounding modes |
+| 24-25 | P is reset by the pattern: `01` on a match, `10` when a match ends |
+| 26-42 | inverted: `alumode` 0-3, `inmode` 0-4, `opmode` 0-6, `carryin` |
+| 43-90, 91-138 | PATTERN, MASK, bit 0 first |
+
+The cascade ports (`acin`, `bcin`, `pcin`, `carrycascin`, `multsignin`) reach only the
+next slice above.
 
 ## Limits
 
 - VPR puts a carry chain of more than 4 bits only into CLBLL tiles, one per tile. That
   is @LONG_CARRY@ carry bits in all. A design that needs more does not pack.
+- Block RAM: no initial contents, no INIT or SRVAL other than 0, no FIFO, ECC or 64K
+  cascade, and one clock for both ports. A `RAMB36` takes its address and controls from
+  the pins of the lower half.
+- Hard block timing is one setup and one clock-to-output value for all ports, also on
+  the combinational paths of a DSP without registers.
 - The long lines (LH, LV, LVB) are left out, so a long connection takes several
   hexes or quads.
 - A wire that ends in the row above or below its switch box is not heard there.
@@ -200,6 +280,7 @@ def build(part, openfpga, out):
             add(kind, path + source.name, copy=source, **({"license": "MIT"} if "${OPENFPGA_PATH}" in reference else {}))
             fabric = fabric.replace(f'"{reference}"', f'"{path + source.name}"')
         add("openfpga_arch", "arch/openfpga_arch.xml", s6.tidy(fabric, OPENFPGA_COMMENTS))
+        add("bitstream_setting", "arch/bitstream_setting.xml", copy=work / "bitstream_setting.xml")
         add("simulation_setting", "arch/simulation_setting.xml", license="MIT",
             copy=openfpga / "openfpga_flow/openfpga_simulation_settings/fixed_sim_openfpga.xml")
         add("crr_sb_maps", "routing/sb_maps.yml", copy=work / "maps.yml")
@@ -212,7 +293,7 @@ def build(part, openfpga, out):
     add("yosys_bram_map", "synthesis/techlib/bram_map.v",
         reused("s6_mem_map.v", ("// Both ports are on the one clock", "// A chain of flip-flops as SRL32")))
     add("yosys_cell_sim", "synthesis/techlib/cell_sim.v",
-        family(s6.cell_sim(synth, s7.slices) + (s7.SPARTAN6 / "s6_carry_cells.v").read_text()))
+        family(s6.cell_sim(synth, s7.slices)) + hard_cells() + family((s7.SPARTAN6 / "s6_carry_cells.v").read_text()))
     add("yosys_ff_map", "synthesis/techlib/ff_map.v", synth.ff_map())
 
     corners = []
@@ -221,7 +302,7 @@ def build(part, openfpga, out):
         data = {key: round(value * (factor_c if key.endswith("_C") else factor), 4) for key, value in typical.items()}
         add("timing_data", f"corners/{name}/timing_data.json", json.dumps(data, indent=2) + "\n", corner=name)
     add("reference_design", "reference/counter8.v", s6.REFERENCE)
-    for netlist in sorted((s7.SPARTAN6 / "references").glob("*.blif")):
+    for netlist in sorted((s7.SPARTAN6 / "references").glob("*.blif")) + sorted((HERE / "references").glob("*.eblif")):
         add("reference_design", f"reference/{netlist.name}", copy=netlist)
     if results:
         add("x_reference_results", "reference/expected.json", results)
@@ -235,17 +316,19 @@ def build(part, openfpga, out):
         "format_version": "1.0",
         "name": device.package,
         "version": "0.1.0",
-        "description": f"Fabric with the CLBs, routing and floorplan of an {part.upper()}; no block RAM or DSP yet, dummy timing",
+        "description": f"Spartan-7-like fabric with the columns of an {part.upper()}: logic, block RAM and DSP, dummy timing",
         "license": "Apache-2.0",
         "openfpga": {"min_version": "1.3.17", "max_version": None},
         "timing_units": {"time": "ps", "capacitance": "fF", "resistance": "ohm"},
         "device": {"layout": device.layout, "lut_size": 6, "channel_width": s7.WIDTH, "bitstream": True,
-                   "tags": ["tileable", "frac_lut", "carry_chain", "lutram"]},
+                   "tags": ["tileable", "frac_lut", "carry_chain", "lutram", "bram", "dsp"]},
         "corners": {"default": CORNERS[0][0], "analysis": [c[0] for c in CORNERS], "list": corners},
         "files": listed,
         "flow_defaults": {
             "vpr_options": {"clock_modeling": "ideal", "constant_net_method": "route", "absorb_buffer_luts": "off",
                             "annotated_rr_graph": "on", "remove_dangling_nodes": "off",
+                            # the hard blocks of a netlist carry parameters
+                            "circuit_format": "eblif",
                             "skip_sync_clustering_and_routing_results": "on"},
             "bitstream": {"link_options": ["--sort_gsb_chan_node_in_edges"],
                           "fixups": ["pb_pin_fixup", "lut_truth_table_fixup"],

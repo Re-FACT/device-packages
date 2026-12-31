@@ -857,6 +857,154 @@
         <port name="mc31"/>
       </output_ports>
     </model>
+    <!-- Physical block RAM site -->
+    <model name="s7_bram">
+      <input_ports>
+        <port name="clk" is_clock="1"/>
+        <port name="ena" clock="clk"/>
+        <port name="rstrama" clock="clk"/>
+        <port name="rstrega" clock="clk"/>
+        <port name="regcea" clock="clk"/>
+        <port name="addra" clock="clk"/>
+        <port name="wea" clock="clk"/>
+        <port name="dia" clock="clk"/>
+        <port name="dipa" clock="clk"/>
+        <port name="enb" clock="clk"/>
+        <port name="rstramb" clock="clk"/>
+        <port name="rstregb" clock="clk"/>
+        <port name="regceb" clock="clk"/>
+        <port name="addrb" clock="clk"/>
+        <port name="web" clock="clk"/>
+        <port name="dib" clock="clk"/>
+        <port name="dipb" clock="clk"/>
+      </input_ports>
+      <output_ports>
+        <port name="doa" clock="clk"/>
+        <port name="dopa" clock="clk"/>
+        <port name="dob" clock="clk"/>
+        <port name="dopb" clock="clk"/>
+      </output_ports>
+    </model>
+    <!-- 36 Kb block RAM; configured by the netlist parameter MODE -->
+    <model name="RAMB36">
+      <input_ports>
+        <port name="clk" is_clock="1"/>
+        <port name="ena" clock="clk"/>
+        <port name="rstrama" clock="clk"/>
+        <port name="rstrega" clock="clk"/>
+        <port name="regcea" clock="clk"/>
+        <port name="addra" clock="clk"/>
+        <port name="wea" clock="clk"/>
+        <port name="dia0" clock="clk"/>
+        <port name="dia1" clock="clk"/>
+        <port name="dipa0" clock="clk"/>
+        <port name="dipa1" clock="clk"/>
+        <port name="enb" clock="clk"/>
+        <port name="rstramb" clock="clk"/>
+        <port name="rstregb" clock="clk"/>
+        <port name="regceb" clock="clk"/>
+        <port name="addrb" clock="clk"/>
+        <port name="web" clock="clk"/>
+        <port name="dib0" clock="clk"/>
+        <port name="dib1" clock="clk"/>
+        <port name="dipb0" clock="clk"/>
+        <port name="dipb1" clock="clk"/>
+      </input_ports>
+      <output_ports>
+        <port name="doa0" clock="clk"/>
+        <port name="doa1" clock="clk"/>
+        <port name="dopa0" clock="clk"/>
+        <port name="dopa1" clock="clk"/>
+        <port name="dob0" clock="clk"/>
+        <port name="dob1" clock="clk"/>
+        <port name="dopb0" clock="clk"/>
+        <port name="dopb1" clock="clk"/>
+      </output_ports>
+    </model>
+    <!-- 18 Kb block RAM, two to a site -->
+    <model name="RAMB18">
+      <input_ports>
+        <port name="clk" is_clock="1"/>
+        <port name="ena" clock="clk"/>
+        <port name="rstrama" clock="clk"/>
+        <port name="rstrega" clock="clk"/>
+        <port name="regcea" clock="clk"/>
+        <port name="addra" clock="clk"/>
+        <port name="wea" clock="clk"/>
+        <port name="dia" clock="clk"/>
+        <port name="dipa" clock="clk"/>
+        <port name="enb" clock="clk"/>
+        <port name="rstramb" clock="clk"/>
+        <port name="rstregb" clock="clk"/>
+        <port name="regceb" clock="clk"/>
+        <port name="addrb" clock="clk"/>
+        <port name="web" clock="clk"/>
+        <port name="dib" clock="clk"/>
+        <port name="dipb" clock="clk"/>
+      </input_ports>
+      <output_ports>
+        <port name="doa" clock="clk"/>
+        <port name="dopa" clock="clk"/>
+        <port name="dob" clock="clk"/>
+        <port name="dopb" clock="clk"/>
+      </output_ports>
+    </model>
+    <!-- Pre-adder, 25x18 multiplier, 48 bit ALU, pattern detector; configured by MODE -->
+    <model name="DSP48E1">
+      <input_ports>
+        <port name="clk" is_clock="1"/>
+        <port name="a" clock="clk"/>
+        <port name="b" clock="clk"/>
+        <port name="c" clock="clk"/>
+        <port name="d" clock="clk"/>
+        <port name="opmode" clock="clk"/>
+        <port name="alumode" clock="clk"/>
+        <port name="inmode" clock="clk"/>
+        <port name="carryinsel" clock="clk"/>
+        <port name="carryin" clock="clk"/>
+        <port name="cea1" clock="clk"/>
+        <port name="cea2" clock="clk"/>
+        <port name="ceb1" clock="clk"/>
+        <port name="ceb2" clock="clk"/>
+        <port name="cec" clock="clk"/>
+        <port name="ced" clock="clk"/>
+        <port name="cead" clock="clk"/>
+        <port name="cem" clock="clk"/>
+        <port name="cep" clock="clk"/>
+        <port name="cectrl" clock="clk"/>
+        <port name="cecarryin" clock="clk"/>
+        <port name="cealumode" clock="clk"/>
+        <port name="ceinmode" clock="clk"/>
+        <port name="rsta" clock="clk"/>
+        <port name="rstb" clock="clk"/>
+        <port name="rstc" clock="clk"/>
+        <port name="rstd" clock="clk"/>
+        <port name="rstm" clock="clk"/>
+        <port name="rstp" clock="clk"/>
+        <port name="rstctrl" clock="clk"/>
+        <port name="rstallcarryin" clock="clk"/>
+        <port name="rstalumode" clock="clk"/>
+        <port name="rstinmode" clock="clk"/>
+        <port name="acin" clock="clk"/>
+        <port name="bcin" clock="clk"/>
+        <port name="pcin" clock="clk"/>
+        <port name="carrycascin" clock="clk"/>
+        <port name="multsignin" clock="clk"/>
+      </input_ports>
+      <output_ports>
+        <port name="p" clock="clk"/>
+        <port name="carryout" clock="clk"/>
+        <port name="patterndetect" clock="clk"/>
+        <port name="patternbdetect" clock="clk"/>
+        <port name="overflow" clock="clk"/>
+        <port name="underflow" clock="clk"/>
+        <port name="acout" clock="clk"/>
+        <port name="bcout" clock="clk"/>
+        <port name="pcout" clock="clk"/>
+        <port name="carrycascout" clock="clk"/>
+        <port name="multsignout" clock="clk"/>
+      </output_ports>
+    </model>
   </models>
   <tiles>
     <tile name="io" area="0">
@@ -1049,9 +1197,582 @@
         </pinlocations>
       </sub_tile>
     </tile>
+    <!-- Block RAM site, five tiles tall: one RAMB36 or two RAMB18 -->
+    <tile name="ramb36" height="5">
+      <sub_tile name="ramb36">
+        <equivalent_sites>
+          <site pb_type="ramb36"/>
+        </equivalent_sites>
+        <input name="ena_0" num_pins="1" equivalent="none"/>
+        <input name="ena_1" num_pins="1" equivalent="none"/>
+        <input name="rstrama_0" num_pins="1" equivalent="none"/>
+        <input name="rstrama_1" num_pins="1" equivalent="none"/>
+        <input name="rstrega_0" num_pins="1" equivalent="none"/>
+        <input name="rstrega_1" num_pins="1" equivalent="none"/>
+        <input name="regcea_0" num_pins="1" equivalent="none"/>
+        <input name="regcea_1" num_pins="1" equivalent="none"/>
+        <input name="addra_0" num_pins="1" equivalent="none"/>
+        <input name="addra_1" num_pins="1" equivalent="none"/>
+        <input name="addra_2" num_pins="1" equivalent="none"/>
+        <input name="addra_3" num_pins="1" equivalent="none"/>
+        <input name="addra_4" num_pins="1" equivalent="none"/>
+        <input name="addra_5" num_pins="1" equivalent="none"/>
+        <input name="addra_6" num_pins="1" equivalent="none"/>
+        <input name="addra_7" num_pins="1" equivalent="none"/>
+        <input name="addra_8" num_pins="1" equivalent="none"/>
+        <input name="addra_9" num_pins="1" equivalent="none"/>
+        <input name="addra_10" num_pins="1" equivalent="none"/>
+        <input name="addra_11" num_pins="1" equivalent="none"/>
+        <input name="addra_12" num_pins="1" equivalent="none"/>
+        <input name="addra_13" num_pins="1" equivalent="none"/>
+        <input name="addra_14" num_pins="1" equivalent="none"/>
+        <input name="addra_15" num_pins="1" equivalent="none"/>
+        <input name="addra_16" num_pins="1" equivalent="none"/>
+        <input name="addra_17" num_pins="1" equivalent="none"/>
+        <input name="addra_18" num_pins="1" equivalent="none"/>
+        <input name="addra_19" num_pins="1" equivalent="none"/>
+        <input name="addra_20" num_pins="1" equivalent="none"/>
+        <input name="addra_21" num_pins="1" equivalent="none"/>
+        <input name="addra_22" num_pins="1" equivalent="none"/>
+        <input name="addra_23" num_pins="1" equivalent="none"/>
+        <input name="addra_24" num_pins="1" equivalent="none"/>
+        <input name="addra_25" num_pins="1" equivalent="none"/>
+        <input name="addra_26" num_pins="1" equivalent="none"/>
+        <input name="addra_27" num_pins="1" equivalent="none"/>
+        <input name="addra_28" num_pins="1" equivalent="none"/>
+        <input name="wea_0" num_pins="1" equivalent="none"/>
+        <input name="wea_1" num_pins="1" equivalent="none"/>
+        <input name="wea_2" num_pins="1" equivalent="none"/>
+        <input name="wea_3" num_pins="1" equivalent="none"/>
+        <input name="wea_4" num_pins="1" equivalent="none"/>
+        <input name="wea_5" num_pins="1" equivalent="none"/>
+        <input name="dia_0" num_pins="1" equivalent="none"/>
+        <input name="dia_1" num_pins="1" equivalent="none"/>
+        <input name="dia_2" num_pins="1" equivalent="none"/>
+        <input name="dia_3" num_pins="1" equivalent="none"/>
+        <input name="dia_4" num_pins="1" equivalent="none"/>
+        <input name="dia_5" num_pins="1" equivalent="none"/>
+        <input name="dia_6" num_pins="1" equivalent="none"/>
+        <input name="dia_7" num_pins="1" equivalent="none"/>
+        <input name="dia_8" num_pins="1" equivalent="none"/>
+        <input name="dia_9" num_pins="1" equivalent="none"/>
+        <input name="dia_10" num_pins="1" equivalent="none"/>
+        <input name="dia_11" num_pins="1" equivalent="none"/>
+        <input name="dia_12" num_pins="1" equivalent="none"/>
+        <input name="dia_13" num_pins="1" equivalent="none"/>
+        <input name="dia_14" num_pins="1" equivalent="none"/>
+        <input name="dia_15" num_pins="1" equivalent="none"/>
+        <input name="dia_16" num_pins="1" equivalent="none"/>
+        <input name="dia_17" num_pins="1" equivalent="none"/>
+        <input name="dia_18" num_pins="1" equivalent="none"/>
+        <input name="dia_19" num_pins="1" equivalent="none"/>
+        <input name="dia_20" num_pins="1" equivalent="none"/>
+        <input name="dia_21" num_pins="1" equivalent="none"/>
+        <input name="dia_22" num_pins="1" equivalent="none"/>
+        <input name="dia_23" num_pins="1" equivalent="none"/>
+        <input name="dia_24" num_pins="1" equivalent="none"/>
+        <input name="dia_25" num_pins="1" equivalent="none"/>
+        <input name="dia_26" num_pins="1" equivalent="none"/>
+        <input name="dia_27" num_pins="1" equivalent="none"/>
+        <input name="dia_28" num_pins="1" equivalent="none"/>
+        <input name="dia_29" num_pins="1" equivalent="none"/>
+        <input name="dia_30" num_pins="1" equivalent="none"/>
+        <input name="dia_31" num_pins="1" equivalent="none"/>
+        <input name="dipa_0" num_pins="1" equivalent="none"/>
+        <input name="dipa_1" num_pins="1" equivalent="none"/>
+        <input name="dipa_2" num_pins="1" equivalent="none"/>
+        <input name="dipa_3" num_pins="1" equivalent="none"/>
+        <input name="enb_0" num_pins="1" equivalent="none"/>
+        <input name="enb_1" num_pins="1" equivalent="none"/>
+        <input name="rstramb_0" num_pins="1" equivalent="none"/>
+        <input name="rstramb_1" num_pins="1" equivalent="none"/>
+        <input name="rstregb_0" num_pins="1" equivalent="none"/>
+        <input name="rstregb_1" num_pins="1" equivalent="none"/>
+        <input name="regceb_0" num_pins="1" equivalent="none"/>
+        <input name="regceb_1" num_pins="1" equivalent="none"/>
+        <input name="addrb_0" num_pins="1" equivalent="none"/>
+        <input name="addrb_1" num_pins="1" equivalent="none"/>
+        <input name="addrb_2" num_pins="1" equivalent="none"/>
+        <input name="addrb_3" num_pins="1" equivalent="none"/>
+        <input name="addrb_4" num_pins="1" equivalent="none"/>
+        <input name="addrb_5" num_pins="1" equivalent="none"/>
+        <input name="addrb_6" num_pins="1" equivalent="none"/>
+        <input name="addrb_7" num_pins="1" equivalent="none"/>
+        <input name="addrb_8" num_pins="1" equivalent="none"/>
+        <input name="addrb_9" num_pins="1" equivalent="none"/>
+        <input name="addrb_10" num_pins="1" equivalent="none"/>
+        <input name="addrb_11" num_pins="1" equivalent="none"/>
+        <input name="addrb_12" num_pins="1" equivalent="none"/>
+        <input name="addrb_13" num_pins="1" equivalent="none"/>
+        <input name="addrb_14" num_pins="1" equivalent="none"/>
+        <input name="addrb_15" num_pins="1" equivalent="none"/>
+        <input name="addrb_16" num_pins="1" equivalent="none"/>
+        <input name="addrb_17" num_pins="1" equivalent="none"/>
+        <input name="addrb_18" num_pins="1" equivalent="none"/>
+        <input name="addrb_19" num_pins="1" equivalent="none"/>
+        <input name="addrb_20" num_pins="1" equivalent="none"/>
+        <input name="addrb_21" num_pins="1" equivalent="none"/>
+        <input name="addrb_22" num_pins="1" equivalent="none"/>
+        <input name="addrb_23" num_pins="1" equivalent="none"/>
+        <input name="addrb_24" num_pins="1" equivalent="none"/>
+        <input name="addrb_25" num_pins="1" equivalent="none"/>
+        <input name="addrb_26" num_pins="1" equivalent="none"/>
+        <input name="addrb_27" num_pins="1" equivalent="none"/>
+        <input name="addrb_28" num_pins="1" equivalent="none"/>
+        <input name="web_0" num_pins="1" equivalent="none"/>
+        <input name="web_1" num_pins="1" equivalent="none"/>
+        <input name="web_2" num_pins="1" equivalent="none"/>
+        <input name="web_3" num_pins="1" equivalent="none"/>
+        <input name="web_4" num_pins="1" equivalent="none"/>
+        <input name="web_5" num_pins="1" equivalent="none"/>
+        <input name="web_6" num_pins="1" equivalent="none"/>
+        <input name="web_7" num_pins="1" equivalent="none"/>
+        <input name="web_8" num_pins="1" equivalent="none"/>
+        <input name="web_9" num_pins="1" equivalent="none"/>
+        <input name="web_10" num_pins="1" equivalent="none"/>
+        <input name="web_11" num_pins="1" equivalent="none"/>
+        <input name="dib_0" num_pins="1" equivalent="none"/>
+        <input name="dib_1" num_pins="1" equivalent="none"/>
+        <input name="dib_2" num_pins="1" equivalent="none"/>
+        <input name="dib_3" num_pins="1" equivalent="none"/>
+        <input name="dib_4" num_pins="1" equivalent="none"/>
+        <input name="dib_5" num_pins="1" equivalent="none"/>
+        <input name="dib_6" num_pins="1" equivalent="none"/>
+        <input name="dib_7" num_pins="1" equivalent="none"/>
+        <input name="dib_8" num_pins="1" equivalent="none"/>
+        <input name="dib_9" num_pins="1" equivalent="none"/>
+        <input name="dib_10" num_pins="1" equivalent="none"/>
+        <input name="dib_11" num_pins="1" equivalent="none"/>
+        <input name="dib_12" num_pins="1" equivalent="none"/>
+        <input name="dib_13" num_pins="1" equivalent="none"/>
+        <input name="dib_14" num_pins="1" equivalent="none"/>
+        <input name="dib_15" num_pins="1" equivalent="none"/>
+        <input name="dib_16" num_pins="1" equivalent="none"/>
+        <input name="dib_17" num_pins="1" equivalent="none"/>
+        <input name="dib_18" num_pins="1" equivalent="none"/>
+        <input name="dib_19" num_pins="1" equivalent="none"/>
+        <input name="dib_20" num_pins="1" equivalent="none"/>
+        <input name="dib_21" num_pins="1" equivalent="none"/>
+        <input name="dib_22" num_pins="1" equivalent="none"/>
+        <input name="dib_23" num_pins="1" equivalent="none"/>
+        <input name="dib_24" num_pins="1" equivalent="none"/>
+        <input name="dib_25" num_pins="1" equivalent="none"/>
+        <input name="dib_26" num_pins="1" equivalent="none"/>
+        <input name="dib_27" num_pins="1" equivalent="none"/>
+        <input name="dib_28" num_pins="1" equivalent="none"/>
+        <input name="dib_29" num_pins="1" equivalent="none"/>
+        <input name="dib_30" num_pins="1" equivalent="none"/>
+        <input name="dib_31" num_pins="1" equivalent="none"/>
+        <input name="dipb_0" num_pins="1" equivalent="none"/>
+        <input name="dipb_1" num_pins="1" equivalent="none"/>
+        <input name="dipb_2" num_pins="1" equivalent="none"/>
+        <input name="dipb_3" num_pins="1" equivalent="none"/>
+        <output name="doa" num_pins="32" equivalent="none"/>
+        <output name="dopa" num_pins="4" equivalent="none"/>
+        <output name="dob" num_pins="32" equivalent="none"/>
+        <output name="dopb" num_pins="4" equivalent="none"/>
+        <clock name="clk" num_pins="1"/>
+        <fc in_type="frac" in_val="0.15" out_type="frac" out_val="0.10"/>
+        <pinlocations pattern="custom">
+          <loc side="top" yoffset="0">ramb36.dia_1 ramb36.dia_2 ramb36.dia_8 ramb36.dia_9 ramb36.dia_11 ramb36.rstregb_0 ramb36.rstregb_1 ramb36.dib_2 ramb36.dib_8 ramb36.dib_9 ramb36.dib_11 ramb36.doa[0] ramb36.doa[2] ramb36.doa[8] ramb36.doa[10] ramb36.dob[0] ramb36.dob[2] ramb36.dob[8] ramb36.dob[10] ramb36.clk</loc>
+          <loc side="top" yoffset="1">ramb36.addra_0 ramb36.addra_1 ramb36.addra_4 ramb36.addra_8 ramb36.addra_13 ramb36.addra_15 ramb36.addra_17 ramb36.addra_19 ramb36.addra_26 ramb36.addra_28 ramb36.dia_4 ramb36.dia_5 ramb36.dia_12 ramb36.dia_13 ramb36.dipa_1 ramb36.rstramb_0 ramb36.rstramb_1 ramb36.addrb_0 ramb36.addrb_2 ramb36.addrb_4 ramb36.addrb_11 ramb36.addrb_13 ramb36.addrb_16 ramb36.addrb_17 ramb36.addrb_23 ramb36.addrb_26 ramb36.addrb_28 ramb36.dib_0 ramb36.dib_6 ramb36.dib_12 ramb36.dib_14 ramb36.dib_16 ramb36.doa[4] ramb36.doa[6] ramb36.doa[13] ramb36.dopa[0] ramb36.dob[4] ramb36.dob[6] ramb36.dob[13] ramb36.dopb[0]</loc>
+          <loc side="top" yoffset="2">ramb36.ena_0 ramb36.ena_1 ramb36.regcea_1 ramb36.addra_10 ramb36.wea_0 ramb36.wea_1 ramb36.wea_3 ramb36.wea_5 ramb36.dia_7 ramb36.dia_15 ramb36.dia_24 ramb36.dipa_2 ramb36.enb_1 ramb36.regceb_0 ramb36.addrb_10 ramb36.addrb_25 ramb36.web_1 ramb36.web_2 ramb36.web_4 ramb36.web_5 ramb36.web_7 ramb36.web_8 ramb36.web_10 ramb36.web_11 ramb36.dib_15 ramb36.dib_24 ramb36.dipb_2 ramb36.doa[7] ramb36.doa[16] ramb36.dob[7] ramb36.dob[16]</loc>
+          <loc side="top" yoffset="3">ramb36.rstrama_0 ramb36.rstrama_1 ramb36.addra_5 ramb36.addra_7 ramb36.addra_9 ramb36.addra_12 ramb36.addra_18 ramb36.addra_20 ramb36.addra_22 ramb36.addra_24 ramb36.dia_17 ramb36.dia_18 ramb36.dia_25 ramb36.dia_26 ramb36.dipa_3 ramb36.addrb_3 ramb36.addrb_6 ramb36.addrb_7 ramb36.addrb_12 ramb36.addrb_14 ramb36.addrb_20 ramb36.addrb_21 ramb36.addrb_24 ramb36.addrb_27 ramb36.dib_18 ramb36.dib_19 ramb36.dib_26 ramb36.dib_27 ramb36.dipb_3 ramb36.doa[17] ramb36.doa[19] ramb36.doa[26] ramb36.dopa[2] ramb36.dob[17] ramb36.dob[19] ramb36.dob[26] ramb36.dopb[2]</loc>
+          <loc side="top" yoffset="4">ramb36.rstrega_0 ramb36.rstrega_1 ramb36.dia_21 ramb36.dia_22 ramb36.dia_28 ramb36.dia_29 ramb36.dia_31 ramb36.dib_21 ramb36.dib_22 ramb36.dib_23 ramb36.dib_29 ramb36.dib_30 ramb36.dib_31 ramb36.doa[20] ramb36.doa[22] ramb36.doa[28] ramb36.doa[30] ramb36.dob[20] ramb36.dob[22] ramb36.dob[28] ramb36.dob[30]</loc>
+          <loc side="right" yoffset="0">ramb36.dia_3 ramb36.dia_10 ramb36.dib_1 ramb36.dib_3 ramb36.dib_10 ramb36.doa[1] ramb36.doa[3] ramb36.doa[9] ramb36.doa[11] ramb36.dob[1] ramb36.dob[3] ramb36.dob[9] ramb36.dob[11]</loc>
+          <loc side="right" yoffset="1">ramb36.addra_2 ramb36.addra_11 ramb36.addra_16 ramb36.addra_23 ramb36.dia_0 ramb36.dia_6 ramb36.dia_14 ramb36.dia_16 ramb36.addrb_1 ramb36.addrb_8 ramb36.addrb_15 ramb36.addrb_19 ramb36.dib_4 ramb36.dib_5 ramb36.dib_13 ramb36.dipb_1 ramb36.doa[5] ramb36.doa[12] ramb36.doa[14] ramb36.dopa[1] ramb36.dob[5] ramb36.dob[12] ramb36.dob[14] ramb36.dopb[1]</loc>
+          <loc side="right" yoffset="2">ramb36.regcea_0 ramb36.addra_25 ramb36.wea_2 ramb36.wea_4 ramb36.dipa_0 ramb36.enb_0 ramb36.regceb_1 ramb36.web_0 ramb36.web_3 ramb36.web_6 ramb36.web_9 ramb36.dib_7 ramb36.dipb_0 ramb36.doa[15] ramb36.doa[24] ramb36.dob[15] ramb36.dob[24]</loc>
+          <loc side="right" yoffset="3">ramb36.addra_3 ramb36.addra_6 ramb36.addra_14 ramb36.addra_21 ramb36.addra_27 ramb36.dia_19 ramb36.dia_27 ramb36.addrb_5 ramb36.addrb_9 ramb36.addrb_18 ramb36.addrb_22 ramb36.dib_17 ramb36.dib_25 ramb36.doa[18] ramb36.doa[25] ramb36.doa[27] ramb36.dopa[3] ramb36.dob[18] ramb36.dob[25] ramb36.dob[27] ramb36.dopb[3]</loc>
+          <loc side="right" yoffset="4">ramb36.dia_20 ramb36.dia_23 ramb36.dia_30 ramb36.dib_20 ramb36.dib_28 ramb36.doa[21] ramb36.doa[23] ramb36.doa[29] ramb36.doa[31] ramb36.dob[21] ramb36.dob[23] ramb36.dob[29] ramb36.dob[31]</loc>
+        </pinlocations>
+      </sub_tile>
+    </tile>
+    <!-- DSP site, five tiles tall: two slices -->
+    <tile name="dsp48e1" height="5">
+      <sub_tile name="dsp48e1">
+        <equivalent_sites>
+          <site pb_type="dsp48e1"/>
+        </equivalent_sites>
+        <input name="s0_a_0" num_pins="1" equivalent="none"/>
+        <input name="s0_a_1" num_pins="1" equivalent="none"/>
+        <input name="s0_a_2" num_pins="1" equivalent="none"/>
+        <input name="s0_a_3" num_pins="1" equivalent="none"/>
+        <input name="s0_a_4" num_pins="1" equivalent="none"/>
+        <input name="s0_a_5" num_pins="1" equivalent="none"/>
+        <input name="s0_a_6" num_pins="1" equivalent="none"/>
+        <input name="s0_a_7" num_pins="1" equivalent="none"/>
+        <input name="s0_a_8" num_pins="1" equivalent="none"/>
+        <input name="s0_a_9" num_pins="1" equivalent="none"/>
+        <input name="s0_a_10" num_pins="1" equivalent="none"/>
+        <input name="s0_a_11" num_pins="1" equivalent="none"/>
+        <input name="s0_a_12" num_pins="1" equivalent="none"/>
+        <input name="s0_a_13" num_pins="1" equivalent="none"/>
+        <input name="s0_a_14" num_pins="1" equivalent="none"/>
+        <input name="s0_a_15" num_pins="1" equivalent="none"/>
+        <input name="s0_a_16" num_pins="1" equivalent="none"/>
+        <input name="s0_a_17" num_pins="1" equivalent="none"/>
+        <input name="s0_a_18" num_pins="1" equivalent="none"/>
+        <input name="s0_a_19" num_pins="1" equivalent="none"/>
+        <input name="s0_a_20" num_pins="1" equivalent="none"/>
+        <input name="s0_a_21" num_pins="1" equivalent="none"/>
+        <input name="s0_a_22" num_pins="1" equivalent="none"/>
+        <input name="s0_a_23" num_pins="1" equivalent="none"/>
+        <input name="s0_a_24" num_pins="1" equivalent="none"/>
+        <input name="s0_a_25" num_pins="1" equivalent="none"/>
+        <input name="s0_a_26" num_pins="1" equivalent="none"/>
+        <input name="s0_a_27" num_pins="1" equivalent="none"/>
+        <input name="s0_a_28" num_pins="1" equivalent="none"/>
+        <input name="s0_a_29" num_pins="1" equivalent="none"/>
+        <input name="s0_b_0" num_pins="1" equivalent="none"/>
+        <input name="s0_b_1" num_pins="1" equivalent="none"/>
+        <input name="s0_b_2" num_pins="1" equivalent="none"/>
+        <input name="s0_b_3" num_pins="1" equivalent="none"/>
+        <input name="s0_b_4" num_pins="1" equivalent="none"/>
+        <input name="s0_b_5" num_pins="1" equivalent="none"/>
+        <input name="s0_b_6" num_pins="1" equivalent="none"/>
+        <input name="s0_b_7" num_pins="1" equivalent="none"/>
+        <input name="s0_b_8" num_pins="1" equivalent="none"/>
+        <input name="s0_b_9" num_pins="1" equivalent="none"/>
+        <input name="s0_b_10" num_pins="1" equivalent="none"/>
+        <input name="s0_b_11" num_pins="1" equivalent="none"/>
+        <input name="s0_b_12" num_pins="1" equivalent="none"/>
+        <input name="s0_b_13" num_pins="1" equivalent="none"/>
+        <input name="s0_b_14" num_pins="1" equivalent="none"/>
+        <input name="s0_b_15" num_pins="1" equivalent="none"/>
+        <input name="s0_b_16" num_pins="1" equivalent="none"/>
+        <input name="s0_b_17" num_pins="1" equivalent="none"/>
+        <input name="s0_c_0" num_pins="1" equivalent="none"/>
+        <input name="s0_c_1" num_pins="1" equivalent="none"/>
+        <input name="s0_c_2" num_pins="1" equivalent="none"/>
+        <input name="s0_c_3" num_pins="1" equivalent="none"/>
+        <input name="s0_c_4" num_pins="1" equivalent="none"/>
+        <input name="s0_c_5" num_pins="1" equivalent="none"/>
+        <input name="s0_c_6" num_pins="1" equivalent="none"/>
+        <input name="s0_c_7" num_pins="1" equivalent="none"/>
+        <input name="s0_c_8" num_pins="1" equivalent="none"/>
+        <input name="s0_c_9" num_pins="1" equivalent="none"/>
+        <input name="s0_c_10" num_pins="1" equivalent="none"/>
+        <input name="s0_c_11" num_pins="1" equivalent="none"/>
+        <input name="s0_c_12" num_pins="1" equivalent="none"/>
+        <input name="s0_c_13" num_pins="1" equivalent="none"/>
+        <input name="s0_c_14" num_pins="1" equivalent="none"/>
+        <input name="s0_c_15" num_pins="1" equivalent="none"/>
+        <input name="s0_c_16" num_pins="1" equivalent="none"/>
+        <input name="s0_c_17" num_pins="1" equivalent="none"/>
+        <input name="s0_c_18" num_pins="1" equivalent="none"/>
+        <input name="s0_c_19" num_pins="1" equivalent="none"/>
+        <input name="s0_c_20" num_pins="1" equivalent="none"/>
+        <input name="s0_c_21" num_pins="1" equivalent="none"/>
+        <input name="s0_c_22" num_pins="1" equivalent="none"/>
+        <input name="s0_c_23" num_pins="1" equivalent="none"/>
+        <input name="s0_c_24" num_pins="1" equivalent="none"/>
+        <input name="s0_c_25" num_pins="1" equivalent="none"/>
+        <input name="s0_c_26" num_pins="1" equivalent="none"/>
+        <input name="s0_c_27" num_pins="1" equivalent="none"/>
+        <input name="s0_c_28" num_pins="1" equivalent="none"/>
+        <input name="s0_c_29" num_pins="1" equivalent="none"/>
+        <input name="s0_c_30" num_pins="1" equivalent="none"/>
+        <input name="s0_c_31" num_pins="1" equivalent="none"/>
+        <input name="s0_c_32" num_pins="1" equivalent="none"/>
+        <input name="s0_c_33" num_pins="1" equivalent="none"/>
+        <input name="s0_c_34" num_pins="1" equivalent="none"/>
+        <input name="s0_c_35" num_pins="1" equivalent="none"/>
+        <input name="s0_c_36" num_pins="1" equivalent="none"/>
+        <input name="s0_c_37" num_pins="1" equivalent="none"/>
+        <input name="s0_c_38" num_pins="1" equivalent="none"/>
+        <input name="s0_c_39" num_pins="1" equivalent="none"/>
+        <input name="s0_c_40" num_pins="1" equivalent="none"/>
+        <input name="s0_c_41" num_pins="1" equivalent="none"/>
+        <input name="s0_c_42" num_pins="1" equivalent="none"/>
+        <input name="s0_c_43" num_pins="1" equivalent="none"/>
+        <input name="s0_c_44" num_pins="1" equivalent="none"/>
+        <input name="s0_c_45" num_pins="1" equivalent="none"/>
+        <input name="s0_c_46" num_pins="1" equivalent="none"/>
+        <input name="s0_c_47" num_pins="1" equivalent="none"/>
+        <input name="s0_d_0" num_pins="1" equivalent="none"/>
+        <input name="s0_d_1" num_pins="1" equivalent="none"/>
+        <input name="s0_d_2" num_pins="1" equivalent="none"/>
+        <input name="s0_d_3" num_pins="1" equivalent="none"/>
+        <input name="s0_d_4" num_pins="1" equivalent="none"/>
+        <input name="s0_d_5" num_pins="1" equivalent="none"/>
+        <input name="s0_d_6" num_pins="1" equivalent="none"/>
+        <input name="s0_d_7" num_pins="1" equivalent="none"/>
+        <input name="s0_d_8" num_pins="1" equivalent="none"/>
+        <input name="s0_d_9" num_pins="1" equivalent="none"/>
+        <input name="s0_d_10" num_pins="1" equivalent="none"/>
+        <input name="s0_d_11" num_pins="1" equivalent="none"/>
+        <input name="s0_d_12" num_pins="1" equivalent="none"/>
+        <input name="s0_d_13" num_pins="1" equivalent="none"/>
+        <input name="s0_d_14" num_pins="1" equivalent="none"/>
+        <input name="s0_d_15" num_pins="1" equivalent="none"/>
+        <input name="s0_d_16" num_pins="1" equivalent="none"/>
+        <input name="s0_d_17" num_pins="1" equivalent="none"/>
+        <input name="s0_d_18" num_pins="1" equivalent="none"/>
+        <input name="s0_d_19" num_pins="1" equivalent="none"/>
+        <input name="s0_d_20" num_pins="1" equivalent="none"/>
+        <input name="s0_d_21" num_pins="1" equivalent="none"/>
+        <input name="s0_d_22" num_pins="1" equivalent="none"/>
+        <input name="s0_d_23" num_pins="1" equivalent="none"/>
+        <input name="s0_d_24" num_pins="1" equivalent="none"/>
+        <input name="s0_opmode_0" num_pins="1" equivalent="none"/>
+        <input name="s0_opmode_1" num_pins="1" equivalent="none"/>
+        <input name="s0_opmode_2" num_pins="1" equivalent="none"/>
+        <input name="s0_opmode_3" num_pins="1" equivalent="none"/>
+        <input name="s0_opmode_4" num_pins="1" equivalent="none"/>
+        <input name="s0_opmode_5" num_pins="1" equivalent="none"/>
+        <input name="s0_opmode_6" num_pins="1" equivalent="none"/>
+        <input name="s0_alumode_0" num_pins="1" equivalent="none"/>
+        <input name="s0_alumode_1" num_pins="1" equivalent="none"/>
+        <input name="s0_alumode_2" num_pins="1" equivalent="none"/>
+        <input name="s0_alumode_3" num_pins="1" equivalent="none"/>
+        <input name="s0_inmode_0" num_pins="1" equivalent="none"/>
+        <input name="s0_inmode_1" num_pins="1" equivalent="none"/>
+        <input name="s0_inmode_2" num_pins="1" equivalent="none"/>
+        <input name="s0_inmode_3" num_pins="1" equivalent="none"/>
+        <input name="s0_inmode_4" num_pins="1" equivalent="none"/>
+        <input name="s0_carryinsel_0" num_pins="1" equivalent="none"/>
+        <input name="s0_carryinsel_1" num_pins="1" equivalent="none"/>
+        <input name="s0_carryinsel_2" num_pins="1" equivalent="none"/>
+        <input name="s0_carryin_0" num_pins="1" equivalent="none"/>
+        <input name="s0_cea1_0" num_pins="1" equivalent="none"/>
+        <input name="s0_cea2_0" num_pins="1" equivalent="none"/>
+        <input name="s0_ceb1_0" num_pins="1" equivalent="none"/>
+        <input name="s0_ceb2_0" num_pins="1" equivalent="none"/>
+        <input name="s0_cec_0" num_pins="1" equivalent="none"/>
+        <input name="s0_ced_0" num_pins="1" equivalent="none"/>
+        <input name="s0_cead_0" num_pins="1" equivalent="none"/>
+        <input name="s0_cem_0" num_pins="1" equivalent="none"/>
+        <input name="s0_cep_0" num_pins="1" equivalent="none"/>
+        <input name="s0_cectrl_0" num_pins="1" equivalent="none"/>
+        <input name="s0_cecarryin_0" num_pins="1" equivalent="none"/>
+        <input name="s0_cealumode_0" num_pins="1" equivalent="none"/>
+        <input name="s0_ceinmode_0" num_pins="1" equivalent="none"/>
+        <input name="s0_rsta_0" num_pins="1" equivalent="none"/>
+        <input name="s0_rstb_0" num_pins="1" equivalent="none"/>
+        <input name="s0_rstc_0" num_pins="1" equivalent="none"/>
+        <input name="s0_rstd_0" num_pins="1" equivalent="none"/>
+        <input name="s0_rstm_0" num_pins="1" equivalent="none"/>
+        <input name="s0_rstp_0" num_pins="1" equivalent="none"/>
+        <input name="s0_rstctrl_0" num_pins="1" equivalent="none"/>
+        <input name="s0_rstallcarryin_0" num_pins="1" equivalent="none"/>
+        <input name="s0_rstalumode_0" num_pins="1" equivalent="none"/>
+        <input name="s0_rstinmode_0" num_pins="1" equivalent="none"/>
+        <input name="s1_a_0" num_pins="1" equivalent="none"/>
+        <input name="s1_a_1" num_pins="1" equivalent="none"/>
+        <input name="s1_a_2" num_pins="1" equivalent="none"/>
+        <input name="s1_a_3" num_pins="1" equivalent="none"/>
+        <input name="s1_a_4" num_pins="1" equivalent="none"/>
+        <input name="s1_a_5" num_pins="1" equivalent="none"/>
+        <input name="s1_a_6" num_pins="1" equivalent="none"/>
+        <input name="s1_a_7" num_pins="1" equivalent="none"/>
+        <input name="s1_a_8" num_pins="1" equivalent="none"/>
+        <input name="s1_a_9" num_pins="1" equivalent="none"/>
+        <input name="s1_a_10" num_pins="1" equivalent="none"/>
+        <input name="s1_a_11" num_pins="1" equivalent="none"/>
+        <input name="s1_a_12" num_pins="1" equivalent="none"/>
+        <input name="s1_a_13" num_pins="1" equivalent="none"/>
+        <input name="s1_a_14" num_pins="1" equivalent="none"/>
+        <input name="s1_a_15" num_pins="1" equivalent="none"/>
+        <input name="s1_a_16" num_pins="1" equivalent="none"/>
+        <input name="s1_a_17" num_pins="1" equivalent="none"/>
+        <input name="s1_a_18" num_pins="1" equivalent="none"/>
+        <input name="s1_a_19" num_pins="1" equivalent="none"/>
+        <input name="s1_a_20" num_pins="1" equivalent="none"/>
+        <input name="s1_a_21" num_pins="1" equivalent="none"/>
+        <input name="s1_a_22" num_pins="1" equivalent="none"/>
+        <input name="s1_a_23" num_pins="1" equivalent="none"/>
+        <input name="s1_a_24" num_pins="1" equivalent="none"/>
+        <input name="s1_a_25" num_pins="1" equivalent="none"/>
+        <input name="s1_a_26" num_pins="1" equivalent="none"/>
+        <input name="s1_a_27" num_pins="1" equivalent="none"/>
+        <input name="s1_a_28" num_pins="1" equivalent="none"/>
+        <input name="s1_a_29" num_pins="1" equivalent="none"/>
+        <input name="s1_b_0" num_pins="1" equivalent="none"/>
+        <input name="s1_b_1" num_pins="1" equivalent="none"/>
+        <input name="s1_b_2" num_pins="1" equivalent="none"/>
+        <input name="s1_b_3" num_pins="1" equivalent="none"/>
+        <input name="s1_b_4" num_pins="1" equivalent="none"/>
+        <input name="s1_b_5" num_pins="1" equivalent="none"/>
+        <input name="s1_b_6" num_pins="1" equivalent="none"/>
+        <input name="s1_b_7" num_pins="1" equivalent="none"/>
+        <input name="s1_b_8" num_pins="1" equivalent="none"/>
+        <input name="s1_b_9" num_pins="1" equivalent="none"/>
+        <input name="s1_b_10" num_pins="1" equivalent="none"/>
+        <input name="s1_b_11" num_pins="1" equivalent="none"/>
+        <input name="s1_b_12" num_pins="1" equivalent="none"/>
+        <input name="s1_b_13" num_pins="1" equivalent="none"/>
+        <input name="s1_b_14" num_pins="1" equivalent="none"/>
+        <input name="s1_b_15" num_pins="1" equivalent="none"/>
+        <input name="s1_b_16" num_pins="1" equivalent="none"/>
+        <input name="s1_b_17" num_pins="1" equivalent="none"/>
+        <input name="s1_c_0" num_pins="1" equivalent="none"/>
+        <input name="s1_c_1" num_pins="1" equivalent="none"/>
+        <input name="s1_c_2" num_pins="1" equivalent="none"/>
+        <input name="s1_c_3" num_pins="1" equivalent="none"/>
+        <input name="s1_c_4" num_pins="1" equivalent="none"/>
+        <input name="s1_c_5" num_pins="1" equivalent="none"/>
+        <input name="s1_c_6" num_pins="1" equivalent="none"/>
+        <input name="s1_c_7" num_pins="1" equivalent="none"/>
+        <input name="s1_c_8" num_pins="1" equivalent="none"/>
+        <input name="s1_c_9" num_pins="1" equivalent="none"/>
+        <input name="s1_c_10" num_pins="1" equivalent="none"/>
+        <input name="s1_c_11" num_pins="1" equivalent="none"/>
+        <input name="s1_c_12" num_pins="1" equivalent="none"/>
+        <input name="s1_c_13" num_pins="1" equivalent="none"/>
+        <input name="s1_c_14" num_pins="1" equivalent="none"/>
+        <input name="s1_c_15" num_pins="1" equivalent="none"/>
+        <input name="s1_c_16" num_pins="1" equivalent="none"/>
+        <input name="s1_c_17" num_pins="1" equivalent="none"/>
+        <input name="s1_c_18" num_pins="1" equivalent="none"/>
+        <input name="s1_c_19" num_pins="1" equivalent="none"/>
+        <input name="s1_c_20" num_pins="1" equivalent="none"/>
+        <input name="s1_c_21" num_pins="1" equivalent="none"/>
+        <input name="s1_c_22" num_pins="1" equivalent="none"/>
+        <input name="s1_c_23" num_pins="1" equivalent="none"/>
+        <input name="s1_c_24" num_pins="1" equivalent="none"/>
+        <input name="s1_c_25" num_pins="1" equivalent="none"/>
+        <input name="s1_c_26" num_pins="1" equivalent="none"/>
+        <input name="s1_c_27" num_pins="1" equivalent="none"/>
+        <input name="s1_c_28" num_pins="1" equivalent="none"/>
+        <input name="s1_c_29" num_pins="1" equivalent="none"/>
+        <input name="s1_c_30" num_pins="1" equivalent="none"/>
+        <input name="s1_c_31" num_pins="1" equivalent="none"/>
+        <input name="s1_c_32" num_pins="1" equivalent="none"/>
+        <input name="s1_c_33" num_pins="1" equivalent="none"/>
+        <input name="s1_c_34" num_pins="1" equivalent="none"/>
+        <input name="s1_c_35" num_pins="1" equivalent="none"/>
+        <input name="s1_c_36" num_pins="1" equivalent="none"/>
+        <input name="s1_c_37" num_pins="1" equivalent="none"/>
+        <input name="s1_c_38" num_pins="1" equivalent="none"/>
+        <input name="s1_c_39" num_pins="1" equivalent="none"/>
+        <input name="s1_c_40" num_pins="1" equivalent="none"/>
+        <input name="s1_c_41" num_pins="1" equivalent="none"/>
+        <input name="s1_c_42" num_pins="1" equivalent="none"/>
+        <input name="s1_c_43" num_pins="1" equivalent="none"/>
+        <input name="s1_c_44" num_pins="1" equivalent="none"/>
+        <input name="s1_c_45" num_pins="1" equivalent="none"/>
+        <input name="s1_c_46" num_pins="1" equivalent="none"/>
+        <input name="s1_c_47" num_pins="1" equivalent="none"/>
+        <input name="s1_d_0" num_pins="1" equivalent="none"/>
+        <input name="s1_d_1" num_pins="1" equivalent="none"/>
+        <input name="s1_d_2" num_pins="1" equivalent="none"/>
+        <input name="s1_d_3" num_pins="1" equivalent="none"/>
+        <input name="s1_d_4" num_pins="1" equivalent="none"/>
+        <input name="s1_d_5" num_pins="1" equivalent="none"/>
+        <input name="s1_d_6" num_pins="1" equivalent="none"/>
+        <input name="s1_d_7" num_pins="1" equivalent="none"/>
+        <input name="s1_d_8" num_pins="1" equivalent="none"/>
+        <input name="s1_d_9" num_pins="1" equivalent="none"/>
+        <input name="s1_d_10" num_pins="1" equivalent="none"/>
+        <input name="s1_d_11" num_pins="1" equivalent="none"/>
+        <input name="s1_d_12" num_pins="1" equivalent="none"/>
+        <input name="s1_d_13" num_pins="1" equivalent="none"/>
+        <input name="s1_d_14" num_pins="1" equivalent="none"/>
+        <input name="s1_d_15" num_pins="1" equivalent="none"/>
+        <input name="s1_d_16" num_pins="1" equivalent="none"/>
+        <input name="s1_d_17" num_pins="1" equivalent="none"/>
+        <input name="s1_d_18" num_pins="1" equivalent="none"/>
+        <input name="s1_d_19" num_pins="1" equivalent="none"/>
+        <input name="s1_d_20" num_pins="1" equivalent="none"/>
+        <input name="s1_d_21" num_pins="1" equivalent="none"/>
+        <input name="s1_d_22" num_pins="1" equivalent="none"/>
+        <input name="s1_d_23" num_pins="1" equivalent="none"/>
+        <input name="s1_d_24" num_pins="1" equivalent="none"/>
+        <input name="s1_opmode_0" num_pins="1" equivalent="none"/>
+        <input name="s1_opmode_1" num_pins="1" equivalent="none"/>
+        <input name="s1_opmode_2" num_pins="1" equivalent="none"/>
+        <input name="s1_opmode_3" num_pins="1" equivalent="none"/>
+        <input name="s1_opmode_4" num_pins="1" equivalent="none"/>
+        <input name="s1_opmode_5" num_pins="1" equivalent="none"/>
+        <input name="s1_opmode_6" num_pins="1" equivalent="none"/>
+        <input name="s1_alumode_0" num_pins="1" equivalent="none"/>
+        <input name="s1_alumode_1" num_pins="1" equivalent="none"/>
+        <input name="s1_alumode_2" num_pins="1" equivalent="none"/>
+        <input name="s1_alumode_3" num_pins="1" equivalent="none"/>
+        <input name="s1_inmode_0" num_pins="1" equivalent="none"/>
+        <input name="s1_inmode_1" num_pins="1" equivalent="none"/>
+        <input name="s1_inmode_2" num_pins="1" equivalent="none"/>
+        <input name="s1_inmode_3" num_pins="1" equivalent="none"/>
+        <input name="s1_inmode_4" num_pins="1" equivalent="none"/>
+        <input name="s1_carryinsel_0" num_pins="1" equivalent="none"/>
+        <input name="s1_carryinsel_1" num_pins="1" equivalent="none"/>
+        <input name="s1_carryinsel_2" num_pins="1" equivalent="none"/>
+        <input name="s1_carryin_0" num_pins="1" equivalent="none"/>
+        <input name="s1_cea1_0" num_pins="1" equivalent="none"/>
+        <input name="s1_cea2_0" num_pins="1" equivalent="none"/>
+        <input name="s1_ceb1_0" num_pins="1" equivalent="none"/>
+        <input name="s1_ceb2_0" num_pins="1" equivalent="none"/>
+        <input name="s1_cec_0" num_pins="1" equivalent="none"/>
+        <input name="s1_ced_0" num_pins="1" equivalent="none"/>
+        <input name="s1_cead_0" num_pins="1" equivalent="none"/>
+        <input name="s1_cem_0" num_pins="1" equivalent="none"/>
+        <input name="s1_cep_0" num_pins="1" equivalent="none"/>
+        <input name="s1_cectrl_0" num_pins="1" equivalent="none"/>
+        <input name="s1_cecarryin_0" num_pins="1" equivalent="none"/>
+        <input name="s1_cealumode_0" num_pins="1" equivalent="none"/>
+        <input name="s1_ceinmode_0" num_pins="1" equivalent="none"/>
+        <input name="s1_rsta_0" num_pins="1" equivalent="none"/>
+        <input name="s1_rstb_0" num_pins="1" equivalent="none"/>
+        <input name="s1_rstc_0" num_pins="1" equivalent="none"/>
+        <input name="s1_rstd_0" num_pins="1" equivalent="none"/>
+        <input name="s1_rstm_0" num_pins="1" equivalent="none"/>
+        <input name="s1_rstp_0" num_pins="1" equivalent="none"/>
+        <input name="s1_rstctrl_0" num_pins="1" equivalent="none"/>
+        <input name="s1_rstallcarryin_0" num_pins="1" equivalent="none"/>
+        <input name="s1_rstalumode_0" num_pins="1" equivalent="none"/>
+        <input name="s1_rstinmode_0" num_pins="1" equivalent="none"/>
+        <output name="s0_p" num_pins="48" equivalent="none"/>
+        <output name="s0_carryout" num_pins="4" equivalent="none"/>
+        <output name="s0_patterndetect" num_pins="1" equivalent="none"/>
+        <output name="s0_patternbdetect" num_pins="1" equivalent="none"/>
+        <output name="s0_overflow" num_pins="1" equivalent="none"/>
+        <output name="s0_underflow" num_pins="1" equivalent="none"/>
+        <output name="s1_p" num_pins="48" equivalent="none"/>
+        <output name="s1_carryout" num_pins="4" equivalent="none"/>
+        <output name="s1_patterndetect" num_pins="1" equivalent="none"/>
+        <output name="s1_patternbdetect" num_pins="1" equivalent="none"/>
+        <output name="s1_overflow" num_pins="1" equivalent="none"/>
+        <output name="s1_underflow" num_pins="1" equivalent="none"/>
+        <clock name="clk" num_pins="1"/>
+        <input name="acin" num_pins="30" equivalent="none"/>
+        <output name="acout" num_pins="30" equivalent="none"/>
+        <input name="bcin" num_pins="18" equivalent="none"/>
+        <output name="bcout" num_pins="18" equivalent="none"/>
+        <input name="pcin" num_pins="48" equivalent="none"/>
+        <output name="pcout" num_pins="48" equivalent="none"/>
+        <input name="carrycascin" num_pins="1" equivalent="none"/>
+        <output name="carrycascout" num_pins="1" equivalent="none"/>
+        <input name="multsignin" num_pins="1" equivalent="none"/>
+        <output name="multsignout" num_pins="1" equivalent="none"/>
+        <fc in_type="frac" in_val="0.15" out_type="frac" out_val="0.10">
+          <fc_override port_name="acin" fc_type="frac" fc_val="0"/>
+          <fc_override port_name="acout" fc_type="frac" fc_val="0"/>
+          <fc_override port_name="bcin" fc_type="frac" fc_val="0"/>
+          <fc_override port_name="bcout" fc_type="frac" fc_val="0"/>
+          <fc_override port_name="pcin" fc_type="frac" fc_val="0"/>
+          <fc_override port_name="pcout" fc_type="frac" fc_val="0"/>
+          <fc_override port_name="carrycascin" fc_type="frac" fc_val="0"/>
+          <fc_override port_name="carrycascout" fc_type="frac" fc_val="0"/>
+          <fc_override port_name="multsignin" fc_type="frac" fc_val="0"/>
+          <fc_override port_name="multsignout" fc_type="frac" fc_val="0"/>
+        </fc>
+        <pinlocations pattern="custom">
+          <loc side="top" yoffset="0">dsp48e1.s0_a_0 dsp48e1.s0_a_1 dsp48e1.s0_a_3 dsp48e1.s0_a_20 dsp48e1.s0_a_22 dsp48e1.s0_a_23 dsp48e1.s0_b_1 dsp48e1.s0_b_2 dsp48e1.s0_b_3 dsp48e1.s0_c_1 dsp48e1.s0_c_3 dsp48e1.s0_c_20 dsp48e1.s0_c_22 dsp48e1.s0_c_23 dsp48e1.s0_c_42 dsp48e1.s0_c_43 dsp48e1.s0_d_0 dsp48e1.s0_d_1 dsp48e1.s0_d_3 dsp48e1.s0_d_20 dsp48e1.s0_alumode_3 dsp48e1.s0_cealumode_0 dsp48e1.s0_ceinmode_0 dsp48e1.s0_rsta_0 dsp48e1.s0_rstp_0 dsp48e1.s1_a_0 dsp48e1.s1_a_3 dsp48e1.s1_a_20 dsp48e1.s1_a_22 dsp48e1.s1_a_23 dsp48e1.s1_b_1 dsp48e1.s1_b_2 dsp48e1.s1_c_0 dsp48e1.s1_c_1 dsp48e1.s1_c_3 dsp48e1.s1_c_20 dsp48e1.s1_c_22 dsp48e1.s1_c_23 dsp48e1.s1_c_42 dsp48e1.s1_c_43 dsp48e1.s1_d_0 dsp48e1.s1_d_1 dsp48e1.s1_d_3 dsp48e1.s1_d_20 dsp48e1.s0_p[0] dsp48e1.s0_p[2] dsp48e1.s0_p[20] dsp48e1.s0_p[22] dsp48e1.s0_p[40] dsp48e1.s0_p[42] dsp48e1.s1_p[0] dsp48e1.s1_p[2] dsp48e1.s1_p[20] dsp48e1.s1_p[22] dsp48e1.s1_p[40] dsp48e1.s1_p[42] dsp48e1.clk</loc>
+          <loc side="top" yoffset="1">dsp48e1.s0_a_4 dsp48e1.s0_a_5 dsp48e1.s0_a_7 dsp48e1.s0_a_24 dsp48e1.s0_a_26 dsp48e1.s0_a_27 dsp48e1.s0_b_5 dsp48e1.s0_b_6 dsp48e1.s0_c_4 dsp48e1.s0_c_5 dsp48e1.s0_c_7 dsp48e1.s0_c_24 dsp48e1.s0_c_26 dsp48e1.s0_c_27 dsp48e1.s0_d_4 dsp48e1.s0_d_6 dsp48e1.s0_d_21 dsp48e1.s0_inmode_1 dsp48e1.s0_cea1_0 dsp48e1.s0_ceb1_0 dsp48e1.s0_cead_0 dsp48e1.s0_rstc_0 dsp48e1.s0_rstd_0 dsp48e1.s0_rstm_0 dsp48e1.s0_rstallcarryin_0 dsp48e1.s0_rstalumode_0 dsp48e1.s1_a_4 dsp48e1.s1_a_5 dsp48e1.s1_a_7 dsp48e1.s1_a_24 dsp48e1.s1_a_26 dsp48e1.s1_a_27 dsp48e1.s1_b_5 dsp48e1.s1_b_6 dsp48e1.s1_c_4 dsp48e1.s1_c_5 dsp48e1.s1_c_7 dsp48e1.s1_c_24 dsp48e1.s1_c_26 dsp48e1.s1_c_27 dsp48e1.s1_d_4 dsp48e1.s1_d_6 dsp48e1.s1_d_21 dsp48e1.s1_inmode_1 dsp48e1.s0_p[4] dsp48e1.s0_p[6] dsp48e1.s0_p[24] dsp48e1.s0_p[26] dsp48e1.s0_carryout[0] dsp48e1.s0_carryout[2] dsp48e1.s1_p[4] dsp48e1.s1_p[6] dsp48e1.s1_p[24] dsp48e1.s1_p[26]</loc>
+          <loc side="top" yoffset="2">dsp48e1.s0_a_8 dsp48e1.s0_a_9 dsp48e1.s0_a_11 dsp48e1.s0_a_28 dsp48e1.s0_b_8 dsp48e1.s0_b_9 dsp48e1.s0_b_11 dsp48e1.s0_c_8 dsp48e1.s0_c_10 dsp48e1.s0_c_11 dsp48e1.s0_c_29 dsp48e1.s0_c_30 dsp48e1.s0_c_31 dsp48e1.s0_d_8 dsp48e1.s0_d_11 dsp48e1.s0_d_22 dsp48e1.s0_opmode_1 dsp48e1.s0_opmode_2 dsp48e1.s0_opmode_4 dsp48e1.s0_opmode_5 dsp48e1.s0_inmode_2 dsp48e1.s0_inmode_3 dsp48e1.s0_cec_0 dsp48e1.s0_cem_0 dsp48e1.s0_cectrl_0 dsp48e1.s0_rstb_0 dsp48e1.s1_a_8 dsp48e1.s1_a_9 dsp48e1.s1_a_11 dsp48e1.s1_a_28 dsp48e1.s1_b_8 dsp48e1.s1_b_9 dsp48e1.s1_c_8 dsp48e1.s1_c_9 dsp48e1.s1_c_10 dsp48e1.s1_c_11 dsp48e1.s1_c_29 dsp48e1.s1_c_30 dsp48e1.s1_c_31 dsp48e1.s1_d_8 dsp48e1.s1_d_11 dsp48e1.s1_inmode_0 dsp48e1.s1_inmode_4 dsp48e1.s1_cep_0 dsp48e1.s1_rsta_0 dsp48e1.s0_p[8] dsp48e1.s0_p[10] dsp48e1.s0_p[28] dsp48e1.s0_p[30] dsp48e1.s0_patterndetect[0] dsp48e1.s0_overflow[0] dsp48e1.s1_p[8] dsp48e1.s1_p[10] dsp48e1.s1_p[28] dsp48e1.s1_p[30] dsp48e1.s1_patterndetect[0] dsp48e1.s1_overflow[0]</loc>
+          <loc side="top" yoffset="3">dsp48e1.s0_a_12 dsp48e1.s0_a_13 dsp48e1.s0_a_15 dsp48e1.s0_b_12 dsp48e1.s0_b_14 dsp48e1.s0_b_15 dsp48e1.s0_c_12 dsp48e1.s0_c_14 dsp48e1.s0_c_32 dsp48e1.s0_c_33 dsp48e1.s0_c_35 dsp48e1.s0_d_12 dsp48e1.s0_d_14 dsp48e1.s0_d_15 dsp48e1.s0_alumode_0 dsp48e1.s0_alumode_1 dsp48e1.s0_inmode_4 dsp48e1.s0_carryinsel_0 dsp48e1.s0_carryin_0 dsp48e1.s1_a_12 dsp48e1.s1_a_14 dsp48e1.s1_a_15 dsp48e1.s1_b_13 dsp48e1.s1_b_14 dsp48e1.s1_c_12 dsp48e1.s1_c_13 dsp48e1.s1_c_15 dsp48e1.s1_c_32 dsp48e1.s1_c_34 dsp48e1.s1_c_35 dsp48e1.s1_d_12 dsp48e1.s1_d_14 dsp48e1.s1_d_23 dsp48e1.s1_opmode_0 dsp48e1.s1_carryin_0 dsp48e1.s1_cea1_0 dsp48e1.s1_cec_0 dsp48e1.s1_cead_0 dsp48e1.s1_cem_0 dsp48e1.s1_cectrl_0 dsp48e1.s1_cecarryin_0 dsp48e1.s1_cealumode_0 dsp48e1.s1_ceinmode_0 dsp48e1.s1_rstc_0 dsp48e1.s1_rstm_0 dsp48e1.s0_p[12] dsp48e1.s0_p[14] dsp48e1.s0_p[32] dsp48e1.s0_p[34] dsp48e1.s1_p[12] dsp48e1.s1_p[14] dsp48e1.s1_p[32] dsp48e1.s1_p[34] dsp48e1.s1_carryout[0] dsp48e1.s1_carryout[2] dsp48e1.s1_underflow[0]</loc>
+          <loc side="top" yoffset="4">dsp48e1.s0_a_16 dsp48e1.s0_a_17 dsp48e1.s0_a_19 dsp48e1.s0_b_16 dsp48e1.s0_c_16 dsp48e1.s0_c_17 dsp48e1.s0_c_19 dsp48e1.s0_c_36 dsp48e1.s0_c_37 dsp48e1.s0_c_39 dsp48e1.s0_c_45 dsp48e1.s0_c_46 dsp48e1.s0_d_16 dsp48e1.s0_d_17 dsp48e1.s0_d_19 dsp48e1.s1_a_16 dsp48e1.s1_a_18 dsp48e1.s1_a_19 dsp48e1.s1_b_17 dsp48e1.s1_c_16 dsp48e1.s1_c_18 dsp48e1.s1_c_19 dsp48e1.s1_c_37 dsp48e1.s1_c_38 dsp48e1.s1_c_44 dsp48e1.s1_c_45 dsp48e1.s1_c_47 dsp48e1.s1_d_16 dsp48e1.s1_d_18 dsp48e1.s1_d_19 dsp48e1.s1_opmode_4 dsp48e1.s1_opmode_5 dsp48e1.s1_opmode_6 dsp48e1.s1_alumode_1 dsp48e1.s1_alumode_3 dsp48e1.s1_inmode_2 dsp48e1.s1_inmode_3 dsp48e1.s1_carryinsel_0 dsp48e1.s1_carryinsel_2 dsp48e1.s1_rstb_0 dsp48e1.s1_rstp_0 dsp48e1.s1_rstctrl_0 dsp48e1.s1_rstallcarryin_0 dsp48e1.s1_rstinmode_0 dsp48e1.s0_p[16] dsp48e1.s0_p[18] dsp48e1.s0_p[36] dsp48e1.s0_p[38] dsp48e1.s0_p[44] dsp48e1.s0_p[46] dsp48e1.s1_p[16] dsp48e1.s1_p[18] dsp48e1.s1_p[36] dsp48e1.s1_p[38] dsp48e1.s1_p[44] dsp48e1.s1_p[46] dsp48e1.acout dsp48e1.bcout dsp48e1.pcout dsp48e1.carrycascout dsp48e1.multsignout</loc>
+          <loc side="right" yoffset="0">dsp48e1.s0_a_2 dsp48e1.s0_a_21 dsp48e1.s0_b_0 dsp48e1.s0_c_0 dsp48e1.s0_c_2 dsp48e1.s0_c_21 dsp48e1.s0_c_40 dsp48e1.s0_c_41 dsp48e1.s0_d_2 dsp48e1.s0_d_24 dsp48e1.s0_alumode_2 dsp48e1.s1_a_1 dsp48e1.s1_a_2 dsp48e1.s1_a_21 dsp48e1.s1_b_0 dsp48e1.s1_b_3 dsp48e1.s1_c_2 dsp48e1.s1_c_21 dsp48e1.s1_c_40 dsp48e1.s1_c_41 dsp48e1.s1_d_2 dsp48e1.s1_d_24 dsp48e1.s0_p[1] dsp48e1.s0_p[3] dsp48e1.s0_p[21] dsp48e1.s0_p[23] dsp48e1.s0_p[41] dsp48e1.s0_p[43] dsp48e1.s1_p[1] dsp48e1.s1_p[3] dsp48e1.s1_p[21] dsp48e1.s1_p[23] dsp48e1.s1_p[41] dsp48e1.s1_p[43] dsp48e1.acin dsp48e1.bcin dsp48e1.pcin dsp48e1.carrycascin dsp48e1.multsignin</loc>
+          <loc side="right" yoffset="1">dsp48e1.s0_a_6 dsp48e1.s0_a_25 dsp48e1.s0_b_4 dsp48e1.s0_b_7 dsp48e1.s0_c_6 dsp48e1.s0_c_25 dsp48e1.s0_d_5 dsp48e1.s0_d_7 dsp48e1.s0_cea2_0 dsp48e1.s0_ceb2_0 dsp48e1.s0_ced_0 dsp48e1.s0_rstctrl_0 dsp48e1.s0_rstinmode_0 dsp48e1.s1_a_6 dsp48e1.s1_a_25 dsp48e1.s1_b_4 dsp48e1.s1_b_7 dsp48e1.s1_c_6 dsp48e1.s1_c_25 dsp48e1.s1_d_5 dsp48e1.s1_d_7 dsp48e1.s0_p[5] dsp48e1.s0_p[7] dsp48e1.s0_p[25] dsp48e1.s0_p[27] dsp48e1.s0_carryout[1] dsp48e1.s0_carryout[3] dsp48e1.s1_p[5] dsp48e1.s1_p[7] dsp48e1.s1_p[25] dsp48e1.s1_p[27]</loc>
+          <loc side="right" yoffset="2">dsp48e1.s0_a_10 dsp48e1.s0_a_29 dsp48e1.s0_b_10 dsp48e1.s0_c_9 dsp48e1.s0_c_28 dsp48e1.s0_d_9 dsp48e1.s0_d_10 dsp48e1.s0_opmode_0 dsp48e1.s0_opmode_3 dsp48e1.s0_opmode_6 dsp48e1.s0_carryinsel_2 dsp48e1.s0_cep_0 dsp48e1.s0_cecarryin_0 dsp48e1.s1_a_10 dsp48e1.s1_a_29 dsp48e1.s1_b_10 dsp48e1.s1_b_11 dsp48e1.s1_c_28 dsp48e1.s1_d_9 dsp48e1.s1_d_10 dsp48e1.s1_d_22 dsp48e1.s0_p[9] dsp48e1.s0_p[11] dsp48e1.s0_p[29] dsp48e1.s0_p[31] dsp48e1.s0_patternbdetect[0] dsp48e1.s0_underflow[0] dsp48e1.s1_p[9] dsp48e1.s1_p[11] dsp48e1.s1_p[29] dsp48e1.s1_p[31] dsp48e1.s1_patternbdetect[0]</loc>
+          <loc side="right" yoffset="3">dsp48e1.s0_a_14 dsp48e1.s0_b_13 dsp48e1.s0_c_13 dsp48e1.s0_c_15 dsp48e1.s0_c_34 dsp48e1.s0_d_13 dsp48e1.s0_d_23 dsp48e1.s0_inmode_0 dsp48e1.s0_carryinsel_1 dsp48e1.s1_a_13 dsp48e1.s1_b_12 dsp48e1.s1_b_15 dsp48e1.s1_c_14 dsp48e1.s1_c_33 dsp48e1.s1_d_13 dsp48e1.s1_d_15 dsp48e1.s1_opmode_2 dsp48e1.s1_cea2_0 dsp48e1.s1_ceb1_0 dsp48e1.s1_ceb2_0 dsp48e1.s1_ced_0 dsp48e1.s0_p[13] dsp48e1.s0_p[15] dsp48e1.s0_p[33] dsp48e1.s0_p[35] dsp48e1.s1_p[13] dsp48e1.s1_p[15] dsp48e1.s1_p[33] dsp48e1.s1_p[35] dsp48e1.s1_carryout[1] dsp48e1.s1_carryout[3]</loc>
+          <loc side="right" yoffset="4">dsp48e1.s0_a_18 dsp48e1.s0_b_17 dsp48e1.s0_c_18 dsp48e1.s0_c_38 dsp48e1.s0_c_44 dsp48e1.s0_c_47 dsp48e1.s0_d_18 dsp48e1.s1_a_17 dsp48e1.s1_b_16 dsp48e1.s1_c_17 dsp48e1.s1_c_36 dsp48e1.s1_c_39 dsp48e1.s1_c_46 dsp48e1.s1_d_17 dsp48e1.s1_opmode_1 dsp48e1.s1_opmode_3 dsp48e1.s1_alumode_0 dsp48e1.s1_alumode_2 dsp48e1.s1_carryinsel_1 dsp48e1.s1_rstd_0 dsp48e1.s1_rstalumode_0 dsp48e1.s0_p[17] dsp48e1.s0_p[19] dsp48e1.s0_p[37] dsp48e1.s0_p[39] dsp48e1.s0_p[45] dsp48e1.s0_p[47] dsp48e1.s1_p[17] dsp48e1.s1_p[19] dsp48e1.s1_p[37] dsp48e1.s1_p[39] dsp48e1.s1_p[45] dsp48e1.s1_p[47]</loc>
+        </pinlocations>
+      </sub_tile>
+    </tile>
   </tiles>
-  <layout tileable="true" opin2all_sides="true" concat_wire="true" concat_pass_wire="false">
-    <!-- I/O ring around the logic array. The EMPTY columns inside are those of the block RAM and DSP -->
+  <layout tileable="true" through_channel="true" opin2all_sides="true" concat_wire="true" concat_pass_wire="false">
+    <!-- I/O ring around the logic, block RAM and DSP columns -->
     <fixed_layout name="22x50" width="26" height="54">
       <row type="io" starty="1" priority="100"/>
       <row type="io" starty="52" priority="100"/>
@@ -1079,10 +1800,10 @@
       <region type="clbm" startx="13" endx="13" starty="2" endy="51" priority="10"/>
       <region type="clbm" startx="14" endx="14" starty="2" endy="51" priority="10"/>
       <region type="clbm" startx="15" endx="15" starty="2" endy="51" priority="10"/>
-      <region type="EMPTY" startx="16" endx="16" starty="2" endy="51" priority="10"/>
+      <region type="dsp48e1" startx="16" endx="16" starty="2" endy="51" priority="10"/>
       <region type="clbm" startx="17" endx="17" starty="2" endy="51" priority="10"/>
       <region type="clbm" startx="18" endx="18" starty="2" endy="51" priority="10"/>
-      <region type="EMPTY" startx="19" endx="19" starty="2" endy="51" priority="10"/>
+      <region type="ramb36" startx="19" endx="19" starty="2" endy="51" priority="10"/>
       <region type="clb" startx="20" endx="20" starty="2" endy="51" priority="10"/>
       <region type="clbm" startx="21" endx="21" starty="2" endy="51" priority="10"/>
       <region type="clb" startx="22" endx="22" starty="2" endy="51" priority="10"/>
@@ -10908,12 +11629,1696 @@ ${lut5_T}</delay_matrix>
         <direct name="o23" input="slicem[0:0].O[10]" output="clbm.O[23]"/>
       </interconnect>
     </pb_type>
+    <!-- The even data bits of a RAMB36 are on dia0, the odd ones on dia1; likewise the rest -->
+    <pb_type name="ramb36">
+      <input name="ena_0" num_pins="1" equivalent="none"/>
+      <input name="ena_1" num_pins="1" equivalent="none"/>
+      <input name="rstrama_0" num_pins="1" equivalent="none"/>
+      <input name="rstrama_1" num_pins="1" equivalent="none"/>
+      <input name="rstrega_0" num_pins="1" equivalent="none"/>
+      <input name="rstrega_1" num_pins="1" equivalent="none"/>
+      <input name="regcea_0" num_pins="1" equivalent="none"/>
+      <input name="regcea_1" num_pins="1" equivalent="none"/>
+      <input name="addra_0" num_pins="1" equivalent="none"/>
+      <input name="addra_1" num_pins="1" equivalent="none"/>
+      <input name="addra_2" num_pins="1" equivalent="none"/>
+      <input name="addra_3" num_pins="1" equivalent="none"/>
+      <input name="addra_4" num_pins="1" equivalent="none"/>
+      <input name="addra_5" num_pins="1" equivalent="none"/>
+      <input name="addra_6" num_pins="1" equivalent="none"/>
+      <input name="addra_7" num_pins="1" equivalent="none"/>
+      <input name="addra_8" num_pins="1" equivalent="none"/>
+      <input name="addra_9" num_pins="1" equivalent="none"/>
+      <input name="addra_10" num_pins="1" equivalent="none"/>
+      <input name="addra_11" num_pins="1" equivalent="none"/>
+      <input name="addra_12" num_pins="1" equivalent="none"/>
+      <input name="addra_13" num_pins="1" equivalent="none"/>
+      <input name="addra_14" num_pins="1" equivalent="none"/>
+      <input name="addra_15" num_pins="1" equivalent="none"/>
+      <input name="addra_16" num_pins="1" equivalent="none"/>
+      <input name="addra_17" num_pins="1" equivalent="none"/>
+      <input name="addra_18" num_pins="1" equivalent="none"/>
+      <input name="addra_19" num_pins="1" equivalent="none"/>
+      <input name="addra_20" num_pins="1" equivalent="none"/>
+      <input name="addra_21" num_pins="1" equivalent="none"/>
+      <input name="addra_22" num_pins="1" equivalent="none"/>
+      <input name="addra_23" num_pins="1" equivalent="none"/>
+      <input name="addra_24" num_pins="1" equivalent="none"/>
+      <input name="addra_25" num_pins="1" equivalent="none"/>
+      <input name="addra_26" num_pins="1" equivalent="none"/>
+      <input name="addra_27" num_pins="1" equivalent="none"/>
+      <input name="addra_28" num_pins="1" equivalent="none"/>
+      <input name="wea_0" num_pins="1" equivalent="none"/>
+      <input name="wea_1" num_pins="1" equivalent="none"/>
+      <input name="wea_2" num_pins="1" equivalent="none"/>
+      <input name="wea_3" num_pins="1" equivalent="none"/>
+      <input name="wea_4" num_pins="1" equivalent="none"/>
+      <input name="wea_5" num_pins="1" equivalent="none"/>
+      <input name="dia_0" num_pins="1" equivalent="none"/>
+      <input name="dia_1" num_pins="1" equivalent="none"/>
+      <input name="dia_2" num_pins="1" equivalent="none"/>
+      <input name="dia_3" num_pins="1" equivalent="none"/>
+      <input name="dia_4" num_pins="1" equivalent="none"/>
+      <input name="dia_5" num_pins="1" equivalent="none"/>
+      <input name="dia_6" num_pins="1" equivalent="none"/>
+      <input name="dia_7" num_pins="1" equivalent="none"/>
+      <input name="dia_8" num_pins="1" equivalent="none"/>
+      <input name="dia_9" num_pins="1" equivalent="none"/>
+      <input name="dia_10" num_pins="1" equivalent="none"/>
+      <input name="dia_11" num_pins="1" equivalent="none"/>
+      <input name="dia_12" num_pins="1" equivalent="none"/>
+      <input name="dia_13" num_pins="1" equivalent="none"/>
+      <input name="dia_14" num_pins="1" equivalent="none"/>
+      <input name="dia_15" num_pins="1" equivalent="none"/>
+      <input name="dia_16" num_pins="1" equivalent="none"/>
+      <input name="dia_17" num_pins="1" equivalent="none"/>
+      <input name="dia_18" num_pins="1" equivalent="none"/>
+      <input name="dia_19" num_pins="1" equivalent="none"/>
+      <input name="dia_20" num_pins="1" equivalent="none"/>
+      <input name="dia_21" num_pins="1" equivalent="none"/>
+      <input name="dia_22" num_pins="1" equivalent="none"/>
+      <input name="dia_23" num_pins="1" equivalent="none"/>
+      <input name="dia_24" num_pins="1" equivalent="none"/>
+      <input name="dia_25" num_pins="1" equivalent="none"/>
+      <input name="dia_26" num_pins="1" equivalent="none"/>
+      <input name="dia_27" num_pins="1" equivalent="none"/>
+      <input name="dia_28" num_pins="1" equivalent="none"/>
+      <input name="dia_29" num_pins="1" equivalent="none"/>
+      <input name="dia_30" num_pins="1" equivalent="none"/>
+      <input name="dia_31" num_pins="1" equivalent="none"/>
+      <input name="dipa_0" num_pins="1" equivalent="none"/>
+      <input name="dipa_1" num_pins="1" equivalent="none"/>
+      <input name="dipa_2" num_pins="1" equivalent="none"/>
+      <input name="dipa_3" num_pins="1" equivalent="none"/>
+      <input name="enb_0" num_pins="1" equivalent="none"/>
+      <input name="enb_1" num_pins="1" equivalent="none"/>
+      <input name="rstramb_0" num_pins="1" equivalent="none"/>
+      <input name="rstramb_1" num_pins="1" equivalent="none"/>
+      <input name="rstregb_0" num_pins="1" equivalent="none"/>
+      <input name="rstregb_1" num_pins="1" equivalent="none"/>
+      <input name="regceb_0" num_pins="1" equivalent="none"/>
+      <input name="regceb_1" num_pins="1" equivalent="none"/>
+      <input name="addrb_0" num_pins="1" equivalent="none"/>
+      <input name="addrb_1" num_pins="1" equivalent="none"/>
+      <input name="addrb_2" num_pins="1" equivalent="none"/>
+      <input name="addrb_3" num_pins="1" equivalent="none"/>
+      <input name="addrb_4" num_pins="1" equivalent="none"/>
+      <input name="addrb_5" num_pins="1" equivalent="none"/>
+      <input name="addrb_6" num_pins="1" equivalent="none"/>
+      <input name="addrb_7" num_pins="1" equivalent="none"/>
+      <input name="addrb_8" num_pins="1" equivalent="none"/>
+      <input name="addrb_9" num_pins="1" equivalent="none"/>
+      <input name="addrb_10" num_pins="1" equivalent="none"/>
+      <input name="addrb_11" num_pins="1" equivalent="none"/>
+      <input name="addrb_12" num_pins="1" equivalent="none"/>
+      <input name="addrb_13" num_pins="1" equivalent="none"/>
+      <input name="addrb_14" num_pins="1" equivalent="none"/>
+      <input name="addrb_15" num_pins="1" equivalent="none"/>
+      <input name="addrb_16" num_pins="1" equivalent="none"/>
+      <input name="addrb_17" num_pins="1" equivalent="none"/>
+      <input name="addrb_18" num_pins="1" equivalent="none"/>
+      <input name="addrb_19" num_pins="1" equivalent="none"/>
+      <input name="addrb_20" num_pins="1" equivalent="none"/>
+      <input name="addrb_21" num_pins="1" equivalent="none"/>
+      <input name="addrb_22" num_pins="1" equivalent="none"/>
+      <input name="addrb_23" num_pins="1" equivalent="none"/>
+      <input name="addrb_24" num_pins="1" equivalent="none"/>
+      <input name="addrb_25" num_pins="1" equivalent="none"/>
+      <input name="addrb_26" num_pins="1" equivalent="none"/>
+      <input name="addrb_27" num_pins="1" equivalent="none"/>
+      <input name="addrb_28" num_pins="1" equivalent="none"/>
+      <input name="web_0" num_pins="1" equivalent="none"/>
+      <input name="web_1" num_pins="1" equivalent="none"/>
+      <input name="web_2" num_pins="1" equivalent="none"/>
+      <input name="web_3" num_pins="1" equivalent="none"/>
+      <input name="web_4" num_pins="1" equivalent="none"/>
+      <input name="web_5" num_pins="1" equivalent="none"/>
+      <input name="web_6" num_pins="1" equivalent="none"/>
+      <input name="web_7" num_pins="1" equivalent="none"/>
+      <input name="web_8" num_pins="1" equivalent="none"/>
+      <input name="web_9" num_pins="1" equivalent="none"/>
+      <input name="web_10" num_pins="1" equivalent="none"/>
+      <input name="web_11" num_pins="1" equivalent="none"/>
+      <input name="dib_0" num_pins="1" equivalent="none"/>
+      <input name="dib_1" num_pins="1" equivalent="none"/>
+      <input name="dib_2" num_pins="1" equivalent="none"/>
+      <input name="dib_3" num_pins="1" equivalent="none"/>
+      <input name="dib_4" num_pins="1" equivalent="none"/>
+      <input name="dib_5" num_pins="1" equivalent="none"/>
+      <input name="dib_6" num_pins="1" equivalent="none"/>
+      <input name="dib_7" num_pins="1" equivalent="none"/>
+      <input name="dib_8" num_pins="1" equivalent="none"/>
+      <input name="dib_9" num_pins="1" equivalent="none"/>
+      <input name="dib_10" num_pins="1" equivalent="none"/>
+      <input name="dib_11" num_pins="1" equivalent="none"/>
+      <input name="dib_12" num_pins="1" equivalent="none"/>
+      <input name="dib_13" num_pins="1" equivalent="none"/>
+      <input name="dib_14" num_pins="1" equivalent="none"/>
+      <input name="dib_15" num_pins="1" equivalent="none"/>
+      <input name="dib_16" num_pins="1" equivalent="none"/>
+      <input name="dib_17" num_pins="1" equivalent="none"/>
+      <input name="dib_18" num_pins="1" equivalent="none"/>
+      <input name="dib_19" num_pins="1" equivalent="none"/>
+      <input name="dib_20" num_pins="1" equivalent="none"/>
+      <input name="dib_21" num_pins="1" equivalent="none"/>
+      <input name="dib_22" num_pins="1" equivalent="none"/>
+      <input name="dib_23" num_pins="1" equivalent="none"/>
+      <input name="dib_24" num_pins="1" equivalent="none"/>
+      <input name="dib_25" num_pins="1" equivalent="none"/>
+      <input name="dib_26" num_pins="1" equivalent="none"/>
+      <input name="dib_27" num_pins="1" equivalent="none"/>
+      <input name="dib_28" num_pins="1" equivalent="none"/>
+      <input name="dib_29" num_pins="1" equivalent="none"/>
+      <input name="dib_30" num_pins="1" equivalent="none"/>
+      <input name="dib_31" num_pins="1" equivalent="none"/>
+      <input name="dipb_0" num_pins="1" equivalent="none"/>
+      <input name="dipb_1" num_pins="1" equivalent="none"/>
+      <input name="dipb_2" num_pins="1" equivalent="none"/>
+      <input name="dipb_3" num_pins="1" equivalent="none"/>
+      <output name="doa" num_pins="32" equivalent="none"/>
+      <output name="dopa" num_pins="4" equivalent="none"/>
+      <output name="dob" num_pins="32" equivalent="none"/>
+      <output name="dopb" num_pins="4" equivalent="none"/>
+      <clock name="clk" num_pins="1"/>
+      <mode name="physical" disable_packing="true">
+        <pb_type name="prim" blif_model=".subckt s7_bram" num_pb="1">
+          <clock name="clk" num_pins="1"/>
+          <input name="ena" num_pins="2"/>
+          <T_setup value="${ramb36_setup_T}" port="prim.ena" clock="clk"/>
+          <input name="rstrama" num_pins="2"/>
+          <T_setup value="${ramb36_setup_T}" port="prim.rstrama" clock="clk"/>
+          <input name="rstrega" num_pins="2"/>
+          <T_setup value="${ramb36_setup_T}" port="prim.rstrega" clock="clk"/>
+          <input name="regcea" num_pins="2"/>
+          <T_setup value="${ramb36_setup_T}" port="prim.regcea" clock="clk"/>
+          <input name="addra" num_pins="29"/>
+          <T_setup value="${ramb36_setup_T}" port="prim.addra" clock="clk"/>
+          <input name="wea" num_pins="6"/>
+          <T_setup value="${ramb36_setup_T}" port="prim.wea" clock="clk"/>
+          <input name="dia" num_pins="32"/>
+          <T_setup value="${ramb36_setup_T}" port="prim.dia" clock="clk"/>
+          <input name="dipa" num_pins="4"/>
+          <T_setup value="${ramb36_setup_T}" port="prim.dipa" clock="clk"/>
+          <input name="enb" num_pins="2"/>
+          <T_setup value="${ramb36_setup_T}" port="prim.enb" clock="clk"/>
+          <input name="rstramb" num_pins="2"/>
+          <T_setup value="${ramb36_setup_T}" port="prim.rstramb" clock="clk"/>
+          <input name="rstregb" num_pins="2"/>
+          <T_setup value="${ramb36_setup_T}" port="prim.rstregb" clock="clk"/>
+          <input name="regceb" num_pins="2"/>
+          <T_setup value="${ramb36_setup_T}" port="prim.regceb" clock="clk"/>
+          <input name="addrb" num_pins="29"/>
+          <T_setup value="${ramb36_setup_T}" port="prim.addrb" clock="clk"/>
+          <input name="web" num_pins="12"/>
+          <T_setup value="${ramb36_setup_T}" port="prim.web" clock="clk"/>
+          <input name="dib" num_pins="32"/>
+          <T_setup value="${ramb36_setup_T}" port="prim.dib" clock="clk"/>
+          <input name="dipb" num_pins="4"/>
+          <T_setup value="${ramb36_setup_T}" port="prim.dipb" clock="clk"/>
+          <output name="doa" num_pins="32"/>
+          <T_clock_to_Q max="${ramb36_clk_to_q_T}" port="prim.doa" clock="clk"/>
+          <output name="dopa" num_pins="4"/>
+          <T_clock_to_Q max="${ramb36_clk_to_q_T}" port="prim.dopa" clock="clk"/>
+          <output name="dob" num_pins="32"/>
+          <T_clock_to_Q max="${ramb36_clk_to_q_T}" port="prim.dob" clock="clk"/>
+          <output name="dopb" num_pins="4"/>
+          <T_clock_to_Q max="${ramb36_clk_to_q_T}" port="prim.dopb" clock="clk"/>
+        </pb_type>
+        <interconnect>
+          <direct name="clk_prim" input="ramb36.clk" output="prim.clk"/>
+          <direct name="i_prim_ena_0" input="ramb36.ena_0" output="prim.ena[0]"/>
+          <direct name="i_prim_ena_1" input="ramb36.ena_1" output="prim.ena[1]"/>
+          <direct name="i_prim_rstrama_0" input="ramb36.rstrama_0" output="prim.rstrama[0]"/>
+          <direct name="i_prim_rstrama_1" input="ramb36.rstrama_1" output="prim.rstrama[1]"/>
+          <direct name="i_prim_rstrega_0" input="ramb36.rstrega_0" output="prim.rstrega[0]"/>
+          <direct name="i_prim_rstrega_1" input="ramb36.rstrega_1" output="prim.rstrega[1]"/>
+          <direct name="i_prim_regcea_0" input="ramb36.regcea_0" output="prim.regcea[0]"/>
+          <direct name="i_prim_regcea_1" input="ramb36.regcea_1" output="prim.regcea[1]"/>
+          <direct name="i_prim_addra_0" input="ramb36.addra_0" output="prim.addra[0]"/>
+          <direct name="i_prim_addra_1" input="ramb36.addra_1" output="prim.addra[1]"/>
+          <direct name="i_prim_addra_2" input="ramb36.addra_2" output="prim.addra[2]"/>
+          <direct name="i_prim_addra_3" input="ramb36.addra_3" output="prim.addra[3]"/>
+          <direct name="i_prim_addra_4" input="ramb36.addra_4" output="prim.addra[4]"/>
+          <direct name="i_prim_addra_5" input="ramb36.addra_5" output="prim.addra[5]"/>
+          <direct name="i_prim_addra_6" input="ramb36.addra_6" output="prim.addra[6]"/>
+          <direct name="i_prim_addra_7" input="ramb36.addra_7" output="prim.addra[7]"/>
+          <direct name="i_prim_addra_8" input="ramb36.addra_8" output="prim.addra[8]"/>
+          <direct name="i_prim_addra_9" input="ramb36.addra_9" output="prim.addra[9]"/>
+          <direct name="i_prim_addra_10" input="ramb36.addra_10" output="prim.addra[10]"/>
+          <direct name="i_prim_addra_11" input="ramb36.addra_11" output="prim.addra[11]"/>
+          <direct name="i_prim_addra_12" input="ramb36.addra_12" output="prim.addra[12]"/>
+          <direct name="i_prim_addra_13" input="ramb36.addra_13" output="prim.addra[13]"/>
+          <direct name="i_prim_addra_14" input="ramb36.addra_14" output="prim.addra[14]"/>
+          <direct name="i_prim_addra_15" input="ramb36.addra_15" output="prim.addra[15]"/>
+          <direct name="i_prim_addra_16" input="ramb36.addra_16" output="prim.addra[16]"/>
+          <direct name="i_prim_addra_17" input="ramb36.addra_17" output="prim.addra[17]"/>
+          <direct name="i_prim_addra_18" input="ramb36.addra_18" output="prim.addra[18]"/>
+          <direct name="i_prim_addra_19" input="ramb36.addra_19" output="prim.addra[19]"/>
+          <direct name="i_prim_addra_20" input="ramb36.addra_20" output="prim.addra[20]"/>
+          <direct name="i_prim_addra_21" input="ramb36.addra_21" output="prim.addra[21]"/>
+          <direct name="i_prim_addra_22" input="ramb36.addra_22" output="prim.addra[22]"/>
+          <direct name="i_prim_addra_23" input="ramb36.addra_23" output="prim.addra[23]"/>
+          <direct name="i_prim_addra_24" input="ramb36.addra_24" output="prim.addra[24]"/>
+          <direct name="i_prim_addra_25" input="ramb36.addra_25" output="prim.addra[25]"/>
+          <direct name="i_prim_addra_26" input="ramb36.addra_26" output="prim.addra[26]"/>
+          <direct name="i_prim_addra_27" input="ramb36.addra_27" output="prim.addra[27]"/>
+          <direct name="i_prim_addra_28" input="ramb36.addra_28" output="prim.addra[28]"/>
+          <direct name="i_prim_wea_0" input="ramb36.wea_0" output="prim.wea[0]"/>
+          <direct name="i_prim_wea_1" input="ramb36.wea_1" output="prim.wea[1]"/>
+          <direct name="i_prim_wea_2" input="ramb36.wea_2" output="prim.wea[2]"/>
+          <direct name="i_prim_wea_3" input="ramb36.wea_3" output="prim.wea[3]"/>
+          <direct name="i_prim_wea_4" input="ramb36.wea_4" output="prim.wea[4]"/>
+          <direct name="i_prim_wea_5" input="ramb36.wea_5" output="prim.wea[5]"/>
+          <direct name="i_prim_dia_0" input="ramb36.dia_0" output="prim.dia[0]"/>
+          <direct name="i_prim_dia_1" input="ramb36.dia_1" output="prim.dia[1]"/>
+          <direct name="i_prim_dia_2" input="ramb36.dia_2" output="prim.dia[2]"/>
+          <direct name="i_prim_dia_3" input="ramb36.dia_3" output="prim.dia[3]"/>
+          <direct name="i_prim_dia_4" input="ramb36.dia_4" output="prim.dia[4]"/>
+          <direct name="i_prim_dia_5" input="ramb36.dia_5" output="prim.dia[5]"/>
+          <direct name="i_prim_dia_6" input="ramb36.dia_6" output="prim.dia[6]"/>
+          <direct name="i_prim_dia_7" input="ramb36.dia_7" output="prim.dia[7]"/>
+          <direct name="i_prim_dia_8" input="ramb36.dia_8" output="prim.dia[8]"/>
+          <direct name="i_prim_dia_9" input="ramb36.dia_9" output="prim.dia[9]"/>
+          <direct name="i_prim_dia_10" input="ramb36.dia_10" output="prim.dia[10]"/>
+          <direct name="i_prim_dia_11" input="ramb36.dia_11" output="prim.dia[11]"/>
+          <direct name="i_prim_dia_12" input="ramb36.dia_12" output="prim.dia[12]"/>
+          <direct name="i_prim_dia_13" input="ramb36.dia_13" output="prim.dia[13]"/>
+          <direct name="i_prim_dia_14" input="ramb36.dia_14" output="prim.dia[14]"/>
+          <direct name="i_prim_dia_15" input="ramb36.dia_15" output="prim.dia[15]"/>
+          <direct name="i_prim_dia_16" input="ramb36.dia_16" output="prim.dia[16]"/>
+          <direct name="i_prim_dia_17" input="ramb36.dia_17" output="prim.dia[17]"/>
+          <direct name="i_prim_dia_18" input="ramb36.dia_18" output="prim.dia[18]"/>
+          <direct name="i_prim_dia_19" input="ramb36.dia_19" output="prim.dia[19]"/>
+          <direct name="i_prim_dia_20" input="ramb36.dia_20" output="prim.dia[20]"/>
+          <direct name="i_prim_dia_21" input="ramb36.dia_21" output="prim.dia[21]"/>
+          <direct name="i_prim_dia_22" input="ramb36.dia_22" output="prim.dia[22]"/>
+          <direct name="i_prim_dia_23" input="ramb36.dia_23" output="prim.dia[23]"/>
+          <direct name="i_prim_dia_24" input="ramb36.dia_24" output="prim.dia[24]"/>
+          <direct name="i_prim_dia_25" input="ramb36.dia_25" output="prim.dia[25]"/>
+          <direct name="i_prim_dia_26" input="ramb36.dia_26" output="prim.dia[26]"/>
+          <direct name="i_prim_dia_27" input="ramb36.dia_27" output="prim.dia[27]"/>
+          <direct name="i_prim_dia_28" input="ramb36.dia_28" output="prim.dia[28]"/>
+          <direct name="i_prim_dia_29" input="ramb36.dia_29" output="prim.dia[29]"/>
+          <direct name="i_prim_dia_30" input="ramb36.dia_30" output="prim.dia[30]"/>
+          <direct name="i_prim_dia_31" input="ramb36.dia_31" output="prim.dia[31]"/>
+          <direct name="i_prim_dipa_0" input="ramb36.dipa_0" output="prim.dipa[0]"/>
+          <direct name="i_prim_dipa_1" input="ramb36.dipa_1" output="prim.dipa[1]"/>
+          <direct name="i_prim_dipa_2" input="ramb36.dipa_2" output="prim.dipa[2]"/>
+          <direct name="i_prim_dipa_3" input="ramb36.dipa_3" output="prim.dipa[3]"/>
+          <direct name="i_prim_enb_0" input="ramb36.enb_0" output="prim.enb[0]"/>
+          <direct name="i_prim_enb_1" input="ramb36.enb_1" output="prim.enb[1]"/>
+          <direct name="i_prim_rstramb_0" input="ramb36.rstramb_0" output="prim.rstramb[0]"/>
+          <direct name="i_prim_rstramb_1" input="ramb36.rstramb_1" output="prim.rstramb[1]"/>
+          <direct name="i_prim_rstregb_0" input="ramb36.rstregb_0" output="prim.rstregb[0]"/>
+          <direct name="i_prim_rstregb_1" input="ramb36.rstregb_1" output="prim.rstregb[1]"/>
+          <direct name="i_prim_regceb_0" input="ramb36.regceb_0" output="prim.regceb[0]"/>
+          <direct name="i_prim_regceb_1" input="ramb36.regceb_1" output="prim.regceb[1]"/>
+          <direct name="i_prim_addrb_0" input="ramb36.addrb_0" output="prim.addrb[0]"/>
+          <direct name="i_prim_addrb_1" input="ramb36.addrb_1" output="prim.addrb[1]"/>
+          <direct name="i_prim_addrb_2" input="ramb36.addrb_2" output="prim.addrb[2]"/>
+          <direct name="i_prim_addrb_3" input="ramb36.addrb_3" output="prim.addrb[3]"/>
+          <direct name="i_prim_addrb_4" input="ramb36.addrb_4" output="prim.addrb[4]"/>
+          <direct name="i_prim_addrb_5" input="ramb36.addrb_5" output="prim.addrb[5]"/>
+          <direct name="i_prim_addrb_6" input="ramb36.addrb_6" output="prim.addrb[6]"/>
+          <direct name="i_prim_addrb_7" input="ramb36.addrb_7" output="prim.addrb[7]"/>
+          <direct name="i_prim_addrb_8" input="ramb36.addrb_8" output="prim.addrb[8]"/>
+          <direct name="i_prim_addrb_9" input="ramb36.addrb_9" output="prim.addrb[9]"/>
+          <direct name="i_prim_addrb_10" input="ramb36.addrb_10" output="prim.addrb[10]"/>
+          <direct name="i_prim_addrb_11" input="ramb36.addrb_11" output="prim.addrb[11]"/>
+          <direct name="i_prim_addrb_12" input="ramb36.addrb_12" output="prim.addrb[12]"/>
+          <direct name="i_prim_addrb_13" input="ramb36.addrb_13" output="prim.addrb[13]"/>
+          <direct name="i_prim_addrb_14" input="ramb36.addrb_14" output="prim.addrb[14]"/>
+          <direct name="i_prim_addrb_15" input="ramb36.addrb_15" output="prim.addrb[15]"/>
+          <direct name="i_prim_addrb_16" input="ramb36.addrb_16" output="prim.addrb[16]"/>
+          <direct name="i_prim_addrb_17" input="ramb36.addrb_17" output="prim.addrb[17]"/>
+          <direct name="i_prim_addrb_18" input="ramb36.addrb_18" output="prim.addrb[18]"/>
+          <direct name="i_prim_addrb_19" input="ramb36.addrb_19" output="prim.addrb[19]"/>
+          <direct name="i_prim_addrb_20" input="ramb36.addrb_20" output="prim.addrb[20]"/>
+          <direct name="i_prim_addrb_21" input="ramb36.addrb_21" output="prim.addrb[21]"/>
+          <direct name="i_prim_addrb_22" input="ramb36.addrb_22" output="prim.addrb[22]"/>
+          <direct name="i_prim_addrb_23" input="ramb36.addrb_23" output="prim.addrb[23]"/>
+          <direct name="i_prim_addrb_24" input="ramb36.addrb_24" output="prim.addrb[24]"/>
+          <direct name="i_prim_addrb_25" input="ramb36.addrb_25" output="prim.addrb[25]"/>
+          <direct name="i_prim_addrb_26" input="ramb36.addrb_26" output="prim.addrb[26]"/>
+          <direct name="i_prim_addrb_27" input="ramb36.addrb_27" output="prim.addrb[27]"/>
+          <direct name="i_prim_addrb_28" input="ramb36.addrb_28" output="prim.addrb[28]"/>
+          <direct name="i_prim_web_0" input="ramb36.web_0" output="prim.web[0]"/>
+          <direct name="i_prim_web_1" input="ramb36.web_1" output="prim.web[1]"/>
+          <direct name="i_prim_web_2" input="ramb36.web_2" output="prim.web[2]"/>
+          <direct name="i_prim_web_3" input="ramb36.web_3" output="prim.web[3]"/>
+          <direct name="i_prim_web_4" input="ramb36.web_4" output="prim.web[4]"/>
+          <direct name="i_prim_web_5" input="ramb36.web_5" output="prim.web[5]"/>
+          <direct name="i_prim_web_6" input="ramb36.web_6" output="prim.web[6]"/>
+          <direct name="i_prim_web_7" input="ramb36.web_7" output="prim.web[7]"/>
+          <direct name="i_prim_web_8" input="ramb36.web_8" output="prim.web[8]"/>
+          <direct name="i_prim_web_9" input="ramb36.web_9" output="prim.web[9]"/>
+          <direct name="i_prim_web_10" input="ramb36.web_10" output="prim.web[10]"/>
+          <direct name="i_prim_web_11" input="ramb36.web_11" output="prim.web[11]"/>
+          <direct name="i_prim_dib_0" input="ramb36.dib_0" output="prim.dib[0]"/>
+          <direct name="i_prim_dib_1" input="ramb36.dib_1" output="prim.dib[1]"/>
+          <direct name="i_prim_dib_2" input="ramb36.dib_2" output="prim.dib[2]"/>
+          <direct name="i_prim_dib_3" input="ramb36.dib_3" output="prim.dib[3]"/>
+          <direct name="i_prim_dib_4" input="ramb36.dib_4" output="prim.dib[4]"/>
+          <direct name="i_prim_dib_5" input="ramb36.dib_5" output="prim.dib[5]"/>
+          <direct name="i_prim_dib_6" input="ramb36.dib_6" output="prim.dib[6]"/>
+          <direct name="i_prim_dib_7" input="ramb36.dib_7" output="prim.dib[7]"/>
+          <direct name="i_prim_dib_8" input="ramb36.dib_8" output="prim.dib[8]"/>
+          <direct name="i_prim_dib_9" input="ramb36.dib_9" output="prim.dib[9]"/>
+          <direct name="i_prim_dib_10" input="ramb36.dib_10" output="prim.dib[10]"/>
+          <direct name="i_prim_dib_11" input="ramb36.dib_11" output="prim.dib[11]"/>
+          <direct name="i_prim_dib_12" input="ramb36.dib_12" output="prim.dib[12]"/>
+          <direct name="i_prim_dib_13" input="ramb36.dib_13" output="prim.dib[13]"/>
+          <direct name="i_prim_dib_14" input="ramb36.dib_14" output="prim.dib[14]"/>
+          <direct name="i_prim_dib_15" input="ramb36.dib_15" output="prim.dib[15]"/>
+          <direct name="i_prim_dib_16" input="ramb36.dib_16" output="prim.dib[16]"/>
+          <direct name="i_prim_dib_17" input="ramb36.dib_17" output="prim.dib[17]"/>
+          <direct name="i_prim_dib_18" input="ramb36.dib_18" output="prim.dib[18]"/>
+          <direct name="i_prim_dib_19" input="ramb36.dib_19" output="prim.dib[19]"/>
+          <direct name="i_prim_dib_20" input="ramb36.dib_20" output="prim.dib[20]"/>
+          <direct name="i_prim_dib_21" input="ramb36.dib_21" output="prim.dib[21]"/>
+          <direct name="i_prim_dib_22" input="ramb36.dib_22" output="prim.dib[22]"/>
+          <direct name="i_prim_dib_23" input="ramb36.dib_23" output="prim.dib[23]"/>
+          <direct name="i_prim_dib_24" input="ramb36.dib_24" output="prim.dib[24]"/>
+          <direct name="i_prim_dib_25" input="ramb36.dib_25" output="prim.dib[25]"/>
+          <direct name="i_prim_dib_26" input="ramb36.dib_26" output="prim.dib[26]"/>
+          <direct name="i_prim_dib_27" input="ramb36.dib_27" output="prim.dib[27]"/>
+          <direct name="i_prim_dib_28" input="ramb36.dib_28" output="prim.dib[28]"/>
+          <direct name="i_prim_dib_29" input="ramb36.dib_29" output="prim.dib[29]"/>
+          <direct name="i_prim_dib_30" input="ramb36.dib_30" output="prim.dib[30]"/>
+          <direct name="i_prim_dib_31" input="ramb36.dib_31" output="prim.dib[31]"/>
+          <direct name="i_prim_dipb_0" input="ramb36.dipb_0" output="prim.dipb[0]"/>
+          <direct name="i_prim_dipb_1" input="ramb36.dipb_1" output="prim.dipb[1]"/>
+          <direct name="i_prim_dipb_2" input="ramb36.dipb_2" output="prim.dipb[2]"/>
+          <direct name="i_prim_dipb_3" input="ramb36.dipb_3" output="prim.dipb[3]"/>
+          <direct name="o_prim_doa" input="prim.doa" output="ramb36.doa[31:0]"/>
+          <direct name="o_prim_dopa" input="prim.dopa" output="ramb36.dopa[3:0]"/>
+          <direct name="o_prim_dob" input="prim.dob" output="ramb36.dob[31:0]"/>
+          <direct name="o_prim_dopb" input="prim.dopb" output="ramb36.dopb[3:0]"/>
+        </interconnect>
+      </mode>
+      <mode name="ramb36">
+        <pb_type name="prim" blif_model=".subckt RAMB36" num_pb="1">
+          <clock name="clk" num_pins="1"/>
+          <input name="ena" num_pins="1"/>
+          <T_setup value="${ramb36_setup_T}" port="prim.ena" clock="clk"/>
+          <input name="rstrama" num_pins="1"/>
+          <T_setup value="${ramb36_setup_T}" port="prim.rstrama" clock="clk"/>
+          <input name="rstrega" num_pins="1"/>
+          <T_setup value="${ramb36_setup_T}" port="prim.rstrega" clock="clk"/>
+          <input name="regcea" num_pins="1"/>
+          <T_setup value="${ramb36_setup_T}" port="prim.regcea" clock="clk"/>
+          <input name="addra" num_pins="15"/>
+          <T_setup value="${ramb36_setup_T}" port="prim.addra" clock="clk"/>
+          <input name="wea" num_pins="4"/>
+          <T_setup value="${ramb36_setup_T}" port="prim.wea" clock="clk"/>
+          <input name="dia0" num_pins="16"/>
+          <T_setup value="${ramb36_setup_T}" port="prim.dia0" clock="clk"/>
+          <input name="dia1" num_pins="16"/>
+          <T_setup value="${ramb36_setup_T}" port="prim.dia1" clock="clk"/>
+          <input name="dipa0" num_pins="2"/>
+          <T_setup value="${ramb36_setup_T}" port="prim.dipa0" clock="clk"/>
+          <input name="dipa1" num_pins="2"/>
+          <T_setup value="${ramb36_setup_T}" port="prim.dipa1" clock="clk"/>
+          <input name="enb" num_pins="1"/>
+          <T_setup value="${ramb36_setup_T}" port="prim.enb" clock="clk"/>
+          <input name="rstramb" num_pins="1"/>
+          <T_setup value="${ramb36_setup_T}" port="prim.rstramb" clock="clk"/>
+          <input name="rstregb" num_pins="1"/>
+          <T_setup value="${ramb36_setup_T}" port="prim.rstregb" clock="clk"/>
+          <input name="regceb" num_pins="1"/>
+          <T_setup value="${ramb36_setup_T}" port="prim.regceb" clock="clk"/>
+          <input name="addrb" num_pins="15"/>
+          <T_setup value="${ramb36_setup_T}" port="prim.addrb" clock="clk"/>
+          <input name="web" num_pins="8"/>
+          <T_setup value="${ramb36_setup_T}" port="prim.web" clock="clk"/>
+          <input name="dib0" num_pins="16"/>
+          <T_setup value="${ramb36_setup_T}" port="prim.dib0" clock="clk"/>
+          <input name="dib1" num_pins="16"/>
+          <T_setup value="${ramb36_setup_T}" port="prim.dib1" clock="clk"/>
+          <input name="dipb0" num_pins="2"/>
+          <T_setup value="${ramb36_setup_T}" port="prim.dipb0" clock="clk"/>
+          <input name="dipb1" num_pins="2"/>
+          <T_setup value="${ramb36_setup_T}" port="prim.dipb1" clock="clk"/>
+          <output name="doa0" num_pins="16"/>
+          <T_clock_to_Q max="${ramb36_clk_to_q_T}" port="prim.doa0" clock="clk"/>
+          <output name="doa1" num_pins="16"/>
+          <T_clock_to_Q max="${ramb36_clk_to_q_T}" port="prim.doa1" clock="clk"/>
+          <output name="dopa0" num_pins="2"/>
+          <T_clock_to_Q max="${ramb36_clk_to_q_T}" port="prim.dopa0" clock="clk"/>
+          <output name="dopa1" num_pins="2"/>
+          <T_clock_to_Q max="${ramb36_clk_to_q_T}" port="prim.dopa1" clock="clk"/>
+          <output name="dob0" num_pins="16"/>
+          <T_clock_to_Q max="${ramb36_clk_to_q_T}" port="prim.dob0" clock="clk"/>
+          <output name="dob1" num_pins="16"/>
+          <T_clock_to_Q max="${ramb36_clk_to_q_T}" port="prim.dob1" clock="clk"/>
+          <output name="dopb0" num_pins="2"/>
+          <T_clock_to_Q max="${ramb36_clk_to_q_T}" port="prim.dopb0" clock="clk"/>
+          <output name="dopb1" num_pins="2"/>
+          <T_clock_to_Q max="${ramb36_clk_to_q_T}" port="prim.dopb1" clock="clk"/>
+        </pb_type>
+        <interconnect>
+          <direct name="clk_prim" input="ramb36.clk" output="prim.clk"/>
+          <direct name="i_prim_ena_0" input="ramb36.ena_0" output="prim.ena[0]"/>
+          <direct name="i_prim_rstrama_0" input="ramb36.rstrama_0" output="prim.rstrama[0]"/>
+          <direct name="i_prim_rstrega_0" input="ramb36.rstrega_0" output="prim.rstrega[0]"/>
+          <direct name="i_prim_regcea_0" input="ramb36.regcea_0" output="prim.regcea[0]"/>
+          <direct name="i_prim_addra_0" input="ramb36.addra_0" output="prim.addra[0]"/>
+          <direct name="i_prim_addra_1" input="ramb36.addra_1" output="prim.addra[1]"/>
+          <direct name="i_prim_addra_2" input="ramb36.addra_2" output="prim.addra[2]"/>
+          <direct name="i_prim_addra_3" input="ramb36.addra_3" output="prim.addra[3]"/>
+          <direct name="i_prim_addra_4" input="ramb36.addra_4" output="prim.addra[4]"/>
+          <direct name="i_prim_addra_5" input="ramb36.addra_5" output="prim.addra[5]"/>
+          <direct name="i_prim_addra_6" input="ramb36.addra_6" output="prim.addra[6]"/>
+          <direct name="i_prim_addra_7" input="ramb36.addra_7" output="prim.addra[7]"/>
+          <direct name="i_prim_addra_8" input="ramb36.addra_8" output="prim.addra[8]"/>
+          <direct name="i_prim_addra_9" input="ramb36.addra_9" output="prim.addra[9]"/>
+          <direct name="i_prim_addra_10" input="ramb36.addra_10" output="prim.addra[10]"/>
+          <direct name="i_prim_addra_11" input="ramb36.addra_11" output="prim.addra[11]"/>
+          <direct name="i_prim_addra_12" input="ramb36.addra_12" output="prim.addra[12]"/>
+          <direct name="i_prim_addra_13" input="ramb36.addra_13" output="prim.addra[13]"/>
+          <direct name="i_prim_addra_14" input="ramb36.addra_14" output="prim.addra[14]"/>
+          <direct name="i_prim_wea_0" input="ramb36.wea_0" output="prim.wea[0]"/>
+          <direct name="i_prim_wea_1" input="ramb36.wea_1" output="prim.wea[1]"/>
+          <direct name="i_prim_wea_2" input="ramb36.wea_2" output="prim.wea[2]"/>
+          <direct name="i_prim_wea_3" input="ramb36.wea_3" output="prim.wea[3]"/>
+          <direct name="i_prim_dia0_0" input="ramb36.dia_0" output="prim.dia0[0]"/>
+          <direct name="i_prim_dia0_1" input="ramb36.dia_1" output="prim.dia0[1]"/>
+          <direct name="i_prim_dia0_2" input="ramb36.dia_2" output="prim.dia0[2]"/>
+          <direct name="i_prim_dia0_3" input="ramb36.dia_3" output="prim.dia0[3]"/>
+          <direct name="i_prim_dia0_4" input="ramb36.dia_4" output="prim.dia0[4]"/>
+          <direct name="i_prim_dia0_5" input="ramb36.dia_5" output="prim.dia0[5]"/>
+          <direct name="i_prim_dia0_6" input="ramb36.dia_6" output="prim.dia0[6]"/>
+          <direct name="i_prim_dia0_7" input="ramb36.dia_7" output="prim.dia0[7]"/>
+          <direct name="i_prim_dia0_8" input="ramb36.dia_8" output="prim.dia0[8]"/>
+          <direct name="i_prim_dia0_9" input="ramb36.dia_9" output="prim.dia0[9]"/>
+          <direct name="i_prim_dia0_10" input="ramb36.dia_10" output="prim.dia0[10]"/>
+          <direct name="i_prim_dia0_11" input="ramb36.dia_11" output="prim.dia0[11]"/>
+          <direct name="i_prim_dia0_12" input="ramb36.dia_12" output="prim.dia0[12]"/>
+          <direct name="i_prim_dia0_13" input="ramb36.dia_13" output="prim.dia0[13]"/>
+          <direct name="i_prim_dia0_14" input="ramb36.dia_14" output="prim.dia0[14]"/>
+          <direct name="i_prim_dia0_15" input="ramb36.dia_15" output="prim.dia0[15]"/>
+          <direct name="i_prim_dia1_0" input="ramb36.dia_16" output="prim.dia1[0]"/>
+          <direct name="i_prim_dia1_1" input="ramb36.dia_17" output="prim.dia1[1]"/>
+          <direct name="i_prim_dia1_2" input="ramb36.dia_18" output="prim.dia1[2]"/>
+          <direct name="i_prim_dia1_3" input="ramb36.dia_19" output="prim.dia1[3]"/>
+          <direct name="i_prim_dia1_4" input="ramb36.dia_20" output="prim.dia1[4]"/>
+          <direct name="i_prim_dia1_5" input="ramb36.dia_21" output="prim.dia1[5]"/>
+          <direct name="i_prim_dia1_6" input="ramb36.dia_22" output="prim.dia1[6]"/>
+          <direct name="i_prim_dia1_7" input="ramb36.dia_23" output="prim.dia1[7]"/>
+          <direct name="i_prim_dia1_8" input="ramb36.dia_24" output="prim.dia1[8]"/>
+          <direct name="i_prim_dia1_9" input="ramb36.dia_25" output="prim.dia1[9]"/>
+          <direct name="i_prim_dia1_10" input="ramb36.dia_26" output="prim.dia1[10]"/>
+          <direct name="i_prim_dia1_11" input="ramb36.dia_27" output="prim.dia1[11]"/>
+          <direct name="i_prim_dia1_12" input="ramb36.dia_28" output="prim.dia1[12]"/>
+          <direct name="i_prim_dia1_13" input="ramb36.dia_29" output="prim.dia1[13]"/>
+          <direct name="i_prim_dia1_14" input="ramb36.dia_30" output="prim.dia1[14]"/>
+          <direct name="i_prim_dia1_15" input="ramb36.dia_31" output="prim.dia1[15]"/>
+          <direct name="i_prim_dipa0_0" input="ramb36.dipa_0" output="prim.dipa0[0]"/>
+          <direct name="i_prim_dipa0_1" input="ramb36.dipa_1" output="prim.dipa0[1]"/>
+          <direct name="i_prim_dipa1_0" input="ramb36.dipa_2" output="prim.dipa1[0]"/>
+          <direct name="i_prim_dipa1_1" input="ramb36.dipa_3" output="prim.dipa1[1]"/>
+          <direct name="o_prim_doa0" input="prim.doa0" output="ramb36.doa[15:0]"/>
+          <direct name="o_prim_doa1" input="prim.doa1" output="ramb36.doa[31:16]"/>
+          <direct name="o_prim_dopa0" input="prim.dopa0" output="ramb36.dopa[1:0]"/>
+          <direct name="o_prim_dopa1" input="prim.dopa1" output="ramb36.dopa[3:2]"/>
+          <direct name="i_prim_enb_0" input="ramb36.enb_0" output="prim.enb[0]"/>
+          <direct name="i_prim_rstramb_0" input="ramb36.rstramb_0" output="prim.rstramb[0]"/>
+          <direct name="i_prim_rstregb_0" input="ramb36.rstregb_0" output="prim.rstregb[0]"/>
+          <direct name="i_prim_regceb_0" input="ramb36.regceb_0" output="prim.regceb[0]"/>
+          <direct name="i_prim_addrb_0" input="ramb36.addrb_0" output="prim.addrb[0]"/>
+          <direct name="i_prim_addrb_1" input="ramb36.addrb_1" output="prim.addrb[1]"/>
+          <direct name="i_prim_addrb_2" input="ramb36.addrb_2" output="prim.addrb[2]"/>
+          <direct name="i_prim_addrb_3" input="ramb36.addrb_3" output="prim.addrb[3]"/>
+          <direct name="i_prim_addrb_4" input="ramb36.addrb_4" output="prim.addrb[4]"/>
+          <direct name="i_prim_addrb_5" input="ramb36.addrb_5" output="prim.addrb[5]"/>
+          <direct name="i_prim_addrb_6" input="ramb36.addrb_6" output="prim.addrb[6]"/>
+          <direct name="i_prim_addrb_7" input="ramb36.addrb_7" output="prim.addrb[7]"/>
+          <direct name="i_prim_addrb_8" input="ramb36.addrb_8" output="prim.addrb[8]"/>
+          <direct name="i_prim_addrb_9" input="ramb36.addrb_9" output="prim.addrb[9]"/>
+          <direct name="i_prim_addrb_10" input="ramb36.addrb_10" output="prim.addrb[10]"/>
+          <direct name="i_prim_addrb_11" input="ramb36.addrb_11" output="prim.addrb[11]"/>
+          <direct name="i_prim_addrb_12" input="ramb36.addrb_12" output="prim.addrb[12]"/>
+          <direct name="i_prim_addrb_13" input="ramb36.addrb_13" output="prim.addrb[13]"/>
+          <direct name="i_prim_addrb_14" input="ramb36.addrb_14" output="prim.addrb[14]"/>
+          <direct name="i_prim_web_0" input="ramb36.web_0" output="prim.web[0]"/>
+          <direct name="i_prim_web_1" input="ramb36.web_1" output="prim.web[1]"/>
+          <direct name="i_prim_web_2" input="ramb36.web_2" output="prim.web[2]"/>
+          <direct name="i_prim_web_3" input="ramb36.web_3" output="prim.web[3]"/>
+          <direct name="i_prim_web_4" input="ramb36.web_4" output="prim.web[4]"/>
+          <direct name="i_prim_web_5" input="ramb36.web_5" output="prim.web[5]"/>
+          <direct name="i_prim_web_6" input="ramb36.web_6" output="prim.web[6]"/>
+          <direct name="i_prim_web_7" input="ramb36.web_7" output="prim.web[7]"/>
+          <direct name="i_prim_dib0_0" input="ramb36.dib_0" output="prim.dib0[0]"/>
+          <direct name="i_prim_dib0_1" input="ramb36.dib_1" output="prim.dib0[1]"/>
+          <direct name="i_prim_dib0_2" input="ramb36.dib_2" output="prim.dib0[2]"/>
+          <direct name="i_prim_dib0_3" input="ramb36.dib_3" output="prim.dib0[3]"/>
+          <direct name="i_prim_dib0_4" input="ramb36.dib_4" output="prim.dib0[4]"/>
+          <direct name="i_prim_dib0_5" input="ramb36.dib_5" output="prim.dib0[5]"/>
+          <direct name="i_prim_dib0_6" input="ramb36.dib_6" output="prim.dib0[6]"/>
+          <direct name="i_prim_dib0_7" input="ramb36.dib_7" output="prim.dib0[7]"/>
+          <direct name="i_prim_dib0_8" input="ramb36.dib_8" output="prim.dib0[8]"/>
+          <direct name="i_prim_dib0_9" input="ramb36.dib_9" output="prim.dib0[9]"/>
+          <direct name="i_prim_dib0_10" input="ramb36.dib_10" output="prim.dib0[10]"/>
+          <direct name="i_prim_dib0_11" input="ramb36.dib_11" output="prim.dib0[11]"/>
+          <direct name="i_prim_dib0_12" input="ramb36.dib_12" output="prim.dib0[12]"/>
+          <direct name="i_prim_dib0_13" input="ramb36.dib_13" output="prim.dib0[13]"/>
+          <direct name="i_prim_dib0_14" input="ramb36.dib_14" output="prim.dib0[14]"/>
+          <direct name="i_prim_dib0_15" input="ramb36.dib_15" output="prim.dib0[15]"/>
+          <direct name="i_prim_dib1_0" input="ramb36.dib_16" output="prim.dib1[0]"/>
+          <direct name="i_prim_dib1_1" input="ramb36.dib_17" output="prim.dib1[1]"/>
+          <direct name="i_prim_dib1_2" input="ramb36.dib_18" output="prim.dib1[2]"/>
+          <direct name="i_prim_dib1_3" input="ramb36.dib_19" output="prim.dib1[3]"/>
+          <direct name="i_prim_dib1_4" input="ramb36.dib_20" output="prim.dib1[4]"/>
+          <direct name="i_prim_dib1_5" input="ramb36.dib_21" output="prim.dib1[5]"/>
+          <direct name="i_prim_dib1_6" input="ramb36.dib_22" output="prim.dib1[6]"/>
+          <direct name="i_prim_dib1_7" input="ramb36.dib_23" output="prim.dib1[7]"/>
+          <direct name="i_prim_dib1_8" input="ramb36.dib_24" output="prim.dib1[8]"/>
+          <direct name="i_prim_dib1_9" input="ramb36.dib_25" output="prim.dib1[9]"/>
+          <direct name="i_prim_dib1_10" input="ramb36.dib_26" output="prim.dib1[10]"/>
+          <direct name="i_prim_dib1_11" input="ramb36.dib_27" output="prim.dib1[11]"/>
+          <direct name="i_prim_dib1_12" input="ramb36.dib_28" output="prim.dib1[12]"/>
+          <direct name="i_prim_dib1_13" input="ramb36.dib_29" output="prim.dib1[13]"/>
+          <direct name="i_prim_dib1_14" input="ramb36.dib_30" output="prim.dib1[14]"/>
+          <direct name="i_prim_dib1_15" input="ramb36.dib_31" output="prim.dib1[15]"/>
+          <direct name="i_prim_dipb0_0" input="ramb36.dipb_0" output="prim.dipb0[0]"/>
+          <direct name="i_prim_dipb0_1" input="ramb36.dipb_1" output="prim.dipb0[1]"/>
+          <direct name="i_prim_dipb1_0" input="ramb36.dipb_2" output="prim.dipb1[0]"/>
+          <direct name="i_prim_dipb1_1" input="ramb36.dipb_3" output="prim.dipb1[1]"/>
+          <direct name="o_prim_dob0" input="prim.dob0" output="ramb36.dob[15:0]"/>
+          <direct name="o_prim_dob1" input="prim.dob1" output="ramb36.dob[31:16]"/>
+          <direct name="o_prim_dopb0" input="prim.dopb0" output="ramb36.dopb[1:0]"/>
+          <direct name="o_prim_dopb1" input="prim.dopb1" output="ramb36.dopb[3:2]"/>
+        </interconnect>
+      </mode>
+      <mode name="ramb18">
+        <pb_type name="lower" blif_model=".subckt RAMB18" num_pb="1">
+          <clock name="clk" num_pins="1"/>
+          <input name="ena" num_pins="1"/>
+          <T_setup value="${ramb36_setup_T}" port="lower.ena" clock="clk"/>
+          <input name="rstrama" num_pins="1"/>
+          <T_setup value="${ramb36_setup_T}" port="lower.rstrama" clock="clk"/>
+          <input name="rstrega" num_pins="1"/>
+          <T_setup value="${ramb36_setup_T}" port="lower.rstrega" clock="clk"/>
+          <input name="regcea" num_pins="1"/>
+          <T_setup value="${ramb36_setup_T}" port="lower.regcea" clock="clk"/>
+          <input name="addra" num_pins="14"/>
+          <T_setup value="${ramb36_setup_T}" port="lower.addra" clock="clk"/>
+          <input name="wea" num_pins="2"/>
+          <T_setup value="${ramb36_setup_T}" port="lower.wea" clock="clk"/>
+          <input name="dia" num_pins="16"/>
+          <T_setup value="${ramb36_setup_T}" port="lower.dia" clock="clk"/>
+          <input name="dipa" num_pins="2"/>
+          <T_setup value="${ramb36_setup_T}" port="lower.dipa" clock="clk"/>
+          <input name="enb" num_pins="1"/>
+          <T_setup value="${ramb36_setup_T}" port="lower.enb" clock="clk"/>
+          <input name="rstramb" num_pins="1"/>
+          <T_setup value="${ramb36_setup_T}" port="lower.rstramb" clock="clk"/>
+          <input name="rstregb" num_pins="1"/>
+          <T_setup value="${ramb36_setup_T}" port="lower.rstregb" clock="clk"/>
+          <input name="regceb" num_pins="1"/>
+          <T_setup value="${ramb36_setup_T}" port="lower.regceb" clock="clk"/>
+          <input name="addrb" num_pins="14"/>
+          <T_setup value="${ramb36_setup_T}" port="lower.addrb" clock="clk"/>
+          <input name="web" num_pins="4"/>
+          <T_setup value="${ramb36_setup_T}" port="lower.web" clock="clk"/>
+          <input name="dib" num_pins="16"/>
+          <T_setup value="${ramb36_setup_T}" port="lower.dib" clock="clk"/>
+          <input name="dipb" num_pins="2"/>
+          <T_setup value="${ramb36_setup_T}" port="lower.dipb" clock="clk"/>
+          <output name="doa" num_pins="16"/>
+          <T_clock_to_Q max="${ramb36_clk_to_q_T}" port="lower.doa" clock="clk"/>
+          <output name="dopa" num_pins="2"/>
+          <T_clock_to_Q max="${ramb36_clk_to_q_T}" port="lower.dopa" clock="clk"/>
+          <output name="dob" num_pins="16"/>
+          <T_clock_to_Q max="${ramb36_clk_to_q_T}" port="lower.dob" clock="clk"/>
+          <output name="dopb" num_pins="2"/>
+          <T_clock_to_Q max="${ramb36_clk_to_q_T}" port="lower.dopb" clock="clk"/>
+        </pb_type>
+        <pb_type name="upper" blif_model=".subckt RAMB18" num_pb="1">
+          <clock name="clk" num_pins="1"/>
+          <input name="ena" num_pins="1"/>
+          <T_setup value="${ramb36_setup_T}" port="upper.ena" clock="clk"/>
+          <input name="rstrama" num_pins="1"/>
+          <T_setup value="${ramb36_setup_T}" port="upper.rstrama" clock="clk"/>
+          <input name="rstrega" num_pins="1"/>
+          <T_setup value="${ramb36_setup_T}" port="upper.rstrega" clock="clk"/>
+          <input name="regcea" num_pins="1"/>
+          <T_setup value="${ramb36_setup_T}" port="upper.regcea" clock="clk"/>
+          <input name="addra" num_pins="14"/>
+          <T_setup value="${ramb36_setup_T}" port="upper.addra" clock="clk"/>
+          <input name="wea" num_pins="2"/>
+          <T_setup value="${ramb36_setup_T}" port="upper.wea" clock="clk"/>
+          <input name="dia" num_pins="16"/>
+          <T_setup value="${ramb36_setup_T}" port="upper.dia" clock="clk"/>
+          <input name="dipa" num_pins="2"/>
+          <T_setup value="${ramb36_setup_T}" port="upper.dipa" clock="clk"/>
+          <input name="enb" num_pins="1"/>
+          <T_setup value="${ramb36_setup_T}" port="upper.enb" clock="clk"/>
+          <input name="rstramb" num_pins="1"/>
+          <T_setup value="${ramb36_setup_T}" port="upper.rstramb" clock="clk"/>
+          <input name="rstregb" num_pins="1"/>
+          <T_setup value="${ramb36_setup_T}" port="upper.rstregb" clock="clk"/>
+          <input name="regceb" num_pins="1"/>
+          <T_setup value="${ramb36_setup_T}" port="upper.regceb" clock="clk"/>
+          <input name="addrb" num_pins="14"/>
+          <T_setup value="${ramb36_setup_T}" port="upper.addrb" clock="clk"/>
+          <input name="web" num_pins="4"/>
+          <T_setup value="${ramb36_setup_T}" port="upper.web" clock="clk"/>
+          <input name="dib" num_pins="16"/>
+          <T_setup value="${ramb36_setup_T}" port="upper.dib" clock="clk"/>
+          <input name="dipb" num_pins="2"/>
+          <T_setup value="${ramb36_setup_T}" port="upper.dipb" clock="clk"/>
+          <output name="doa" num_pins="16"/>
+          <T_clock_to_Q max="${ramb36_clk_to_q_T}" port="upper.doa" clock="clk"/>
+          <output name="dopa" num_pins="2"/>
+          <T_clock_to_Q max="${ramb36_clk_to_q_T}" port="upper.dopa" clock="clk"/>
+          <output name="dob" num_pins="16"/>
+          <T_clock_to_Q max="${ramb36_clk_to_q_T}" port="upper.dob" clock="clk"/>
+          <output name="dopb" num_pins="2"/>
+          <T_clock_to_Q max="${ramb36_clk_to_q_T}" port="upper.dopb" clock="clk"/>
+        </pb_type>
+        <interconnect>
+          <direct name="clk_lower" input="ramb36.clk" output="lower.clk"/>
+          <direct name="i_lower_ena_0" input="ramb36.ena_0" output="lower.ena[0]"/>
+          <direct name="i_lower_rstrama_0" input="ramb36.rstrama_0" output="lower.rstrama[0]"/>
+          <direct name="i_lower_rstrega_0" input="ramb36.rstrega_0" output="lower.rstrega[0]"/>
+          <direct name="i_lower_regcea_0" input="ramb36.regcea_0" output="lower.regcea[0]"/>
+          <direct name="i_lower_addra_0" input="ramb36.addra_0" output="lower.addra[0]"/>
+          <direct name="i_lower_addra_1" input="ramb36.addra_1" output="lower.addra[1]"/>
+          <direct name="i_lower_addra_2" input="ramb36.addra_2" output="lower.addra[2]"/>
+          <direct name="i_lower_addra_3" input="ramb36.addra_3" output="lower.addra[3]"/>
+          <direct name="i_lower_addra_4" input="ramb36.addra_4" output="lower.addra[4]"/>
+          <direct name="i_lower_addra_5" input="ramb36.addra_5" output="lower.addra[5]"/>
+          <direct name="i_lower_addra_6" input="ramb36.addra_6" output="lower.addra[6]"/>
+          <direct name="i_lower_addra_7" input="ramb36.addra_7" output="lower.addra[7]"/>
+          <direct name="i_lower_addra_8" input="ramb36.addra_8" output="lower.addra[8]"/>
+          <direct name="i_lower_addra_9" input="ramb36.addra_9" output="lower.addra[9]"/>
+          <direct name="i_lower_addra_10" input="ramb36.addra_10" output="lower.addra[10]"/>
+          <direct name="i_lower_addra_11" input="ramb36.addra_11" output="lower.addra[11]"/>
+          <direct name="i_lower_addra_12" input="ramb36.addra_12" output="lower.addra[12]"/>
+          <direct name="i_lower_addra_13" input="ramb36.addra_13" output="lower.addra[13]"/>
+          <direct name="i_lower_wea_0" input="ramb36.wea_0" output="lower.wea[0]"/>
+          <direct name="i_lower_wea_1" input="ramb36.wea_1" output="lower.wea[1]"/>
+          <direct name="i_lower_dia_0" input="ramb36.dia_0" output="lower.dia[0]"/>
+          <direct name="i_lower_dia_1" input="ramb36.dia_1" output="lower.dia[1]"/>
+          <direct name="i_lower_dia_2" input="ramb36.dia_2" output="lower.dia[2]"/>
+          <direct name="i_lower_dia_3" input="ramb36.dia_3" output="lower.dia[3]"/>
+          <direct name="i_lower_dia_4" input="ramb36.dia_4" output="lower.dia[4]"/>
+          <direct name="i_lower_dia_5" input="ramb36.dia_5" output="lower.dia[5]"/>
+          <direct name="i_lower_dia_6" input="ramb36.dia_6" output="lower.dia[6]"/>
+          <direct name="i_lower_dia_7" input="ramb36.dia_7" output="lower.dia[7]"/>
+          <direct name="i_lower_dia_8" input="ramb36.dia_8" output="lower.dia[8]"/>
+          <direct name="i_lower_dia_9" input="ramb36.dia_9" output="lower.dia[9]"/>
+          <direct name="i_lower_dia_10" input="ramb36.dia_10" output="lower.dia[10]"/>
+          <direct name="i_lower_dia_11" input="ramb36.dia_11" output="lower.dia[11]"/>
+          <direct name="i_lower_dia_12" input="ramb36.dia_12" output="lower.dia[12]"/>
+          <direct name="i_lower_dia_13" input="ramb36.dia_13" output="lower.dia[13]"/>
+          <direct name="i_lower_dia_14" input="ramb36.dia_14" output="lower.dia[14]"/>
+          <direct name="i_lower_dia_15" input="ramb36.dia_15" output="lower.dia[15]"/>
+          <direct name="i_lower_dipa_0" input="ramb36.dipa_0" output="lower.dipa[0]"/>
+          <direct name="i_lower_dipa_1" input="ramb36.dipa_1" output="lower.dipa[1]"/>
+          <direct name="o_lower_doa" input="lower.doa" output="ramb36.doa[15:0]"/>
+          <direct name="o_lower_dopa" input="lower.dopa" output="ramb36.dopa[1:0]"/>
+          <direct name="i_lower_enb_0" input="ramb36.enb_0" output="lower.enb[0]"/>
+          <direct name="i_lower_rstramb_0" input="ramb36.rstramb_0" output="lower.rstramb[0]"/>
+          <direct name="i_lower_rstregb_0" input="ramb36.rstregb_0" output="lower.rstregb[0]"/>
+          <direct name="i_lower_regceb_0" input="ramb36.regceb_0" output="lower.regceb[0]"/>
+          <direct name="i_lower_addrb_0" input="ramb36.addrb_0" output="lower.addrb[0]"/>
+          <direct name="i_lower_addrb_1" input="ramb36.addrb_1" output="lower.addrb[1]"/>
+          <direct name="i_lower_addrb_2" input="ramb36.addrb_2" output="lower.addrb[2]"/>
+          <direct name="i_lower_addrb_3" input="ramb36.addrb_3" output="lower.addrb[3]"/>
+          <direct name="i_lower_addrb_4" input="ramb36.addrb_4" output="lower.addrb[4]"/>
+          <direct name="i_lower_addrb_5" input="ramb36.addrb_5" output="lower.addrb[5]"/>
+          <direct name="i_lower_addrb_6" input="ramb36.addrb_6" output="lower.addrb[6]"/>
+          <direct name="i_lower_addrb_7" input="ramb36.addrb_7" output="lower.addrb[7]"/>
+          <direct name="i_lower_addrb_8" input="ramb36.addrb_8" output="lower.addrb[8]"/>
+          <direct name="i_lower_addrb_9" input="ramb36.addrb_9" output="lower.addrb[9]"/>
+          <direct name="i_lower_addrb_10" input="ramb36.addrb_10" output="lower.addrb[10]"/>
+          <direct name="i_lower_addrb_11" input="ramb36.addrb_11" output="lower.addrb[11]"/>
+          <direct name="i_lower_addrb_12" input="ramb36.addrb_12" output="lower.addrb[12]"/>
+          <direct name="i_lower_addrb_13" input="ramb36.addrb_13" output="lower.addrb[13]"/>
+          <direct name="i_lower_web_0" input="ramb36.web_0" output="lower.web[0]"/>
+          <direct name="i_lower_web_1" input="ramb36.web_1" output="lower.web[1]"/>
+          <direct name="i_lower_web_2" input="ramb36.web_2" output="lower.web[2]"/>
+          <direct name="i_lower_web_3" input="ramb36.web_3" output="lower.web[3]"/>
+          <direct name="i_lower_dib_0" input="ramb36.dib_0" output="lower.dib[0]"/>
+          <direct name="i_lower_dib_1" input="ramb36.dib_1" output="lower.dib[1]"/>
+          <direct name="i_lower_dib_2" input="ramb36.dib_2" output="lower.dib[2]"/>
+          <direct name="i_lower_dib_3" input="ramb36.dib_3" output="lower.dib[3]"/>
+          <direct name="i_lower_dib_4" input="ramb36.dib_4" output="lower.dib[4]"/>
+          <direct name="i_lower_dib_5" input="ramb36.dib_5" output="lower.dib[5]"/>
+          <direct name="i_lower_dib_6" input="ramb36.dib_6" output="lower.dib[6]"/>
+          <direct name="i_lower_dib_7" input="ramb36.dib_7" output="lower.dib[7]"/>
+          <direct name="i_lower_dib_8" input="ramb36.dib_8" output="lower.dib[8]"/>
+          <direct name="i_lower_dib_9" input="ramb36.dib_9" output="lower.dib[9]"/>
+          <direct name="i_lower_dib_10" input="ramb36.dib_10" output="lower.dib[10]"/>
+          <direct name="i_lower_dib_11" input="ramb36.dib_11" output="lower.dib[11]"/>
+          <direct name="i_lower_dib_12" input="ramb36.dib_12" output="lower.dib[12]"/>
+          <direct name="i_lower_dib_13" input="ramb36.dib_13" output="lower.dib[13]"/>
+          <direct name="i_lower_dib_14" input="ramb36.dib_14" output="lower.dib[14]"/>
+          <direct name="i_lower_dib_15" input="ramb36.dib_15" output="lower.dib[15]"/>
+          <direct name="i_lower_dipb_0" input="ramb36.dipb_0" output="lower.dipb[0]"/>
+          <direct name="i_lower_dipb_1" input="ramb36.dipb_1" output="lower.dipb[1]"/>
+          <direct name="o_lower_dob" input="lower.dob" output="ramb36.dob[15:0]"/>
+          <direct name="o_lower_dopb" input="lower.dopb" output="ramb36.dopb[1:0]"/>
+          <direct name="clk_upper" input="ramb36.clk" output="upper.clk"/>
+          <direct name="i_upper_ena_0" input="ramb36.ena_1" output="upper.ena[0]"/>
+          <direct name="i_upper_rstrama_0" input="ramb36.rstrama_1" output="upper.rstrama[0]"/>
+          <direct name="i_upper_rstrega_0" input="ramb36.rstrega_1" output="upper.rstrega[0]"/>
+          <direct name="i_upper_regcea_0" input="ramb36.regcea_1" output="upper.regcea[0]"/>
+          <direct name="i_upper_addra_0" input="ramb36.addra_15" output="upper.addra[0]"/>
+          <direct name="i_upper_addra_1" input="ramb36.addra_16" output="upper.addra[1]"/>
+          <direct name="i_upper_addra_2" input="ramb36.addra_17" output="upper.addra[2]"/>
+          <direct name="i_upper_addra_3" input="ramb36.addra_18" output="upper.addra[3]"/>
+          <direct name="i_upper_addra_4" input="ramb36.addra_19" output="upper.addra[4]"/>
+          <direct name="i_upper_addra_5" input="ramb36.addra_20" output="upper.addra[5]"/>
+          <direct name="i_upper_addra_6" input="ramb36.addra_21" output="upper.addra[6]"/>
+          <direct name="i_upper_addra_7" input="ramb36.addra_22" output="upper.addra[7]"/>
+          <direct name="i_upper_addra_8" input="ramb36.addra_23" output="upper.addra[8]"/>
+          <direct name="i_upper_addra_9" input="ramb36.addra_24" output="upper.addra[9]"/>
+          <direct name="i_upper_addra_10" input="ramb36.addra_25" output="upper.addra[10]"/>
+          <direct name="i_upper_addra_11" input="ramb36.addra_26" output="upper.addra[11]"/>
+          <direct name="i_upper_addra_12" input="ramb36.addra_27" output="upper.addra[12]"/>
+          <direct name="i_upper_addra_13" input="ramb36.addra_28" output="upper.addra[13]"/>
+          <direct name="i_upper_wea_0" input="ramb36.wea_4" output="upper.wea[0]"/>
+          <direct name="i_upper_wea_1" input="ramb36.wea_5" output="upper.wea[1]"/>
+          <direct name="i_upper_dia_0" input="ramb36.dia_16" output="upper.dia[0]"/>
+          <direct name="i_upper_dia_1" input="ramb36.dia_17" output="upper.dia[1]"/>
+          <direct name="i_upper_dia_2" input="ramb36.dia_18" output="upper.dia[2]"/>
+          <direct name="i_upper_dia_3" input="ramb36.dia_19" output="upper.dia[3]"/>
+          <direct name="i_upper_dia_4" input="ramb36.dia_20" output="upper.dia[4]"/>
+          <direct name="i_upper_dia_5" input="ramb36.dia_21" output="upper.dia[5]"/>
+          <direct name="i_upper_dia_6" input="ramb36.dia_22" output="upper.dia[6]"/>
+          <direct name="i_upper_dia_7" input="ramb36.dia_23" output="upper.dia[7]"/>
+          <direct name="i_upper_dia_8" input="ramb36.dia_24" output="upper.dia[8]"/>
+          <direct name="i_upper_dia_9" input="ramb36.dia_25" output="upper.dia[9]"/>
+          <direct name="i_upper_dia_10" input="ramb36.dia_26" output="upper.dia[10]"/>
+          <direct name="i_upper_dia_11" input="ramb36.dia_27" output="upper.dia[11]"/>
+          <direct name="i_upper_dia_12" input="ramb36.dia_28" output="upper.dia[12]"/>
+          <direct name="i_upper_dia_13" input="ramb36.dia_29" output="upper.dia[13]"/>
+          <direct name="i_upper_dia_14" input="ramb36.dia_30" output="upper.dia[14]"/>
+          <direct name="i_upper_dia_15" input="ramb36.dia_31" output="upper.dia[15]"/>
+          <direct name="i_upper_dipa_0" input="ramb36.dipa_2" output="upper.dipa[0]"/>
+          <direct name="i_upper_dipa_1" input="ramb36.dipa_3" output="upper.dipa[1]"/>
+          <direct name="o_upper_doa" input="upper.doa" output="ramb36.doa[31:16]"/>
+          <direct name="o_upper_dopa" input="upper.dopa" output="ramb36.dopa[3:2]"/>
+          <direct name="i_upper_enb_0" input="ramb36.enb_1" output="upper.enb[0]"/>
+          <direct name="i_upper_rstramb_0" input="ramb36.rstramb_1" output="upper.rstramb[0]"/>
+          <direct name="i_upper_rstregb_0" input="ramb36.rstregb_1" output="upper.rstregb[0]"/>
+          <direct name="i_upper_regceb_0" input="ramb36.regceb_1" output="upper.regceb[0]"/>
+          <direct name="i_upper_addrb_0" input="ramb36.addrb_15" output="upper.addrb[0]"/>
+          <direct name="i_upper_addrb_1" input="ramb36.addrb_16" output="upper.addrb[1]"/>
+          <direct name="i_upper_addrb_2" input="ramb36.addrb_17" output="upper.addrb[2]"/>
+          <direct name="i_upper_addrb_3" input="ramb36.addrb_18" output="upper.addrb[3]"/>
+          <direct name="i_upper_addrb_4" input="ramb36.addrb_19" output="upper.addrb[4]"/>
+          <direct name="i_upper_addrb_5" input="ramb36.addrb_20" output="upper.addrb[5]"/>
+          <direct name="i_upper_addrb_6" input="ramb36.addrb_21" output="upper.addrb[6]"/>
+          <direct name="i_upper_addrb_7" input="ramb36.addrb_22" output="upper.addrb[7]"/>
+          <direct name="i_upper_addrb_8" input="ramb36.addrb_23" output="upper.addrb[8]"/>
+          <direct name="i_upper_addrb_9" input="ramb36.addrb_24" output="upper.addrb[9]"/>
+          <direct name="i_upper_addrb_10" input="ramb36.addrb_25" output="upper.addrb[10]"/>
+          <direct name="i_upper_addrb_11" input="ramb36.addrb_26" output="upper.addrb[11]"/>
+          <direct name="i_upper_addrb_12" input="ramb36.addrb_27" output="upper.addrb[12]"/>
+          <direct name="i_upper_addrb_13" input="ramb36.addrb_28" output="upper.addrb[13]"/>
+          <direct name="i_upper_web_0" input="ramb36.web_8" output="upper.web[0]"/>
+          <direct name="i_upper_web_1" input="ramb36.web_9" output="upper.web[1]"/>
+          <direct name="i_upper_web_2" input="ramb36.web_10" output="upper.web[2]"/>
+          <direct name="i_upper_web_3" input="ramb36.web_11" output="upper.web[3]"/>
+          <direct name="i_upper_dib_0" input="ramb36.dib_16" output="upper.dib[0]"/>
+          <direct name="i_upper_dib_1" input="ramb36.dib_17" output="upper.dib[1]"/>
+          <direct name="i_upper_dib_2" input="ramb36.dib_18" output="upper.dib[2]"/>
+          <direct name="i_upper_dib_3" input="ramb36.dib_19" output="upper.dib[3]"/>
+          <direct name="i_upper_dib_4" input="ramb36.dib_20" output="upper.dib[4]"/>
+          <direct name="i_upper_dib_5" input="ramb36.dib_21" output="upper.dib[5]"/>
+          <direct name="i_upper_dib_6" input="ramb36.dib_22" output="upper.dib[6]"/>
+          <direct name="i_upper_dib_7" input="ramb36.dib_23" output="upper.dib[7]"/>
+          <direct name="i_upper_dib_8" input="ramb36.dib_24" output="upper.dib[8]"/>
+          <direct name="i_upper_dib_9" input="ramb36.dib_25" output="upper.dib[9]"/>
+          <direct name="i_upper_dib_10" input="ramb36.dib_26" output="upper.dib[10]"/>
+          <direct name="i_upper_dib_11" input="ramb36.dib_27" output="upper.dib[11]"/>
+          <direct name="i_upper_dib_12" input="ramb36.dib_28" output="upper.dib[12]"/>
+          <direct name="i_upper_dib_13" input="ramb36.dib_29" output="upper.dib[13]"/>
+          <direct name="i_upper_dib_14" input="ramb36.dib_30" output="upper.dib[14]"/>
+          <direct name="i_upper_dib_15" input="ramb36.dib_31" output="upper.dib[15]"/>
+          <direct name="i_upper_dipb_0" input="ramb36.dipb_2" output="upper.dipb[0]"/>
+          <direct name="i_upper_dipb_1" input="ramb36.dipb_3" output="upper.dipb[1]"/>
+          <direct name="o_upper_dob" input="upper.dob" output="ramb36.dob[31:16]"/>
+          <direct name="o_upper_dopb" input="upper.dopb" output="ramb36.dopb[3:2]"/>
+        </interconnect>
+      </mode>
+    </pb_type>
+    <!-- The cascades go from slice 0 to slice 1 and on to slice 0 of the tile above -->
+    <pb_type name="dsp48e1">
+      <input name="s0_a_0" num_pins="1" equivalent="none"/>
+      <input name="s0_a_1" num_pins="1" equivalent="none"/>
+      <input name="s0_a_2" num_pins="1" equivalent="none"/>
+      <input name="s0_a_3" num_pins="1" equivalent="none"/>
+      <input name="s0_a_4" num_pins="1" equivalent="none"/>
+      <input name="s0_a_5" num_pins="1" equivalent="none"/>
+      <input name="s0_a_6" num_pins="1" equivalent="none"/>
+      <input name="s0_a_7" num_pins="1" equivalent="none"/>
+      <input name="s0_a_8" num_pins="1" equivalent="none"/>
+      <input name="s0_a_9" num_pins="1" equivalent="none"/>
+      <input name="s0_a_10" num_pins="1" equivalent="none"/>
+      <input name="s0_a_11" num_pins="1" equivalent="none"/>
+      <input name="s0_a_12" num_pins="1" equivalent="none"/>
+      <input name="s0_a_13" num_pins="1" equivalent="none"/>
+      <input name="s0_a_14" num_pins="1" equivalent="none"/>
+      <input name="s0_a_15" num_pins="1" equivalent="none"/>
+      <input name="s0_a_16" num_pins="1" equivalent="none"/>
+      <input name="s0_a_17" num_pins="1" equivalent="none"/>
+      <input name="s0_a_18" num_pins="1" equivalent="none"/>
+      <input name="s0_a_19" num_pins="1" equivalent="none"/>
+      <input name="s0_a_20" num_pins="1" equivalent="none"/>
+      <input name="s0_a_21" num_pins="1" equivalent="none"/>
+      <input name="s0_a_22" num_pins="1" equivalent="none"/>
+      <input name="s0_a_23" num_pins="1" equivalent="none"/>
+      <input name="s0_a_24" num_pins="1" equivalent="none"/>
+      <input name="s0_a_25" num_pins="1" equivalent="none"/>
+      <input name="s0_a_26" num_pins="1" equivalent="none"/>
+      <input name="s0_a_27" num_pins="1" equivalent="none"/>
+      <input name="s0_a_28" num_pins="1" equivalent="none"/>
+      <input name="s0_a_29" num_pins="1" equivalent="none"/>
+      <input name="s0_b_0" num_pins="1" equivalent="none"/>
+      <input name="s0_b_1" num_pins="1" equivalent="none"/>
+      <input name="s0_b_2" num_pins="1" equivalent="none"/>
+      <input name="s0_b_3" num_pins="1" equivalent="none"/>
+      <input name="s0_b_4" num_pins="1" equivalent="none"/>
+      <input name="s0_b_5" num_pins="1" equivalent="none"/>
+      <input name="s0_b_6" num_pins="1" equivalent="none"/>
+      <input name="s0_b_7" num_pins="1" equivalent="none"/>
+      <input name="s0_b_8" num_pins="1" equivalent="none"/>
+      <input name="s0_b_9" num_pins="1" equivalent="none"/>
+      <input name="s0_b_10" num_pins="1" equivalent="none"/>
+      <input name="s0_b_11" num_pins="1" equivalent="none"/>
+      <input name="s0_b_12" num_pins="1" equivalent="none"/>
+      <input name="s0_b_13" num_pins="1" equivalent="none"/>
+      <input name="s0_b_14" num_pins="1" equivalent="none"/>
+      <input name="s0_b_15" num_pins="1" equivalent="none"/>
+      <input name="s0_b_16" num_pins="1" equivalent="none"/>
+      <input name="s0_b_17" num_pins="1" equivalent="none"/>
+      <input name="s0_c_0" num_pins="1" equivalent="none"/>
+      <input name="s0_c_1" num_pins="1" equivalent="none"/>
+      <input name="s0_c_2" num_pins="1" equivalent="none"/>
+      <input name="s0_c_3" num_pins="1" equivalent="none"/>
+      <input name="s0_c_4" num_pins="1" equivalent="none"/>
+      <input name="s0_c_5" num_pins="1" equivalent="none"/>
+      <input name="s0_c_6" num_pins="1" equivalent="none"/>
+      <input name="s0_c_7" num_pins="1" equivalent="none"/>
+      <input name="s0_c_8" num_pins="1" equivalent="none"/>
+      <input name="s0_c_9" num_pins="1" equivalent="none"/>
+      <input name="s0_c_10" num_pins="1" equivalent="none"/>
+      <input name="s0_c_11" num_pins="1" equivalent="none"/>
+      <input name="s0_c_12" num_pins="1" equivalent="none"/>
+      <input name="s0_c_13" num_pins="1" equivalent="none"/>
+      <input name="s0_c_14" num_pins="1" equivalent="none"/>
+      <input name="s0_c_15" num_pins="1" equivalent="none"/>
+      <input name="s0_c_16" num_pins="1" equivalent="none"/>
+      <input name="s0_c_17" num_pins="1" equivalent="none"/>
+      <input name="s0_c_18" num_pins="1" equivalent="none"/>
+      <input name="s0_c_19" num_pins="1" equivalent="none"/>
+      <input name="s0_c_20" num_pins="1" equivalent="none"/>
+      <input name="s0_c_21" num_pins="1" equivalent="none"/>
+      <input name="s0_c_22" num_pins="1" equivalent="none"/>
+      <input name="s0_c_23" num_pins="1" equivalent="none"/>
+      <input name="s0_c_24" num_pins="1" equivalent="none"/>
+      <input name="s0_c_25" num_pins="1" equivalent="none"/>
+      <input name="s0_c_26" num_pins="1" equivalent="none"/>
+      <input name="s0_c_27" num_pins="1" equivalent="none"/>
+      <input name="s0_c_28" num_pins="1" equivalent="none"/>
+      <input name="s0_c_29" num_pins="1" equivalent="none"/>
+      <input name="s0_c_30" num_pins="1" equivalent="none"/>
+      <input name="s0_c_31" num_pins="1" equivalent="none"/>
+      <input name="s0_c_32" num_pins="1" equivalent="none"/>
+      <input name="s0_c_33" num_pins="1" equivalent="none"/>
+      <input name="s0_c_34" num_pins="1" equivalent="none"/>
+      <input name="s0_c_35" num_pins="1" equivalent="none"/>
+      <input name="s0_c_36" num_pins="1" equivalent="none"/>
+      <input name="s0_c_37" num_pins="1" equivalent="none"/>
+      <input name="s0_c_38" num_pins="1" equivalent="none"/>
+      <input name="s0_c_39" num_pins="1" equivalent="none"/>
+      <input name="s0_c_40" num_pins="1" equivalent="none"/>
+      <input name="s0_c_41" num_pins="1" equivalent="none"/>
+      <input name="s0_c_42" num_pins="1" equivalent="none"/>
+      <input name="s0_c_43" num_pins="1" equivalent="none"/>
+      <input name="s0_c_44" num_pins="1" equivalent="none"/>
+      <input name="s0_c_45" num_pins="1" equivalent="none"/>
+      <input name="s0_c_46" num_pins="1" equivalent="none"/>
+      <input name="s0_c_47" num_pins="1" equivalent="none"/>
+      <input name="s0_d_0" num_pins="1" equivalent="none"/>
+      <input name="s0_d_1" num_pins="1" equivalent="none"/>
+      <input name="s0_d_2" num_pins="1" equivalent="none"/>
+      <input name="s0_d_3" num_pins="1" equivalent="none"/>
+      <input name="s0_d_4" num_pins="1" equivalent="none"/>
+      <input name="s0_d_5" num_pins="1" equivalent="none"/>
+      <input name="s0_d_6" num_pins="1" equivalent="none"/>
+      <input name="s0_d_7" num_pins="1" equivalent="none"/>
+      <input name="s0_d_8" num_pins="1" equivalent="none"/>
+      <input name="s0_d_9" num_pins="1" equivalent="none"/>
+      <input name="s0_d_10" num_pins="1" equivalent="none"/>
+      <input name="s0_d_11" num_pins="1" equivalent="none"/>
+      <input name="s0_d_12" num_pins="1" equivalent="none"/>
+      <input name="s0_d_13" num_pins="1" equivalent="none"/>
+      <input name="s0_d_14" num_pins="1" equivalent="none"/>
+      <input name="s0_d_15" num_pins="1" equivalent="none"/>
+      <input name="s0_d_16" num_pins="1" equivalent="none"/>
+      <input name="s0_d_17" num_pins="1" equivalent="none"/>
+      <input name="s0_d_18" num_pins="1" equivalent="none"/>
+      <input name="s0_d_19" num_pins="1" equivalent="none"/>
+      <input name="s0_d_20" num_pins="1" equivalent="none"/>
+      <input name="s0_d_21" num_pins="1" equivalent="none"/>
+      <input name="s0_d_22" num_pins="1" equivalent="none"/>
+      <input name="s0_d_23" num_pins="1" equivalent="none"/>
+      <input name="s0_d_24" num_pins="1" equivalent="none"/>
+      <input name="s0_opmode_0" num_pins="1" equivalent="none"/>
+      <input name="s0_opmode_1" num_pins="1" equivalent="none"/>
+      <input name="s0_opmode_2" num_pins="1" equivalent="none"/>
+      <input name="s0_opmode_3" num_pins="1" equivalent="none"/>
+      <input name="s0_opmode_4" num_pins="1" equivalent="none"/>
+      <input name="s0_opmode_5" num_pins="1" equivalent="none"/>
+      <input name="s0_opmode_6" num_pins="1" equivalent="none"/>
+      <input name="s0_alumode_0" num_pins="1" equivalent="none"/>
+      <input name="s0_alumode_1" num_pins="1" equivalent="none"/>
+      <input name="s0_alumode_2" num_pins="1" equivalent="none"/>
+      <input name="s0_alumode_3" num_pins="1" equivalent="none"/>
+      <input name="s0_inmode_0" num_pins="1" equivalent="none"/>
+      <input name="s0_inmode_1" num_pins="1" equivalent="none"/>
+      <input name="s0_inmode_2" num_pins="1" equivalent="none"/>
+      <input name="s0_inmode_3" num_pins="1" equivalent="none"/>
+      <input name="s0_inmode_4" num_pins="1" equivalent="none"/>
+      <input name="s0_carryinsel_0" num_pins="1" equivalent="none"/>
+      <input name="s0_carryinsel_1" num_pins="1" equivalent="none"/>
+      <input name="s0_carryinsel_2" num_pins="1" equivalent="none"/>
+      <input name="s0_carryin_0" num_pins="1" equivalent="none"/>
+      <input name="s0_cea1_0" num_pins="1" equivalent="none"/>
+      <input name="s0_cea2_0" num_pins="1" equivalent="none"/>
+      <input name="s0_ceb1_0" num_pins="1" equivalent="none"/>
+      <input name="s0_ceb2_0" num_pins="1" equivalent="none"/>
+      <input name="s0_cec_0" num_pins="1" equivalent="none"/>
+      <input name="s0_ced_0" num_pins="1" equivalent="none"/>
+      <input name="s0_cead_0" num_pins="1" equivalent="none"/>
+      <input name="s0_cem_0" num_pins="1" equivalent="none"/>
+      <input name="s0_cep_0" num_pins="1" equivalent="none"/>
+      <input name="s0_cectrl_0" num_pins="1" equivalent="none"/>
+      <input name="s0_cecarryin_0" num_pins="1" equivalent="none"/>
+      <input name="s0_cealumode_0" num_pins="1" equivalent="none"/>
+      <input name="s0_ceinmode_0" num_pins="1" equivalent="none"/>
+      <input name="s0_rsta_0" num_pins="1" equivalent="none"/>
+      <input name="s0_rstb_0" num_pins="1" equivalent="none"/>
+      <input name="s0_rstc_0" num_pins="1" equivalent="none"/>
+      <input name="s0_rstd_0" num_pins="1" equivalent="none"/>
+      <input name="s0_rstm_0" num_pins="1" equivalent="none"/>
+      <input name="s0_rstp_0" num_pins="1" equivalent="none"/>
+      <input name="s0_rstctrl_0" num_pins="1" equivalent="none"/>
+      <input name="s0_rstallcarryin_0" num_pins="1" equivalent="none"/>
+      <input name="s0_rstalumode_0" num_pins="1" equivalent="none"/>
+      <input name="s0_rstinmode_0" num_pins="1" equivalent="none"/>
+      <input name="s1_a_0" num_pins="1" equivalent="none"/>
+      <input name="s1_a_1" num_pins="1" equivalent="none"/>
+      <input name="s1_a_2" num_pins="1" equivalent="none"/>
+      <input name="s1_a_3" num_pins="1" equivalent="none"/>
+      <input name="s1_a_4" num_pins="1" equivalent="none"/>
+      <input name="s1_a_5" num_pins="1" equivalent="none"/>
+      <input name="s1_a_6" num_pins="1" equivalent="none"/>
+      <input name="s1_a_7" num_pins="1" equivalent="none"/>
+      <input name="s1_a_8" num_pins="1" equivalent="none"/>
+      <input name="s1_a_9" num_pins="1" equivalent="none"/>
+      <input name="s1_a_10" num_pins="1" equivalent="none"/>
+      <input name="s1_a_11" num_pins="1" equivalent="none"/>
+      <input name="s1_a_12" num_pins="1" equivalent="none"/>
+      <input name="s1_a_13" num_pins="1" equivalent="none"/>
+      <input name="s1_a_14" num_pins="1" equivalent="none"/>
+      <input name="s1_a_15" num_pins="1" equivalent="none"/>
+      <input name="s1_a_16" num_pins="1" equivalent="none"/>
+      <input name="s1_a_17" num_pins="1" equivalent="none"/>
+      <input name="s1_a_18" num_pins="1" equivalent="none"/>
+      <input name="s1_a_19" num_pins="1" equivalent="none"/>
+      <input name="s1_a_20" num_pins="1" equivalent="none"/>
+      <input name="s1_a_21" num_pins="1" equivalent="none"/>
+      <input name="s1_a_22" num_pins="1" equivalent="none"/>
+      <input name="s1_a_23" num_pins="1" equivalent="none"/>
+      <input name="s1_a_24" num_pins="1" equivalent="none"/>
+      <input name="s1_a_25" num_pins="1" equivalent="none"/>
+      <input name="s1_a_26" num_pins="1" equivalent="none"/>
+      <input name="s1_a_27" num_pins="1" equivalent="none"/>
+      <input name="s1_a_28" num_pins="1" equivalent="none"/>
+      <input name="s1_a_29" num_pins="1" equivalent="none"/>
+      <input name="s1_b_0" num_pins="1" equivalent="none"/>
+      <input name="s1_b_1" num_pins="1" equivalent="none"/>
+      <input name="s1_b_2" num_pins="1" equivalent="none"/>
+      <input name="s1_b_3" num_pins="1" equivalent="none"/>
+      <input name="s1_b_4" num_pins="1" equivalent="none"/>
+      <input name="s1_b_5" num_pins="1" equivalent="none"/>
+      <input name="s1_b_6" num_pins="1" equivalent="none"/>
+      <input name="s1_b_7" num_pins="1" equivalent="none"/>
+      <input name="s1_b_8" num_pins="1" equivalent="none"/>
+      <input name="s1_b_9" num_pins="1" equivalent="none"/>
+      <input name="s1_b_10" num_pins="1" equivalent="none"/>
+      <input name="s1_b_11" num_pins="1" equivalent="none"/>
+      <input name="s1_b_12" num_pins="1" equivalent="none"/>
+      <input name="s1_b_13" num_pins="1" equivalent="none"/>
+      <input name="s1_b_14" num_pins="1" equivalent="none"/>
+      <input name="s1_b_15" num_pins="1" equivalent="none"/>
+      <input name="s1_b_16" num_pins="1" equivalent="none"/>
+      <input name="s1_b_17" num_pins="1" equivalent="none"/>
+      <input name="s1_c_0" num_pins="1" equivalent="none"/>
+      <input name="s1_c_1" num_pins="1" equivalent="none"/>
+      <input name="s1_c_2" num_pins="1" equivalent="none"/>
+      <input name="s1_c_3" num_pins="1" equivalent="none"/>
+      <input name="s1_c_4" num_pins="1" equivalent="none"/>
+      <input name="s1_c_5" num_pins="1" equivalent="none"/>
+      <input name="s1_c_6" num_pins="1" equivalent="none"/>
+      <input name="s1_c_7" num_pins="1" equivalent="none"/>
+      <input name="s1_c_8" num_pins="1" equivalent="none"/>
+      <input name="s1_c_9" num_pins="1" equivalent="none"/>
+      <input name="s1_c_10" num_pins="1" equivalent="none"/>
+      <input name="s1_c_11" num_pins="1" equivalent="none"/>
+      <input name="s1_c_12" num_pins="1" equivalent="none"/>
+      <input name="s1_c_13" num_pins="1" equivalent="none"/>
+      <input name="s1_c_14" num_pins="1" equivalent="none"/>
+      <input name="s1_c_15" num_pins="1" equivalent="none"/>
+      <input name="s1_c_16" num_pins="1" equivalent="none"/>
+      <input name="s1_c_17" num_pins="1" equivalent="none"/>
+      <input name="s1_c_18" num_pins="1" equivalent="none"/>
+      <input name="s1_c_19" num_pins="1" equivalent="none"/>
+      <input name="s1_c_20" num_pins="1" equivalent="none"/>
+      <input name="s1_c_21" num_pins="1" equivalent="none"/>
+      <input name="s1_c_22" num_pins="1" equivalent="none"/>
+      <input name="s1_c_23" num_pins="1" equivalent="none"/>
+      <input name="s1_c_24" num_pins="1" equivalent="none"/>
+      <input name="s1_c_25" num_pins="1" equivalent="none"/>
+      <input name="s1_c_26" num_pins="1" equivalent="none"/>
+      <input name="s1_c_27" num_pins="1" equivalent="none"/>
+      <input name="s1_c_28" num_pins="1" equivalent="none"/>
+      <input name="s1_c_29" num_pins="1" equivalent="none"/>
+      <input name="s1_c_30" num_pins="1" equivalent="none"/>
+      <input name="s1_c_31" num_pins="1" equivalent="none"/>
+      <input name="s1_c_32" num_pins="1" equivalent="none"/>
+      <input name="s1_c_33" num_pins="1" equivalent="none"/>
+      <input name="s1_c_34" num_pins="1" equivalent="none"/>
+      <input name="s1_c_35" num_pins="1" equivalent="none"/>
+      <input name="s1_c_36" num_pins="1" equivalent="none"/>
+      <input name="s1_c_37" num_pins="1" equivalent="none"/>
+      <input name="s1_c_38" num_pins="1" equivalent="none"/>
+      <input name="s1_c_39" num_pins="1" equivalent="none"/>
+      <input name="s1_c_40" num_pins="1" equivalent="none"/>
+      <input name="s1_c_41" num_pins="1" equivalent="none"/>
+      <input name="s1_c_42" num_pins="1" equivalent="none"/>
+      <input name="s1_c_43" num_pins="1" equivalent="none"/>
+      <input name="s1_c_44" num_pins="1" equivalent="none"/>
+      <input name="s1_c_45" num_pins="1" equivalent="none"/>
+      <input name="s1_c_46" num_pins="1" equivalent="none"/>
+      <input name="s1_c_47" num_pins="1" equivalent="none"/>
+      <input name="s1_d_0" num_pins="1" equivalent="none"/>
+      <input name="s1_d_1" num_pins="1" equivalent="none"/>
+      <input name="s1_d_2" num_pins="1" equivalent="none"/>
+      <input name="s1_d_3" num_pins="1" equivalent="none"/>
+      <input name="s1_d_4" num_pins="1" equivalent="none"/>
+      <input name="s1_d_5" num_pins="1" equivalent="none"/>
+      <input name="s1_d_6" num_pins="1" equivalent="none"/>
+      <input name="s1_d_7" num_pins="1" equivalent="none"/>
+      <input name="s1_d_8" num_pins="1" equivalent="none"/>
+      <input name="s1_d_9" num_pins="1" equivalent="none"/>
+      <input name="s1_d_10" num_pins="1" equivalent="none"/>
+      <input name="s1_d_11" num_pins="1" equivalent="none"/>
+      <input name="s1_d_12" num_pins="1" equivalent="none"/>
+      <input name="s1_d_13" num_pins="1" equivalent="none"/>
+      <input name="s1_d_14" num_pins="1" equivalent="none"/>
+      <input name="s1_d_15" num_pins="1" equivalent="none"/>
+      <input name="s1_d_16" num_pins="1" equivalent="none"/>
+      <input name="s1_d_17" num_pins="1" equivalent="none"/>
+      <input name="s1_d_18" num_pins="1" equivalent="none"/>
+      <input name="s1_d_19" num_pins="1" equivalent="none"/>
+      <input name="s1_d_20" num_pins="1" equivalent="none"/>
+      <input name="s1_d_21" num_pins="1" equivalent="none"/>
+      <input name="s1_d_22" num_pins="1" equivalent="none"/>
+      <input name="s1_d_23" num_pins="1" equivalent="none"/>
+      <input name="s1_d_24" num_pins="1" equivalent="none"/>
+      <input name="s1_opmode_0" num_pins="1" equivalent="none"/>
+      <input name="s1_opmode_1" num_pins="1" equivalent="none"/>
+      <input name="s1_opmode_2" num_pins="1" equivalent="none"/>
+      <input name="s1_opmode_3" num_pins="1" equivalent="none"/>
+      <input name="s1_opmode_4" num_pins="1" equivalent="none"/>
+      <input name="s1_opmode_5" num_pins="1" equivalent="none"/>
+      <input name="s1_opmode_6" num_pins="1" equivalent="none"/>
+      <input name="s1_alumode_0" num_pins="1" equivalent="none"/>
+      <input name="s1_alumode_1" num_pins="1" equivalent="none"/>
+      <input name="s1_alumode_2" num_pins="1" equivalent="none"/>
+      <input name="s1_alumode_3" num_pins="1" equivalent="none"/>
+      <input name="s1_inmode_0" num_pins="1" equivalent="none"/>
+      <input name="s1_inmode_1" num_pins="1" equivalent="none"/>
+      <input name="s1_inmode_2" num_pins="1" equivalent="none"/>
+      <input name="s1_inmode_3" num_pins="1" equivalent="none"/>
+      <input name="s1_inmode_4" num_pins="1" equivalent="none"/>
+      <input name="s1_carryinsel_0" num_pins="1" equivalent="none"/>
+      <input name="s1_carryinsel_1" num_pins="1" equivalent="none"/>
+      <input name="s1_carryinsel_2" num_pins="1" equivalent="none"/>
+      <input name="s1_carryin_0" num_pins="1" equivalent="none"/>
+      <input name="s1_cea1_0" num_pins="1" equivalent="none"/>
+      <input name="s1_cea2_0" num_pins="1" equivalent="none"/>
+      <input name="s1_ceb1_0" num_pins="1" equivalent="none"/>
+      <input name="s1_ceb2_0" num_pins="1" equivalent="none"/>
+      <input name="s1_cec_0" num_pins="1" equivalent="none"/>
+      <input name="s1_ced_0" num_pins="1" equivalent="none"/>
+      <input name="s1_cead_0" num_pins="1" equivalent="none"/>
+      <input name="s1_cem_0" num_pins="1" equivalent="none"/>
+      <input name="s1_cep_0" num_pins="1" equivalent="none"/>
+      <input name="s1_cectrl_0" num_pins="1" equivalent="none"/>
+      <input name="s1_cecarryin_0" num_pins="1" equivalent="none"/>
+      <input name="s1_cealumode_0" num_pins="1" equivalent="none"/>
+      <input name="s1_ceinmode_0" num_pins="1" equivalent="none"/>
+      <input name="s1_rsta_0" num_pins="1" equivalent="none"/>
+      <input name="s1_rstb_0" num_pins="1" equivalent="none"/>
+      <input name="s1_rstc_0" num_pins="1" equivalent="none"/>
+      <input name="s1_rstd_0" num_pins="1" equivalent="none"/>
+      <input name="s1_rstm_0" num_pins="1" equivalent="none"/>
+      <input name="s1_rstp_0" num_pins="1" equivalent="none"/>
+      <input name="s1_rstctrl_0" num_pins="1" equivalent="none"/>
+      <input name="s1_rstallcarryin_0" num_pins="1" equivalent="none"/>
+      <input name="s1_rstalumode_0" num_pins="1" equivalent="none"/>
+      <input name="s1_rstinmode_0" num_pins="1" equivalent="none"/>
+      <output name="s0_p" num_pins="48" equivalent="none"/>
+      <output name="s0_carryout" num_pins="4" equivalent="none"/>
+      <output name="s0_patterndetect" num_pins="1" equivalent="none"/>
+      <output name="s0_patternbdetect" num_pins="1" equivalent="none"/>
+      <output name="s0_overflow" num_pins="1" equivalent="none"/>
+      <output name="s0_underflow" num_pins="1" equivalent="none"/>
+      <output name="s1_p" num_pins="48" equivalent="none"/>
+      <output name="s1_carryout" num_pins="4" equivalent="none"/>
+      <output name="s1_patterndetect" num_pins="1" equivalent="none"/>
+      <output name="s1_patternbdetect" num_pins="1" equivalent="none"/>
+      <output name="s1_overflow" num_pins="1" equivalent="none"/>
+      <output name="s1_underflow" num_pins="1" equivalent="none"/>
+      <clock name="clk" num_pins="1"/>
+      <input name="acin" num_pins="30" equivalent="none"/>
+      <output name="acout" num_pins="30" equivalent="none"/>
+      <input name="bcin" num_pins="18" equivalent="none"/>
+      <output name="bcout" num_pins="18" equivalent="none"/>
+      <input name="pcin" num_pins="48" equivalent="none"/>
+      <output name="pcout" num_pins="48" equivalent="none"/>
+      <input name="carrycascin" num_pins="1" equivalent="none"/>
+      <output name="carrycascout" num_pins="1" equivalent="none"/>
+      <input name="multsignin" num_pins="1" equivalent="none"/>
+      <output name="multsignout" num_pins="1" equivalent="none"/>
+      <pb_type name="prim" blif_model=".subckt DSP48E1" num_pb="2">
+        <clock name="clk" num_pins="1"/>
+        <input name="a" num_pins="30"/>
+        <T_setup value="${dsp48e1_setup_T}" port="prim.a" clock="clk"/>
+        <input name="b" num_pins="18"/>
+        <T_setup value="${dsp48e1_setup_T}" port="prim.b" clock="clk"/>
+        <input name="c" num_pins="48"/>
+        <T_setup value="${dsp48e1_setup_T}" port="prim.c" clock="clk"/>
+        <input name="d" num_pins="25"/>
+        <T_setup value="${dsp48e1_setup_T}" port="prim.d" clock="clk"/>
+        <input name="opmode" num_pins="7"/>
+        <T_setup value="${dsp48e1_setup_T}" port="prim.opmode" clock="clk"/>
+        <input name="alumode" num_pins="4"/>
+        <T_setup value="${dsp48e1_setup_T}" port="prim.alumode" clock="clk"/>
+        <input name="inmode" num_pins="5"/>
+        <T_setup value="${dsp48e1_setup_T}" port="prim.inmode" clock="clk"/>
+        <input name="carryinsel" num_pins="3"/>
+        <T_setup value="${dsp48e1_setup_T}" port="prim.carryinsel" clock="clk"/>
+        <input name="carryin" num_pins="1"/>
+        <T_setup value="${dsp48e1_setup_T}" port="prim.carryin" clock="clk"/>
+        <input name="cea1" num_pins="1"/>
+        <T_setup value="${dsp48e1_setup_T}" port="prim.cea1" clock="clk"/>
+        <input name="cea2" num_pins="1"/>
+        <T_setup value="${dsp48e1_setup_T}" port="prim.cea2" clock="clk"/>
+        <input name="ceb1" num_pins="1"/>
+        <T_setup value="${dsp48e1_setup_T}" port="prim.ceb1" clock="clk"/>
+        <input name="ceb2" num_pins="1"/>
+        <T_setup value="${dsp48e1_setup_T}" port="prim.ceb2" clock="clk"/>
+        <input name="cec" num_pins="1"/>
+        <T_setup value="${dsp48e1_setup_T}" port="prim.cec" clock="clk"/>
+        <input name="ced" num_pins="1"/>
+        <T_setup value="${dsp48e1_setup_T}" port="prim.ced" clock="clk"/>
+        <input name="cead" num_pins="1"/>
+        <T_setup value="${dsp48e1_setup_T}" port="prim.cead" clock="clk"/>
+        <input name="cem" num_pins="1"/>
+        <T_setup value="${dsp48e1_setup_T}" port="prim.cem" clock="clk"/>
+        <input name="cep" num_pins="1"/>
+        <T_setup value="${dsp48e1_setup_T}" port="prim.cep" clock="clk"/>
+        <input name="cectrl" num_pins="1"/>
+        <T_setup value="${dsp48e1_setup_T}" port="prim.cectrl" clock="clk"/>
+        <input name="cecarryin" num_pins="1"/>
+        <T_setup value="${dsp48e1_setup_T}" port="prim.cecarryin" clock="clk"/>
+        <input name="cealumode" num_pins="1"/>
+        <T_setup value="${dsp48e1_setup_T}" port="prim.cealumode" clock="clk"/>
+        <input name="ceinmode" num_pins="1"/>
+        <T_setup value="${dsp48e1_setup_T}" port="prim.ceinmode" clock="clk"/>
+        <input name="rsta" num_pins="1"/>
+        <T_setup value="${dsp48e1_setup_T}" port="prim.rsta" clock="clk"/>
+        <input name="rstb" num_pins="1"/>
+        <T_setup value="${dsp48e1_setup_T}" port="prim.rstb" clock="clk"/>
+        <input name="rstc" num_pins="1"/>
+        <T_setup value="${dsp48e1_setup_T}" port="prim.rstc" clock="clk"/>
+        <input name="rstd" num_pins="1"/>
+        <T_setup value="${dsp48e1_setup_T}" port="prim.rstd" clock="clk"/>
+        <input name="rstm" num_pins="1"/>
+        <T_setup value="${dsp48e1_setup_T}" port="prim.rstm" clock="clk"/>
+        <input name="rstp" num_pins="1"/>
+        <T_setup value="${dsp48e1_setup_T}" port="prim.rstp" clock="clk"/>
+        <input name="rstctrl" num_pins="1"/>
+        <T_setup value="${dsp48e1_setup_T}" port="prim.rstctrl" clock="clk"/>
+        <input name="rstallcarryin" num_pins="1"/>
+        <T_setup value="${dsp48e1_setup_T}" port="prim.rstallcarryin" clock="clk"/>
+        <input name="rstalumode" num_pins="1"/>
+        <T_setup value="${dsp48e1_setup_T}" port="prim.rstalumode" clock="clk"/>
+        <input name="rstinmode" num_pins="1"/>
+        <T_setup value="${dsp48e1_setup_T}" port="prim.rstinmode" clock="clk"/>
+        <input name="acin" num_pins="30"/>
+        <T_setup value="${dsp48e1_setup_T}" port="prim.acin" clock="clk"/>
+        <input name="bcin" num_pins="18"/>
+        <T_setup value="${dsp48e1_setup_T}" port="prim.bcin" clock="clk"/>
+        <input name="pcin" num_pins="48"/>
+        <T_setup value="${dsp48e1_setup_T}" port="prim.pcin" clock="clk"/>
+        <input name="carrycascin" num_pins="1"/>
+        <T_setup value="${dsp48e1_setup_T}" port="prim.carrycascin" clock="clk"/>
+        <input name="multsignin" num_pins="1"/>
+        <T_setup value="${dsp48e1_setup_T}" port="prim.multsignin" clock="clk"/>
+        <output name="p" num_pins="48"/>
+        <T_clock_to_Q max="${dsp48e1_clk_to_q_T}" port="prim.p" clock="clk"/>
+        <output name="carryout" num_pins="4"/>
+        <T_clock_to_Q max="${dsp48e1_clk_to_q_T}" port="prim.carryout" clock="clk"/>
+        <output name="patterndetect" num_pins="1"/>
+        <T_clock_to_Q max="${dsp48e1_clk_to_q_T}" port="prim.patterndetect" clock="clk"/>
+        <output name="patternbdetect" num_pins="1"/>
+        <T_clock_to_Q max="${dsp48e1_clk_to_q_T}" port="prim.patternbdetect" clock="clk"/>
+        <output name="overflow" num_pins="1"/>
+        <T_clock_to_Q max="${dsp48e1_clk_to_q_T}" port="prim.overflow" clock="clk"/>
+        <output name="underflow" num_pins="1"/>
+        <T_clock_to_Q max="${dsp48e1_clk_to_q_T}" port="prim.underflow" clock="clk"/>
+        <output name="acout" num_pins="30"/>
+        <T_clock_to_Q max="${dsp48e1_clk_to_q_T}" port="prim.acout" clock="clk"/>
+        <output name="bcout" num_pins="18"/>
+        <T_clock_to_Q max="${dsp48e1_clk_to_q_T}" port="prim.bcout" clock="clk"/>
+        <output name="pcout" num_pins="48"/>
+        <T_clock_to_Q max="${dsp48e1_clk_to_q_T}" port="prim.pcout" clock="clk"/>
+        <output name="carrycascout" num_pins="1"/>
+        <T_clock_to_Q max="${dsp48e1_clk_to_q_T}" port="prim.carrycascout" clock="clk"/>
+        <output name="multsignout" num_pins="1"/>
+        <T_clock_to_Q max="${dsp48e1_clk_to_q_T}" port="prim.multsignout" clock="clk"/>
+      </pb_type>
+      <interconnect>
+        <complete name="clks" input="dsp48e1.clk" output="prim[1:0].clk"/>
+        <direct name="i_s0_a_0" input="dsp48e1.s0_a_0" output="prim[0:0].a[0:0]"/>
+        <direct name="i_s0_a_1" input="dsp48e1.s0_a_1" output="prim[0:0].a[1:1]"/>
+        <direct name="i_s0_a_2" input="dsp48e1.s0_a_2" output="prim[0:0].a[2:2]"/>
+        <direct name="i_s0_a_3" input="dsp48e1.s0_a_3" output="prim[0:0].a[3:3]"/>
+        <direct name="i_s0_a_4" input="dsp48e1.s0_a_4" output="prim[0:0].a[4:4]"/>
+        <direct name="i_s0_a_5" input="dsp48e1.s0_a_5" output="prim[0:0].a[5:5]"/>
+        <direct name="i_s0_a_6" input="dsp48e1.s0_a_6" output="prim[0:0].a[6:6]"/>
+        <direct name="i_s0_a_7" input="dsp48e1.s0_a_7" output="prim[0:0].a[7:7]"/>
+        <direct name="i_s0_a_8" input="dsp48e1.s0_a_8" output="prim[0:0].a[8:8]"/>
+        <direct name="i_s0_a_9" input="dsp48e1.s0_a_9" output="prim[0:0].a[9:9]"/>
+        <direct name="i_s0_a_10" input="dsp48e1.s0_a_10" output="prim[0:0].a[10:10]"/>
+        <direct name="i_s0_a_11" input="dsp48e1.s0_a_11" output="prim[0:0].a[11:11]"/>
+        <direct name="i_s0_a_12" input="dsp48e1.s0_a_12" output="prim[0:0].a[12:12]"/>
+        <direct name="i_s0_a_13" input="dsp48e1.s0_a_13" output="prim[0:0].a[13:13]"/>
+        <direct name="i_s0_a_14" input="dsp48e1.s0_a_14" output="prim[0:0].a[14:14]"/>
+        <direct name="i_s0_a_15" input="dsp48e1.s0_a_15" output="prim[0:0].a[15:15]"/>
+        <direct name="i_s0_a_16" input="dsp48e1.s0_a_16" output="prim[0:0].a[16:16]"/>
+        <direct name="i_s0_a_17" input="dsp48e1.s0_a_17" output="prim[0:0].a[17:17]"/>
+        <direct name="i_s0_a_18" input="dsp48e1.s0_a_18" output="prim[0:0].a[18:18]"/>
+        <direct name="i_s0_a_19" input="dsp48e1.s0_a_19" output="prim[0:0].a[19:19]"/>
+        <direct name="i_s0_a_20" input="dsp48e1.s0_a_20" output="prim[0:0].a[20:20]"/>
+        <direct name="i_s0_a_21" input="dsp48e1.s0_a_21" output="prim[0:0].a[21:21]"/>
+        <direct name="i_s0_a_22" input="dsp48e1.s0_a_22" output="prim[0:0].a[22:22]"/>
+        <direct name="i_s0_a_23" input="dsp48e1.s0_a_23" output="prim[0:0].a[23:23]"/>
+        <direct name="i_s0_a_24" input="dsp48e1.s0_a_24" output="prim[0:0].a[24:24]"/>
+        <direct name="i_s0_a_25" input="dsp48e1.s0_a_25" output="prim[0:0].a[25:25]"/>
+        <direct name="i_s0_a_26" input="dsp48e1.s0_a_26" output="prim[0:0].a[26:26]"/>
+        <direct name="i_s0_a_27" input="dsp48e1.s0_a_27" output="prim[0:0].a[27:27]"/>
+        <direct name="i_s0_a_28" input="dsp48e1.s0_a_28" output="prim[0:0].a[28:28]"/>
+        <direct name="i_s0_a_29" input="dsp48e1.s0_a_29" output="prim[0:0].a[29:29]"/>
+        <direct name="i_s0_b_0" input="dsp48e1.s0_b_0" output="prim[0:0].b[0:0]"/>
+        <direct name="i_s0_b_1" input="dsp48e1.s0_b_1" output="prim[0:0].b[1:1]"/>
+        <direct name="i_s0_b_2" input="dsp48e1.s0_b_2" output="prim[0:0].b[2:2]"/>
+        <direct name="i_s0_b_3" input="dsp48e1.s0_b_3" output="prim[0:0].b[3:3]"/>
+        <direct name="i_s0_b_4" input="dsp48e1.s0_b_4" output="prim[0:0].b[4:4]"/>
+        <direct name="i_s0_b_5" input="dsp48e1.s0_b_5" output="prim[0:0].b[5:5]"/>
+        <direct name="i_s0_b_6" input="dsp48e1.s0_b_6" output="prim[0:0].b[6:6]"/>
+        <direct name="i_s0_b_7" input="dsp48e1.s0_b_7" output="prim[0:0].b[7:7]"/>
+        <direct name="i_s0_b_8" input="dsp48e1.s0_b_8" output="prim[0:0].b[8:8]"/>
+        <direct name="i_s0_b_9" input="dsp48e1.s0_b_9" output="prim[0:0].b[9:9]"/>
+        <direct name="i_s0_b_10" input="dsp48e1.s0_b_10" output="prim[0:0].b[10:10]"/>
+        <direct name="i_s0_b_11" input="dsp48e1.s0_b_11" output="prim[0:0].b[11:11]"/>
+        <direct name="i_s0_b_12" input="dsp48e1.s0_b_12" output="prim[0:0].b[12:12]"/>
+        <direct name="i_s0_b_13" input="dsp48e1.s0_b_13" output="prim[0:0].b[13:13]"/>
+        <direct name="i_s0_b_14" input="dsp48e1.s0_b_14" output="prim[0:0].b[14:14]"/>
+        <direct name="i_s0_b_15" input="dsp48e1.s0_b_15" output="prim[0:0].b[15:15]"/>
+        <direct name="i_s0_b_16" input="dsp48e1.s0_b_16" output="prim[0:0].b[16:16]"/>
+        <direct name="i_s0_b_17" input="dsp48e1.s0_b_17" output="prim[0:0].b[17:17]"/>
+        <direct name="i_s0_c_0" input="dsp48e1.s0_c_0" output="prim[0:0].c[0:0]"/>
+        <direct name="i_s0_c_1" input="dsp48e1.s0_c_1" output="prim[0:0].c[1:1]"/>
+        <direct name="i_s0_c_2" input="dsp48e1.s0_c_2" output="prim[0:0].c[2:2]"/>
+        <direct name="i_s0_c_3" input="dsp48e1.s0_c_3" output="prim[0:0].c[3:3]"/>
+        <direct name="i_s0_c_4" input="dsp48e1.s0_c_4" output="prim[0:0].c[4:4]"/>
+        <direct name="i_s0_c_5" input="dsp48e1.s0_c_5" output="prim[0:0].c[5:5]"/>
+        <direct name="i_s0_c_6" input="dsp48e1.s0_c_6" output="prim[0:0].c[6:6]"/>
+        <direct name="i_s0_c_7" input="dsp48e1.s0_c_7" output="prim[0:0].c[7:7]"/>
+        <direct name="i_s0_c_8" input="dsp48e1.s0_c_8" output="prim[0:0].c[8:8]"/>
+        <direct name="i_s0_c_9" input="dsp48e1.s0_c_9" output="prim[0:0].c[9:9]"/>
+        <direct name="i_s0_c_10" input="dsp48e1.s0_c_10" output="prim[0:0].c[10:10]"/>
+        <direct name="i_s0_c_11" input="dsp48e1.s0_c_11" output="prim[0:0].c[11:11]"/>
+        <direct name="i_s0_c_12" input="dsp48e1.s0_c_12" output="prim[0:0].c[12:12]"/>
+        <direct name="i_s0_c_13" input="dsp48e1.s0_c_13" output="prim[0:0].c[13:13]"/>
+        <direct name="i_s0_c_14" input="dsp48e1.s0_c_14" output="prim[0:0].c[14:14]"/>
+        <direct name="i_s0_c_15" input="dsp48e1.s0_c_15" output="prim[0:0].c[15:15]"/>
+        <direct name="i_s0_c_16" input="dsp48e1.s0_c_16" output="prim[0:0].c[16:16]"/>
+        <direct name="i_s0_c_17" input="dsp48e1.s0_c_17" output="prim[0:0].c[17:17]"/>
+        <direct name="i_s0_c_18" input="dsp48e1.s0_c_18" output="prim[0:0].c[18:18]"/>
+        <direct name="i_s0_c_19" input="dsp48e1.s0_c_19" output="prim[0:0].c[19:19]"/>
+        <direct name="i_s0_c_20" input="dsp48e1.s0_c_20" output="prim[0:0].c[20:20]"/>
+        <direct name="i_s0_c_21" input="dsp48e1.s0_c_21" output="prim[0:0].c[21:21]"/>
+        <direct name="i_s0_c_22" input="dsp48e1.s0_c_22" output="prim[0:0].c[22:22]"/>
+        <direct name="i_s0_c_23" input="dsp48e1.s0_c_23" output="prim[0:0].c[23:23]"/>
+        <direct name="i_s0_c_24" input="dsp48e1.s0_c_24" output="prim[0:0].c[24:24]"/>
+        <direct name="i_s0_c_25" input="dsp48e1.s0_c_25" output="prim[0:0].c[25:25]"/>
+        <direct name="i_s0_c_26" input="dsp48e1.s0_c_26" output="prim[0:0].c[26:26]"/>
+        <direct name="i_s0_c_27" input="dsp48e1.s0_c_27" output="prim[0:0].c[27:27]"/>
+        <direct name="i_s0_c_28" input="dsp48e1.s0_c_28" output="prim[0:0].c[28:28]"/>
+        <direct name="i_s0_c_29" input="dsp48e1.s0_c_29" output="prim[0:0].c[29:29]"/>
+        <direct name="i_s0_c_30" input="dsp48e1.s0_c_30" output="prim[0:0].c[30:30]"/>
+        <direct name="i_s0_c_31" input="dsp48e1.s0_c_31" output="prim[0:0].c[31:31]"/>
+        <direct name="i_s0_c_32" input="dsp48e1.s0_c_32" output="prim[0:0].c[32:32]"/>
+        <direct name="i_s0_c_33" input="dsp48e1.s0_c_33" output="prim[0:0].c[33:33]"/>
+        <direct name="i_s0_c_34" input="dsp48e1.s0_c_34" output="prim[0:0].c[34:34]"/>
+        <direct name="i_s0_c_35" input="dsp48e1.s0_c_35" output="prim[0:0].c[35:35]"/>
+        <direct name="i_s0_c_36" input="dsp48e1.s0_c_36" output="prim[0:0].c[36:36]"/>
+        <direct name="i_s0_c_37" input="dsp48e1.s0_c_37" output="prim[0:0].c[37:37]"/>
+        <direct name="i_s0_c_38" input="dsp48e1.s0_c_38" output="prim[0:0].c[38:38]"/>
+        <direct name="i_s0_c_39" input="dsp48e1.s0_c_39" output="prim[0:0].c[39:39]"/>
+        <direct name="i_s0_c_40" input="dsp48e1.s0_c_40" output="prim[0:0].c[40:40]"/>
+        <direct name="i_s0_c_41" input="dsp48e1.s0_c_41" output="prim[0:0].c[41:41]"/>
+        <direct name="i_s0_c_42" input="dsp48e1.s0_c_42" output="prim[0:0].c[42:42]"/>
+        <direct name="i_s0_c_43" input="dsp48e1.s0_c_43" output="prim[0:0].c[43:43]"/>
+        <direct name="i_s0_c_44" input="dsp48e1.s0_c_44" output="prim[0:0].c[44:44]"/>
+        <direct name="i_s0_c_45" input="dsp48e1.s0_c_45" output="prim[0:0].c[45:45]"/>
+        <direct name="i_s0_c_46" input="dsp48e1.s0_c_46" output="prim[0:0].c[46:46]"/>
+        <direct name="i_s0_c_47" input="dsp48e1.s0_c_47" output="prim[0:0].c[47:47]"/>
+        <direct name="i_s0_d_0" input="dsp48e1.s0_d_0" output="prim[0:0].d[0:0]"/>
+        <direct name="i_s0_d_1" input="dsp48e1.s0_d_1" output="prim[0:0].d[1:1]"/>
+        <direct name="i_s0_d_2" input="dsp48e1.s0_d_2" output="prim[0:0].d[2:2]"/>
+        <direct name="i_s0_d_3" input="dsp48e1.s0_d_3" output="prim[0:0].d[3:3]"/>
+        <direct name="i_s0_d_4" input="dsp48e1.s0_d_4" output="prim[0:0].d[4:4]"/>
+        <direct name="i_s0_d_5" input="dsp48e1.s0_d_5" output="prim[0:0].d[5:5]"/>
+        <direct name="i_s0_d_6" input="dsp48e1.s0_d_6" output="prim[0:0].d[6:6]"/>
+        <direct name="i_s0_d_7" input="dsp48e1.s0_d_7" output="prim[0:0].d[7:7]"/>
+        <direct name="i_s0_d_8" input="dsp48e1.s0_d_8" output="prim[0:0].d[8:8]"/>
+        <direct name="i_s0_d_9" input="dsp48e1.s0_d_9" output="prim[0:0].d[9:9]"/>
+        <direct name="i_s0_d_10" input="dsp48e1.s0_d_10" output="prim[0:0].d[10:10]"/>
+        <direct name="i_s0_d_11" input="dsp48e1.s0_d_11" output="prim[0:0].d[11:11]"/>
+        <direct name="i_s0_d_12" input="dsp48e1.s0_d_12" output="prim[0:0].d[12:12]"/>
+        <direct name="i_s0_d_13" input="dsp48e1.s0_d_13" output="prim[0:0].d[13:13]"/>
+        <direct name="i_s0_d_14" input="dsp48e1.s0_d_14" output="prim[0:0].d[14:14]"/>
+        <direct name="i_s0_d_15" input="dsp48e1.s0_d_15" output="prim[0:0].d[15:15]"/>
+        <direct name="i_s0_d_16" input="dsp48e1.s0_d_16" output="prim[0:0].d[16:16]"/>
+        <direct name="i_s0_d_17" input="dsp48e1.s0_d_17" output="prim[0:0].d[17:17]"/>
+        <direct name="i_s0_d_18" input="dsp48e1.s0_d_18" output="prim[0:0].d[18:18]"/>
+        <direct name="i_s0_d_19" input="dsp48e1.s0_d_19" output="prim[0:0].d[19:19]"/>
+        <direct name="i_s0_d_20" input="dsp48e1.s0_d_20" output="prim[0:0].d[20:20]"/>
+        <direct name="i_s0_d_21" input="dsp48e1.s0_d_21" output="prim[0:0].d[21:21]"/>
+        <direct name="i_s0_d_22" input="dsp48e1.s0_d_22" output="prim[0:0].d[22:22]"/>
+        <direct name="i_s0_d_23" input="dsp48e1.s0_d_23" output="prim[0:0].d[23:23]"/>
+        <direct name="i_s0_d_24" input="dsp48e1.s0_d_24" output="prim[0:0].d[24:24]"/>
+        <direct name="i_s0_opmode_0" input="dsp48e1.s0_opmode_0" output="prim[0:0].opmode[0:0]"/>
+        <direct name="i_s0_opmode_1" input="dsp48e1.s0_opmode_1" output="prim[0:0].opmode[1:1]"/>
+        <direct name="i_s0_opmode_2" input="dsp48e1.s0_opmode_2" output="prim[0:0].opmode[2:2]"/>
+        <direct name="i_s0_opmode_3" input="dsp48e1.s0_opmode_3" output="prim[0:0].opmode[3:3]"/>
+        <direct name="i_s0_opmode_4" input="dsp48e1.s0_opmode_4" output="prim[0:0].opmode[4:4]"/>
+        <direct name="i_s0_opmode_5" input="dsp48e1.s0_opmode_5" output="prim[0:0].opmode[5:5]"/>
+        <direct name="i_s0_opmode_6" input="dsp48e1.s0_opmode_6" output="prim[0:0].opmode[6:6]"/>
+        <direct name="i_s0_alumode_0" input="dsp48e1.s0_alumode_0" output="prim[0:0].alumode[0:0]"/>
+        <direct name="i_s0_alumode_1" input="dsp48e1.s0_alumode_1" output="prim[0:0].alumode[1:1]"/>
+        <direct name="i_s0_alumode_2" input="dsp48e1.s0_alumode_2" output="prim[0:0].alumode[2:2]"/>
+        <direct name="i_s0_alumode_3" input="dsp48e1.s0_alumode_3" output="prim[0:0].alumode[3:3]"/>
+        <direct name="i_s0_inmode_0" input="dsp48e1.s0_inmode_0" output="prim[0:0].inmode[0:0]"/>
+        <direct name="i_s0_inmode_1" input="dsp48e1.s0_inmode_1" output="prim[0:0].inmode[1:1]"/>
+        <direct name="i_s0_inmode_2" input="dsp48e1.s0_inmode_2" output="prim[0:0].inmode[2:2]"/>
+        <direct name="i_s0_inmode_3" input="dsp48e1.s0_inmode_3" output="prim[0:0].inmode[3:3]"/>
+        <direct name="i_s0_inmode_4" input="dsp48e1.s0_inmode_4" output="prim[0:0].inmode[4:4]"/>
+        <direct name="i_s0_carryinsel_0" input="dsp48e1.s0_carryinsel_0" output="prim[0:0].carryinsel[0:0]"/>
+        <direct name="i_s0_carryinsel_1" input="dsp48e1.s0_carryinsel_1" output="prim[0:0].carryinsel[1:1]"/>
+        <direct name="i_s0_carryinsel_2" input="dsp48e1.s0_carryinsel_2" output="prim[0:0].carryinsel[2:2]"/>
+        <direct name="i_s0_carryin_0" input="dsp48e1.s0_carryin_0" output="prim[0:0].carryin[0:0]"/>
+        <direct name="i_s0_cea1_0" input="dsp48e1.s0_cea1_0" output="prim[0:0].cea1[0:0]"/>
+        <direct name="i_s0_cea2_0" input="dsp48e1.s0_cea2_0" output="prim[0:0].cea2[0:0]"/>
+        <direct name="i_s0_ceb1_0" input="dsp48e1.s0_ceb1_0" output="prim[0:0].ceb1[0:0]"/>
+        <direct name="i_s0_ceb2_0" input="dsp48e1.s0_ceb2_0" output="prim[0:0].ceb2[0:0]"/>
+        <direct name="i_s0_cec_0" input="dsp48e1.s0_cec_0" output="prim[0:0].cec[0:0]"/>
+        <direct name="i_s0_ced_0" input="dsp48e1.s0_ced_0" output="prim[0:0].ced[0:0]"/>
+        <direct name="i_s0_cead_0" input="dsp48e1.s0_cead_0" output="prim[0:0].cead[0:0]"/>
+        <direct name="i_s0_cem_0" input="dsp48e1.s0_cem_0" output="prim[0:0].cem[0:0]"/>
+        <direct name="i_s0_cep_0" input="dsp48e1.s0_cep_0" output="prim[0:0].cep[0:0]"/>
+        <direct name="i_s0_cectrl_0" input="dsp48e1.s0_cectrl_0" output="prim[0:0].cectrl[0:0]"/>
+        <direct name="i_s0_cecarryin_0" input="dsp48e1.s0_cecarryin_0" output="prim[0:0].cecarryin[0:0]"/>
+        <direct name="i_s0_cealumode_0" input="dsp48e1.s0_cealumode_0" output="prim[0:0].cealumode[0:0]"/>
+        <direct name="i_s0_ceinmode_0" input="dsp48e1.s0_ceinmode_0" output="prim[0:0].ceinmode[0:0]"/>
+        <direct name="i_s0_rsta_0" input="dsp48e1.s0_rsta_0" output="prim[0:0].rsta[0:0]"/>
+        <direct name="i_s0_rstb_0" input="dsp48e1.s0_rstb_0" output="prim[0:0].rstb[0:0]"/>
+        <direct name="i_s0_rstc_0" input="dsp48e1.s0_rstc_0" output="prim[0:0].rstc[0:0]"/>
+        <direct name="i_s0_rstd_0" input="dsp48e1.s0_rstd_0" output="prim[0:0].rstd[0:0]"/>
+        <direct name="i_s0_rstm_0" input="dsp48e1.s0_rstm_0" output="prim[0:0].rstm[0:0]"/>
+        <direct name="i_s0_rstp_0" input="dsp48e1.s0_rstp_0" output="prim[0:0].rstp[0:0]"/>
+        <direct name="i_s0_rstctrl_0" input="dsp48e1.s0_rstctrl_0" output="prim[0:0].rstctrl[0:0]"/>
+        <direct name="i_s0_rstallcarryin_0" input="dsp48e1.s0_rstallcarryin_0" output="prim[0:0].rstallcarryin[0:0]"/>
+        <direct name="i_s0_rstalumode_0" input="dsp48e1.s0_rstalumode_0" output="prim[0:0].rstalumode[0:0]"/>
+        <direct name="i_s0_rstinmode_0" input="dsp48e1.s0_rstinmode_0" output="prim[0:0].rstinmode[0:0]"/>
+        <direct name="i_s1_a_0" input="dsp48e1.s1_a_0" output="prim[1:1].a[0:0]"/>
+        <direct name="i_s1_a_1" input="dsp48e1.s1_a_1" output="prim[1:1].a[1:1]"/>
+        <direct name="i_s1_a_2" input="dsp48e1.s1_a_2" output="prim[1:1].a[2:2]"/>
+        <direct name="i_s1_a_3" input="dsp48e1.s1_a_3" output="prim[1:1].a[3:3]"/>
+        <direct name="i_s1_a_4" input="dsp48e1.s1_a_4" output="prim[1:1].a[4:4]"/>
+        <direct name="i_s1_a_5" input="dsp48e1.s1_a_5" output="prim[1:1].a[5:5]"/>
+        <direct name="i_s1_a_6" input="dsp48e1.s1_a_6" output="prim[1:1].a[6:6]"/>
+        <direct name="i_s1_a_7" input="dsp48e1.s1_a_7" output="prim[1:1].a[7:7]"/>
+        <direct name="i_s1_a_8" input="dsp48e1.s1_a_8" output="prim[1:1].a[8:8]"/>
+        <direct name="i_s1_a_9" input="dsp48e1.s1_a_9" output="prim[1:1].a[9:9]"/>
+        <direct name="i_s1_a_10" input="dsp48e1.s1_a_10" output="prim[1:1].a[10:10]"/>
+        <direct name="i_s1_a_11" input="dsp48e1.s1_a_11" output="prim[1:1].a[11:11]"/>
+        <direct name="i_s1_a_12" input="dsp48e1.s1_a_12" output="prim[1:1].a[12:12]"/>
+        <direct name="i_s1_a_13" input="dsp48e1.s1_a_13" output="prim[1:1].a[13:13]"/>
+        <direct name="i_s1_a_14" input="dsp48e1.s1_a_14" output="prim[1:1].a[14:14]"/>
+        <direct name="i_s1_a_15" input="dsp48e1.s1_a_15" output="prim[1:1].a[15:15]"/>
+        <direct name="i_s1_a_16" input="dsp48e1.s1_a_16" output="prim[1:1].a[16:16]"/>
+        <direct name="i_s1_a_17" input="dsp48e1.s1_a_17" output="prim[1:1].a[17:17]"/>
+        <direct name="i_s1_a_18" input="dsp48e1.s1_a_18" output="prim[1:1].a[18:18]"/>
+        <direct name="i_s1_a_19" input="dsp48e1.s1_a_19" output="prim[1:1].a[19:19]"/>
+        <direct name="i_s1_a_20" input="dsp48e1.s1_a_20" output="prim[1:1].a[20:20]"/>
+        <direct name="i_s1_a_21" input="dsp48e1.s1_a_21" output="prim[1:1].a[21:21]"/>
+        <direct name="i_s1_a_22" input="dsp48e1.s1_a_22" output="prim[1:1].a[22:22]"/>
+        <direct name="i_s1_a_23" input="dsp48e1.s1_a_23" output="prim[1:1].a[23:23]"/>
+        <direct name="i_s1_a_24" input="dsp48e1.s1_a_24" output="prim[1:1].a[24:24]"/>
+        <direct name="i_s1_a_25" input="dsp48e1.s1_a_25" output="prim[1:1].a[25:25]"/>
+        <direct name="i_s1_a_26" input="dsp48e1.s1_a_26" output="prim[1:1].a[26:26]"/>
+        <direct name="i_s1_a_27" input="dsp48e1.s1_a_27" output="prim[1:1].a[27:27]"/>
+        <direct name="i_s1_a_28" input="dsp48e1.s1_a_28" output="prim[1:1].a[28:28]"/>
+        <direct name="i_s1_a_29" input="dsp48e1.s1_a_29" output="prim[1:1].a[29:29]"/>
+        <direct name="i_s1_b_0" input="dsp48e1.s1_b_0" output="prim[1:1].b[0:0]"/>
+        <direct name="i_s1_b_1" input="dsp48e1.s1_b_1" output="prim[1:1].b[1:1]"/>
+        <direct name="i_s1_b_2" input="dsp48e1.s1_b_2" output="prim[1:1].b[2:2]"/>
+        <direct name="i_s1_b_3" input="dsp48e1.s1_b_3" output="prim[1:1].b[3:3]"/>
+        <direct name="i_s1_b_4" input="dsp48e1.s1_b_4" output="prim[1:1].b[4:4]"/>
+        <direct name="i_s1_b_5" input="dsp48e1.s1_b_5" output="prim[1:1].b[5:5]"/>
+        <direct name="i_s1_b_6" input="dsp48e1.s1_b_6" output="prim[1:1].b[6:6]"/>
+        <direct name="i_s1_b_7" input="dsp48e1.s1_b_7" output="prim[1:1].b[7:7]"/>
+        <direct name="i_s1_b_8" input="dsp48e1.s1_b_8" output="prim[1:1].b[8:8]"/>
+        <direct name="i_s1_b_9" input="dsp48e1.s1_b_9" output="prim[1:1].b[9:9]"/>
+        <direct name="i_s1_b_10" input="dsp48e1.s1_b_10" output="prim[1:1].b[10:10]"/>
+        <direct name="i_s1_b_11" input="dsp48e1.s1_b_11" output="prim[1:1].b[11:11]"/>
+        <direct name="i_s1_b_12" input="dsp48e1.s1_b_12" output="prim[1:1].b[12:12]"/>
+        <direct name="i_s1_b_13" input="dsp48e1.s1_b_13" output="prim[1:1].b[13:13]"/>
+        <direct name="i_s1_b_14" input="dsp48e1.s1_b_14" output="prim[1:1].b[14:14]"/>
+        <direct name="i_s1_b_15" input="dsp48e1.s1_b_15" output="prim[1:1].b[15:15]"/>
+        <direct name="i_s1_b_16" input="dsp48e1.s1_b_16" output="prim[1:1].b[16:16]"/>
+        <direct name="i_s1_b_17" input="dsp48e1.s1_b_17" output="prim[1:1].b[17:17]"/>
+        <direct name="i_s1_c_0" input="dsp48e1.s1_c_0" output="prim[1:1].c[0:0]"/>
+        <direct name="i_s1_c_1" input="dsp48e1.s1_c_1" output="prim[1:1].c[1:1]"/>
+        <direct name="i_s1_c_2" input="dsp48e1.s1_c_2" output="prim[1:1].c[2:2]"/>
+        <direct name="i_s1_c_3" input="dsp48e1.s1_c_3" output="prim[1:1].c[3:3]"/>
+        <direct name="i_s1_c_4" input="dsp48e1.s1_c_4" output="prim[1:1].c[4:4]"/>
+        <direct name="i_s1_c_5" input="dsp48e1.s1_c_5" output="prim[1:1].c[5:5]"/>
+        <direct name="i_s1_c_6" input="dsp48e1.s1_c_6" output="prim[1:1].c[6:6]"/>
+        <direct name="i_s1_c_7" input="dsp48e1.s1_c_7" output="prim[1:1].c[7:7]"/>
+        <direct name="i_s1_c_8" input="dsp48e1.s1_c_8" output="prim[1:1].c[8:8]"/>
+        <direct name="i_s1_c_9" input="dsp48e1.s1_c_9" output="prim[1:1].c[9:9]"/>
+        <direct name="i_s1_c_10" input="dsp48e1.s1_c_10" output="prim[1:1].c[10:10]"/>
+        <direct name="i_s1_c_11" input="dsp48e1.s1_c_11" output="prim[1:1].c[11:11]"/>
+        <direct name="i_s1_c_12" input="dsp48e1.s1_c_12" output="prim[1:1].c[12:12]"/>
+        <direct name="i_s1_c_13" input="dsp48e1.s1_c_13" output="prim[1:1].c[13:13]"/>
+        <direct name="i_s1_c_14" input="dsp48e1.s1_c_14" output="prim[1:1].c[14:14]"/>
+        <direct name="i_s1_c_15" input="dsp48e1.s1_c_15" output="prim[1:1].c[15:15]"/>
+        <direct name="i_s1_c_16" input="dsp48e1.s1_c_16" output="prim[1:1].c[16:16]"/>
+        <direct name="i_s1_c_17" input="dsp48e1.s1_c_17" output="prim[1:1].c[17:17]"/>
+        <direct name="i_s1_c_18" input="dsp48e1.s1_c_18" output="prim[1:1].c[18:18]"/>
+        <direct name="i_s1_c_19" input="dsp48e1.s1_c_19" output="prim[1:1].c[19:19]"/>
+        <direct name="i_s1_c_20" input="dsp48e1.s1_c_20" output="prim[1:1].c[20:20]"/>
+        <direct name="i_s1_c_21" input="dsp48e1.s1_c_21" output="prim[1:1].c[21:21]"/>
+        <direct name="i_s1_c_22" input="dsp48e1.s1_c_22" output="prim[1:1].c[22:22]"/>
+        <direct name="i_s1_c_23" input="dsp48e1.s1_c_23" output="prim[1:1].c[23:23]"/>
+        <direct name="i_s1_c_24" input="dsp48e1.s1_c_24" output="prim[1:1].c[24:24]"/>
+        <direct name="i_s1_c_25" input="dsp48e1.s1_c_25" output="prim[1:1].c[25:25]"/>
+        <direct name="i_s1_c_26" input="dsp48e1.s1_c_26" output="prim[1:1].c[26:26]"/>
+        <direct name="i_s1_c_27" input="dsp48e1.s1_c_27" output="prim[1:1].c[27:27]"/>
+        <direct name="i_s1_c_28" input="dsp48e1.s1_c_28" output="prim[1:1].c[28:28]"/>
+        <direct name="i_s1_c_29" input="dsp48e1.s1_c_29" output="prim[1:1].c[29:29]"/>
+        <direct name="i_s1_c_30" input="dsp48e1.s1_c_30" output="prim[1:1].c[30:30]"/>
+        <direct name="i_s1_c_31" input="dsp48e1.s1_c_31" output="prim[1:1].c[31:31]"/>
+        <direct name="i_s1_c_32" input="dsp48e1.s1_c_32" output="prim[1:1].c[32:32]"/>
+        <direct name="i_s1_c_33" input="dsp48e1.s1_c_33" output="prim[1:1].c[33:33]"/>
+        <direct name="i_s1_c_34" input="dsp48e1.s1_c_34" output="prim[1:1].c[34:34]"/>
+        <direct name="i_s1_c_35" input="dsp48e1.s1_c_35" output="prim[1:1].c[35:35]"/>
+        <direct name="i_s1_c_36" input="dsp48e1.s1_c_36" output="prim[1:1].c[36:36]"/>
+        <direct name="i_s1_c_37" input="dsp48e1.s1_c_37" output="prim[1:1].c[37:37]"/>
+        <direct name="i_s1_c_38" input="dsp48e1.s1_c_38" output="prim[1:1].c[38:38]"/>
+        <direct name="i_s1_c_39" input="dsp48e1.s1_c_39" output="prim[1:1].c[39:39]"/>
+        <direct name="i_s1_c_40" input="dsp48e1.s1_c_40" output="prim[1:1].c[40:40]"/>
+        <direct name="i_s1_c_41" input="dsp48e1.s1_c_41" output="prim[1:1].c[41:41]"/>
+        <direct name="i_s1_c_42" input="dsp48e1.s1_c_42" output="prim[1:1].c[42:42]"/>
+        <direct name="i_s1_c_43" input="dsp48e1.s1_c_43" output="prim[1:1].c[43:43]"/>
+        <direct name="i_s1_c_44" input="dsp48e1.s1_c_44" output="prim[1:1].c[44:44]"/>
+        <direct name="i_s1_c_45" input="dsp48e1.s1_c_45" output="prim[1:1].c[45:45]"/>
+        <direct name="i_s1_c_46" input="dsp48e1.s1_c_46" output="prim[1:1].c[46:46]"/>
+        <direct name="i_s1_c_47" input="dsp48e1.s1_c_47" output="prim[1:1].c[47:47]"/>
+        <direct name="i_s1_d_0" input="dsp48e1.s1_d_0" output="prim[1:1].d[0:0]"/>
+        <direct name="i_s1_d_1" input="dsp48e1.s1_d_1" output="prim[1:1].d[1:1]"/>
+        <direct name="i_s1_d_2" input="dsp48e1.s1_d_2" output="prim[1:1].d[2:2]"/>
+        <direct name="i_s1_d_3" input="dsp48e1.s1_d_3" output="prim[1:1].d[3:3]"/>
+        <direct name="i_s1_d_4" input="dsp48e1.s1_d_4" output="prim[1:1].d[4:4]"/>
+        <direct name="i_s1_d_5" input="dsp48e1.s1_d_5" output="prim[1:1].d[5:5]"/>
+        <direct name="i_s1_d_6" input="dsp48e1.s1_d_6" output="prim[1:1].d[6:6]"/>
+        <direct name="i_s1_d_7" input="dsp48e1.s1_d_7" output="prim[1:1].d[7:7]"/>
+        <direct name="i_s1_d_8" input="dsp48e1.s1_d_8" output="prim[1:1].d[8:8]"/>
+        <direct name="i_s1_d_9" input="dsp48e1.s1_d_9" output="prim[1:1].d[9:9]"/>
+        <direct name="i_s1_d_10" input="dsp48e1.s1_d_10" output="prim[1:1].d[10:10]"/>
+        <direct name="i_s1_d_11" input="dsp48e1.s1_d_11" output="prim[1:1].d[11:11]"/>
+        <direct name="i_s1_d_12" input="dsp48e1.s1_d_12" output="prim[1:1].d[12:12]"/>
+        <direct name="i_s1_d_13" input="dsp48e1.s1_d_13" output="prim[1:1].d[13:13]"/>
+        <direct name="i_s1_d_14" input="dsp48e1.s1_d_14" output="prim[1:1].d[14:14]"/>
+        <direct name="i_s1_d_15" input="dsp48e1.s1_d_15" output="prim[1:1].d[15:15]"/>
+        <direct name="i_s1_d_16" input="dsp48e1.s1_d_16" output="prim[1:1].d[16:16]"/>
+        <direct name="i_s1_d_17" input="dsp48e1.s1_d_17" output="prim[1:1].d[17:17]"/>
+        <direct name="i_s1_d_18" input="dsp48e1.s1_d_18" output="prim[1:1].d[18:18]"/>
+        <direct name="i_s1_d_19" input="dsp48e1.s1_d_19" output="prim[1:1].d[19:19]"/>
+        <direct name="i_s1_d_20" input="dsp48e1.s1_d_20" output="prim[1:1].d[20:20]"/>
+        <direct name="i_s1_d_21" input="dsp48e1.s1_d_21" output="prim[1:1].d[21:21]"/>
+        <direct name="i_s1_d_22" input="dsp48e1.s1_d_22" output="prim[1:1].d[22:22]"/>
+        <direct name="i_s1_d_23" input="dsp48e1.s1_d_23" output="prim[1:1].d[23:23]"/>
+        <direct name="i_s1_d_24" input="dsp48e1.s1_d_24" output="prim[1:1].d[24:24]"/>
+        <direct name="i_s1_opmode_0" input="dsp48e1.s1_opmode_0" output="prim[1:1].opmode[0:0]"/>
+        <direct name="i_s1_opmode_1" input="dsp48e1.s1_opmode_1" output="prim[1:1].opmode[1:1]"/>
+        <direct name="i_s1_opmode_2" input="dsp48e1.s1_opmode_2" output="prim[1:1].opmode[2:2]"/>
+        <direct name="i_s1_opmode_3" input="dsp48e1.s1_opmode_3" output="prim[1:1].opmode[3:3]"/>
+        <direct name="i_s1_opmode_4" input="dsp48e1.s1_opmode_4" output="prim[1:1].opmode[4:4]"/>
+        <direct name="i_s1_opmode_5" input="dsp48e1.s1_opmode_5" output="prim[1:1].opmode[5:5]"/>
+        <direct name="i_s1_opmode_6" input="dsp48e1.s1_opmode_6" output="prim[1:1].opmode[6:6]"/>
+        <direct name="i_s1_alumode_0" input="dsp48e1.s1_alumode_0" output="prim[1:1].alumode[0:0]"/>
+        <direct name="i_s1_alumode_1" input="dsp48e1.s1_alumode_1" output="prim[1:1].alumode[1:1]"/>
+        <direct name="i_s1_alumode_2" input="dsp48e1.s1_alumode_2" output="prim[1:1].alumode[2:2]"/>
+        <direct name="i_s1_alumode_3" input="dsp48e1.s1_alumode_3" output="prim[1:1].alumode[3:3]"/>
+        <direct name="i_s1_inmode_0" input="dsp48e1.s1_inmode_0" output="prim[1:1].inmode[0:0]"/>
+        <direct name="i_s1_inmode_1" input="dsp48e1.s1_inmode_1" output="prim[1:1].inmode[1:1]"/>
+        <direct name="i_s1_inmode_2" input="dsp48e1.s1_inmode_2" output="prim[1:1].inmode[2:2]"/>
+        <direct name="i_s1_inmode_3" input="dsp48e1.s1_inmode_3" output="prim[1:1].inmode[3:3]"/>
+        <direct name="i_s1_inmode_4" input="dsp48e1.s1_inmode_4" output="prim[1:1].inmode[4:4]"/>
+        <direct name="i_s1_carryinsel_0" input="dsp48e1.s1_carryinsel_0" output="prim[1:1].carryinsel[0:0]"/>
+        <direct name="i_s1_carryinsel_1" input="dsp48e1.s1_carryinsel_1" output="prim[1:1].carryinsel[1:1]"/>
+        <direct name="i_s1_carryinsel_2" input="dsp48e1.s1_carryinsel_2" output="prim[1:1].carryinsel[2:2]"/>
+        <direct name="i_s1_carryin_0" input="dsp48e1.s1_carryin_0" output="prim[1:1].carryin[0:0]"/>
+        <direct name="i_s1_cea1_0" input="dsp48e1.s1_cea1_0" output="prim[1:1].cea1[0:0]"/>
+        <direct name="i_s1_cea2_0" input="dsp48e1.s1_cea2_0" output="prim[1:1].cea2[0:0]"/>
+        <direct name="i_s1_ceb1_0" input="dsp48e1.s1_ceb1_0" output="prim[1:1].ceb1[0:0]"/>
+        <direct name="i_s1_ceb2_0" input="dsp48e1.s1_ceb2_0" output="prim[1:1].ceb2[0:0]"/>
+        <direct name="i_s1_cec_0" input="dsp48e1.s1_cec_0" output="prim[1:1].cec[0:0]"/>
+        <direct name="i_s1_ced_0" input="dsp48e1.s1_ced_0" output="prim[1:1].ced[0:0]"/>
+        <direct name="i_s1_cead_0" input="dsp48e1.s1_cead_0" output="prim[1:1].cead[0:0]"/>
+        <direct name="i_s1_cem_0" input="dsp48e1.s1_cem_0" output="prim[1:1].cem[0:0]"/>
+        <direct name="i_s1_cep_0" input="dsp48e1.s1_cep_0" output="prim[1:1].cep[0:0]"/>
+        <direct name="i_s1_cectrl_0" input="dsp48e1.s1_cectrl_0" output="prim[1:1].cectrl[0:0]"/>
+        <direct name="i_s1_cecarryin_0" input="dsp48e1.s1_cecarryin_0" output="prim[1:1].cecarryin[0:0]"/>
+        <direct name="i_s1_cealumode_0" input="dsp48e1.s1_cealumode_0" output="prim[1:1].cealumode[0:0]"/>
+        <direct name="i_s1_ceinmode_0" input="dsp48e1.s1_ceinmode_0" output="prim[1:1].ceinmode[0:0]"/>
+        <direct name="i_s1_rsta_0" input="dsp48e1.s1_rsta_0" output="prim[1:1].rsta[0:0]"/>
+        <direct name="i_s1_rstb_0" input="dsp48e1.s1_rstb_0" output="prim[1:1].rstb[0:0]"/>
+        <direct name="i_s1_rstc_0" input="dsp48e1.s1_rstc_0" output="prim[1:1].rstc[0:0]"/>
+        <direct name="i_s1_rstd_0" input="dsp48e1.s1_rstd_0" output="prim[1:1].rstd[0:0]"/>
+        <direct name="i_s1_rstm_0" input="dsp48e1.s1_rstm_0" output="prim[1:1].rstm[0:0]"/>
+        <direct name="i_s1_rstp_0" input="dsp48e1.s1_rstp_0" output="prim[1:1].rstp[0:0]"/>
+        <direct name="i_s1_rstctrl_0" input="dsp48e1.s1_rstctrl_0" output="prim[1:1].rstctrl[0:0]"/>
+        <direct name="i_s1_rstallcarryin_0" input="dsp48e1.s1_rstallcarryin_0" output="prim[1:1].rstallcarryin[0:0]"/>
+        <direct name="i_s1_rstalumode_0" input="dsp48e1.s1_rstalumode_0" output="prim[1:1].rstalumode[0:0]"/>
+        <direct name="i_s1_rstinmode_0" input="dsp48e1.s1_rstinmode_0" output="prim[1:1].rstinmode[0:0]"/>
+        <direct name="o_s0_p" input="prim[0:0].p" output="dsp48e1.s0_p"/>
+        <direct name="o_s0_carryout" input="prim[0:0].carryout" output="dsp48e1.s0_carryout"/>
+        <direct name="o_s0_patterndetect" input="prim[0:0].patterndetect" output="dsp48e1.s0_patterndetect"/>
+        <direct name="o_s0_patternbdetect" input="prim[0:0].patternbdetect" output="dsp48e1.s0_patternbdetect"/>
+        <direct name="o_s0_overflow" input="prim[0:0].overflow" output="dsp48e1.s0_overflow"/>
+        <direct name="o_s0_underflow" input="prim[0:0].underflow" output="dsp48e1.s0_underflow"/>
+        <direct name="o_s1_p" input="prim[1:1].p" output="dsp48e1.s1_p"/>
+        <direct name="o_s1_carryout" input="prim[1:1].carryout" output="dsp48e1.s1_carryout"/>
+        <direct name="o_s1_patterndetect" input="prim[1:1].patterndetect" output="dsp48e1.s1_patterndetect"/>
+        <direct name="o_s1_patternbdetect" input="prim[1:1].patternbdetect" output="dsp48e1.s1_patternbdetect"/>
+        <direct name="o_s1_overflow" input="prim[1:1].overflow" output="dsp48e1.s1_overflow"/>
+        <direct name="o_s1_underflow" input="prim[1:1].underflow" output="dsp48e1.s1_underflow"/>
+        <direct name="c0_acin" input="dsp48e1.acin[0:0]" output="prim[0:0].acin[0:0]">
+          <pack_pattern name="dsp_a" in_port="dsp48e1.acin[0:0]" out_port="prim[0:0].acin[0:0]"/>
+        </direct>
+        <direct name="c0_acin_rest" input="dsp48e1.acin[29:1]" output="prim[0:0].acin[29:1]"/>
+        <direct name="c1_acin" input="prim[0:0].acout[0:0]" output="prim[1:1].acin[0:0]">
+          <pack_pattern name="dsp_a" in_port="prim[0:0].acout[0:0]" out_port="prim[1:1].acin[0:0]"/>
+        </direct>
+        <direct name="c1_acin_rest" input="prim[0:0].acout[29:1]" output="prim[1:1].acin[29:1]"/>
+        <direct name="c2_acin" input="prim[1:1].acout[0:0]" output="dsp48e1.acout[0:0]">
+          <pack_pattern name="dsp_a" in_port="prim[1:1].acout[0:0]" out_port="dsp48e1.acout[0:0]"/>
+        </direct>
+        <direct name="c2_acin_rest" input="prim[1:1].acout[29:1]" output="dsp48e1.acout[29:1]"/>
+        <direct name="c0_bcin" input="dsp48e1.bcin[0:0]" output="prim[0:0].bcin[0:0]">
+          <pack_pattern name="dsp_b" in_port="dsp48e1.bcin[0:0]" out_port="prim[0:0].bcin[0:0]"/>
+        </direct>
+        <direct name="c0_bcin_rest" input="dsp48e1.bcin[17:1]" output="prim[0:0].bcin[17:1]"/>
+        <direct name="c1_bcin" input="prim[0:0].bcout[0:0]" output="prim[1:1].bcin[0:0]">
+          <pack_pattern name="dsp_b" in_port="prim[0:0].bcout[0:0]" out_port="prim[1:1].bcin[0:0]"/>
+        </direct>
+        <direct name="c1_bcin_rest" input="prim[0:0].bcout[17:1]" output="prim[1:1].bcin[17:1]"/>
+        <direct name="c2_bcin" input="prim[1:1].bcout[0:0]" output="dsp48e1.bcout[0:0]">
+          <pack_pattern name="dsp_b" in_port="prim[1:1].bcout[0:0]" out_port="dsp48e1.bcout[0:0]"/>
+        </direct>
+        <direct name="c2_bcin_rest" input="prim[1:1].bcout[17:1]" output="dsp48e1.bcout[17:1]"/>
+        <direct name="c0_pcin" input="dsp48e1.pcin[0:0]" output="prim[0:0].pcin[0:0]">
+          <pack_pattern name="dsp_p" in_port="dsp48e1.pcin[0:0]" out_port="prim[0:0].pcin[0:0]"/>
+        </direct>
+        <direct name="c0_pcin_rest" input="dsp48e1.pcin[47:1]" output="prim[0:0].pcin[47:1]"/>
+        <direct name="c1_pcin" input="prim[0:0].pcout[0:0]" output="prim[1:1].pcin[0:0]">
+          <pack_pattern name="dsp_p" in_port="prim[0:0].pcout[0:0]" out_port="prim[1:1].pcin[0:0]"/>
+        </direct>
+        <direct name="c1_pcin_rest" input="prim[0:0].pcout[47:1]" output="prim[1:1].pcin[47:1]"/>
+        <direct name="c2_pcin" input="prim[1:1].pcout[0:0]" output="dsp48e1.pcout[0:0]">
+          <pack_pattern name="dsp_p" in_port="prim[1:1].pcout[0:0]" out_port="dsp48e1.pcout[0:0]"/>
+        </direct>
+        <direct name="c2_pcin_rest" input="prim[1:1].pcout[47:1]" output="dsp48e1.pcout[47:1]"/>
+        <direct name="c0_carrycascin" input="dsp48e1.carrycascin[0:0]" output="prim[0:0].carrycascin[0:0]"/>
+        <direct name="c1_carrycascin" input="prim[0:0].carrycascout[0:0]" output="prim[1:1].carrycascin[0:0]"/>
+        <direct name="c2_carrycascin" input="prim[1:1].carrycascout[0:0]" output="dsp48e1.carrycascout[0:0]"/>
+        <direct name="c0_multsignin" input="dsp48e1.multsignin[0:0]" output="prim[0:0].multsignin[0:0]"/>
+        <direct name="c1_multsignin" input="prim[0:0].multsignout[0:0]" output="prim[1:1].multsignin[0:0]"/>
+        <direct name="c2_multsignin" input="prim[1:1].multsignout[0:0]" output="dsp48e1.multsignout[0:0]"/>
+      </interconnect>
+    </pb_type>
   </complexblocklist>
-  <!-- Carry chains up the column, one for each slice of a tile -->
+  <!-- Carry chains up the column, one for each slice of a tile, and the DSP cascades -->
   <directlist>
     <direct name="carry0" from_pin="clb.cout[0:0]" to_pin="clb.cin[0:0]" x_offset="0" y_offset="1" z_offset="0"/>
     <direct name="carry1" from_pin="clb.cout[1:1]" to_pin="clb.cin[1:1]" x_offset="0" y_offset="1" z_offset="0"/>
     <direct name="carrym0" from_pin="clbm.cout[0:0]" to_pin="clbm.cin[0:0]" x_offset="0" y_offset="1" z_offset="0"/>
     <direct name="carrym1" from_pin="clbm.cout[1:1]" to_pin="clbm.cin[1:1]" x_offset="0" y_offset="1" z_offset="0"/>
+    <direct name="dsp48e1_acout" from_pin="dsp48e1.acout[0:0]" to_pin="dsp48e1.acin[0:0]" x_offset="0" y_offset="5" z_offset="0"/>
+    <direct name="dsp48e1_acout_rest" from_pin="dsp48e1.acout[29:1]" to_pin="dsp48e1.acin[29:1]" x_offset="0" y_offset="5" z_offset="0"/>
+    <direct name="dsp48e1_bcout" from_pin="dsp48e1.bcout[0:0]" to_pin="dsp48e1.bcin[0:0]" x_offset="0" y_offset="5" z_offset="0"/>
+    <direct name="dsp48e1_bcout_rest" from_pin="dsp48e1.bcout[17:1]" to_pin="dsp48e1.bcin[17:1]" x_offset="0" y_offset="5" z_offset="0"/>
+    <direct name="dsp48e1_pcout" from_pin="dsp48e1.pcout[0:0]" to_pin="dsp48e1.pcin[0:0]" x_offset="0" y_offset="5" z_offset="0"/>
+    <direct name="dsp48e1_pcout_rest" from_pin="dsp48e1.pcout[47:1]" to_pin="dsp48e1.pcin[47:1]" x_offset="0" y_offset="5" z_offset="0"/>
+    <direct name="dsp48e1_carrycascout" from_pin="dsp48e1.carrycascout[0:0]" to_pin="dsp48e1.carrycascin[0:0]" x_offset="0" y_offset="5" z_offset="0"/>
+    <direct name="dsp48e1_multsignout" from_pin="dsp48e1.multsignout[0:0]" to_pin="dsp48e1.multsignin[0:0]" x_offset="0" y_offset="5" z_offset="0"/>
   </directlist>
 </architecture>
