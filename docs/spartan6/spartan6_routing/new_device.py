@@ -2,7 +2,7 @@
 """Make the package of a Spartan-6 part, or make it again, in one step.
 
 Usage: new_device.py <part>... --openfpga <OpenFPGA tree>
-                     [--out <directory>]     the repository by default
+                     [--out <directory>]     Xilinx/Spartan6 by default
                      [--no-build]            leave out step 3
                      [--references]          step 4 too
                      [--jobs <n>]            netlists at once in step 4, by default 8
@@ -59,7 +59,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("parts", nargs="+", metavar="part")
     parser.add_argument("--openfpga", required=True, type=Path)
-    parser.add_argument("--out", type=Path, default=HERE.parents[2])
+    parser.add_argument("--out", type=Path, default=HERE.parents[2] / "Xilinx/Spartan6")
     parser.add_argument("--no-build", action="store_true")
     parser.add_argument("--references", action="store_true")
     parser.add_argument("--jobs", type=int, default=8)

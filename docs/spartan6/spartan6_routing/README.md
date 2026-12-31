@@ -118,7 +118,7 @@ Add `--record` after a change that is meant to move the results.
 
 ### Packages of Spartan-6 parts
 
-[new_device.py](new_device.py) makes `s6_<part>` in one step: it reads the columns
+[new_device.py](new_device.py) makes `Xilinx/Spartan6/s6_<part>` in one step: it reads the columns
 and rows of the part from the database ([devices.py](devices.py)), builds the
 package, writes the checksums, checks it, and records the result of `counter8`.
 Nothing has to be edited for another part; `devices.py` prints those there are.

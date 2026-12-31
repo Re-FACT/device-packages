@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write the datasheet of a part: s6_<part>/docs with the markdown, figures and PDF.
+"""Write the datasheet of a part: Xilinx/Spartan6/s6_<part>/docs with the markdown, figures and PDF.
 
 Usage: CHROME=<chrome or chrome-headless-shell> datasheet.py <part>...
 
@@ -102,7 +102,7 @@ def main():
         sys.exit(f"no entry in FACTS for {', '.join(missing)}")
     for part in parts:
         device = devices.device(part)
-        docs = HERE.parents[2] / device.package / "docs"
+        docs = HERE.parents[2] / "Xilinx/Spartan6" / device.package / "docs"
         (docs / "figures").mkdir(parents=True, exist_ok=True)
         (docs / f"{device.package}-datasheet.md").write_text(text(device))
         figures.write(docs / "figures", device.columns, device.rows)
