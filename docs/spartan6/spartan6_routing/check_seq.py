@@ -29,6 +29,7 @@ SIZE = 8
 PREFIX = "s6"     # of the cells
 PER_PRIMITIVE = 3
 CELL = HERE / "s6_cell.v"
+LUT, LUT_OUTPUTS = "frac_lut6", ("lut5_out", "lut6_out")      # the LUT of the fabric
 HALF_CYCLES = 1500
 
 
@@ -242,9 +243,9 @@ def check_fabric(openfpga, inputs, outputs, reference="ref_seq", mutation=None):
     # simulation would hold x there for ever, so every LUT output starts at 0.
     luts = Path("verilog/sub_module/luts.v")
     text = luts.read_text()
-    kick = ("initial begin force lut5_out = 0; force lut6_out = 0; #1.5; "
-            "release lut5_out; release lut6_out; end\nendmodule")
-    start = text.index("module frac_lut6(")
+    kick = (f"initial begin {' '.join(f'force {o} = 0;' for o in LUT_OUTPUTS)} #1.5; "
+            f"{' '.join(f'release {o};' for o in LUT_OUTPUTS)} end\nendmodule")
+    start = text.index(f"module {LUT}(")
     end = text.index("endmodule", start)
     luts.write_text(text[:end] + kick + text[end + len("endmodule"):])
     mlut = Path(f"{PREFIX}_mlut.v")    # the SLICEM LUT, when the fabric has one
