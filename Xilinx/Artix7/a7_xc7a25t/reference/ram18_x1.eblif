@@ -1,0 +1,13 @@
+.model ram18_x1
+.inputs clk aad0 aad1 aad2 aad3 atop aen awe0 ad0 rsa bad0 bad1 bad2 bad3 btop ben bwe0 bd0 rsb
+.outputs aq0 bq0
+.names gnd
+.names vcc
+1
+.names awe0 atop aw0
+10 1
+.names bwe0 btop bw0
+11 1
+.subckt RAMB18 clk=clk ena=aen addra[0]=aad0 addra[1]=aad1 addra[2]=aad2 addra[3]=aad3 addra[13]=atop wea[0]=aw0 wea[1]=aw0 dia[0]=ad0 rstrama=rsa enb=ben addrb[0]=bad0 addrb[1]=bad1 addrb[2]=bad2 addrb[3]=bad3 addrb[13]=btop web[0]=bw0 web[1]=bw0 web[2]=bw0 web[3]=bw0 dib[0]=bd0 rstramb=rsb doa[0]=aq0 dob[0]=bq0
+.param MODE 00000000000001010000000011
+.end

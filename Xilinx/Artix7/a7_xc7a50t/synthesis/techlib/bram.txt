@@ -1,0 +1,101 @@
+# memory_libmap rules of the Artix-7 packages. No memory has initial contents.
+
+# One LUT of a SLICEM. RAM64X1 and RAM32X2 write at the address on the D pins and
+# read at their own; the deep ones have one address.
+ram distributed $__S7_RAM64X1_ {
+	abits 6;
+	width 1;
+	cost 4;
+	init none;
+	port sw "W" { clock posedge; }
+	port ar "R" {
+	}
+}
+
+ram distributed $__S7_RAM32X2_ {
+	abits 5;
+	width 2;
+	cost 4;
+	init none;
+	port sw "W" { clock posedge; }
+	port ar "R" {
+	}
+}
+
+ram distributed $__S7_RAM128X1_ {
+	abits 7;
+	width 1;
+	cost 8;
+	init none;
+	port arsw "RW" { clock posedge; }
+}
+
+ram distributed $__S7_RAM256X1_ {
+	abits 8;
+	width 1;
+	cost 16;
+	init none;
+	port arsw "RW" { clock posedge; }
+}
+
+# Block RAM. The device has one clock, so both ports are on the same one: a memory
+# with two clocks stays out. No memory has initial contents.
+
+# RAMB18 (OPTION_SIZE 18) and RAMB36 (36) as true dual port, with a synchronous read
+ram block $__S7_BRAM_TDP_ {
+	byte 9;
+	option "SIZE" 18 {
+		abits 14;
+		widths 1 2 4 9 18 per_port;
+		cost 129;
+	}
+	option "SIZE" 36 {
+		abits 15;
+		widths 1 2 4 9 18 36 per_port;
+		cost 257;
+	}
+	init none;
+	port srsw "A" "B" {
+		clock posedge "C";
+		clken;
+		rdsrst zero gated_clken;
+		rdinit zero;
+		portoption "WRITE_MODE" "WRITE_FIRST" {
+			rdwr new;
+		}
+		portoption "WRITE_MODE" "READ_FIRST" {
+			rdwr old;
+			wrtrans all old;
+		}
+		portoption "WRITE_MODE" "NO_CHANGE" {
+			rdwr no_change;
+		}
+	}
+}
+
+# the same as simple dual port, up to twice as wide
+ram block $__S7_BRAM_SDP_ {
+	byte 9;
+	option "SIZE" 18 {
+		abits 14;
+		widths 1 2 4 9 18 36 per_port;
+		cost 129;
+	}
+	option "SIZE" 36 {
+		abits 15;
+		widths 1 2 4 9 18 36 72 per_port;
+		cost 257;
+	}
+	init none;
+	port sr "R" {
+		clock posedge "C";
+		clken;
+		rdsrst zero gated_clken;
+		rdinit zero;
+	}
+	port sw "W" {
+		clock posedge "C";
+		clken;
+		wrtrans all old;
+	}
+}

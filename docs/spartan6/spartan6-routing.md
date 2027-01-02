@@ -487,7 +487,8 @@ Logic:
 Routing and array:
 
 - A southbound wire cannot reach a pin past its first tile. The VPR build in the
-  OpenFPGA tree ignores the tap number of a `bottom` sink column.
+  OpenFPGA tree ignores the tap number of a `bottom` sink column
+  ([issue 6](../vpr-issues.md#routing-graph-and-crr-templates)).
 - Taps and bounces from the rows above and below are left out.
 - I/O is a stand-in, and wires are cut at the array edges instead of reflecting.
 

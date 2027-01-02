@@ -1,0 +1,79 @@
+# Carry chain: an 8 bit adder with carry in and out (sum on O, crossing into the next
+# slice) and a 4 bit a >= b that reads the carry on CO.
+.model carry
+.inputs clk a0 a1 a2 a3 a4 a5 a6 a7 b0 b1 b2 b3 b4 b5 b6 b7 cin
+.outputs s0 s1 s2 s3 s4 s5 s6 s7 cout ge r0
+.names a0 b0 p0
+10 1
+01 1
+.names a1 b1 p1
+10 1
+01 1
+.names a2 b2 p2
+10 1
+01 1
+.names a3 b3 p3
+10 1
+01 1
+.names a4 b4 p4
+10 1
+01 1
+.names a5 b5 p5
+10 1
+01 1
+.names a6 b6 p6
+10 1
+01 1
+.names a7 b7 p7
+10 1
+01 1
+.names a0 g0
+1 1
+.subckt CARRY1 cyinit=cin s=p0 di=g0 o=s0 cout=c0
+.subckt CARRY1 ci=c0 s=p1 di=a1 o=s1 cout=c1
+.subckt CARRY1 ci=c1 s=p2 di=a2 o=s2 cout=c2
+.subckt CARRY1 ci=c2 s=p3 di=a3 o=s3 cout=c3
+.subckt CARRY1 ci=c3 s=p4 di=a4 o=s4 cout=c4
+.subckt CARRY1 ci=c4 s=p5 di=a5 o=s5 cout=c5
+.subckt CARRY1 ci=c5 s=p6 di=a6 o=s6 cout=c6
+.subckt CARRY1 ci=c6 s=p7 di=a7 o=s7 cout=c7
+.names zero
+.subckt CARRY1 ci=c7 s=zero o=cout
+.names a0 b0 e0
+11 1
+00 1
+.names a0 h0
+1 1
+.names a1 b1 e1
+11 1
+00 1
+.names a1 h1
+1 1
+.names a2 b2 e2
+11 1
+00 1
+.names a2 h2
+1 1
+.names a3 b3 e3
+11 1
+00 1
+.names a3 h3
+1 1
+.names one
+1
+.subckt CARRY1 cyinit=one s=e0 di=h0 cout=k0
+.subckt CARRY1 ci=k0 s=e1 di=h1 cout=k1
+.subckt CARRY1 ci=k1 s=e2 di=h2 cout=k2
+.subckt CARRY1 ci=k2 s=e3 di=h3 co=ge
+.subckt FD d=s7 clk=clk q=r0
+.end
+.model CARRY1
+.inputs ci cyinit s di
+.outputs o co cout
+.blackbox
+.end
+.model FD
+.inputs d clk
+.outputs q
+.blackbox
+.end

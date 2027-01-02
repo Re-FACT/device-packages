@@ -1,7 +1,9 @@
-# Spartan-7 modelling
+# Spartan-7 and Artix-7 modelling
 
 A model of the Spartan-7 CLB, block RAM, DSP, switch box and floorplan for VPR and OpenFPGA.
-There are packages for the four dies: XC7S15, XC7S25, XC7S50 and XC7S100. It is built on the generator of the
+There are packages for the four dies: XC7S15, XC7S25, XC7S50 and XC7S100. The Artix-7 has the
+same tiles; see [Artix-7](#artix-7). Problems met in the tools are in [VPR and OpenFPGA
+issues](../vpr-issues.md). The model is built on the generator of the
 [Spartan-6 model](../spartan6/spartan6-routing.md), which explains the method:
 one switch block template per tile type, block input muxes split into two tile
 pins and a mux in the cluster, diagonal wires as bends of 0 ps.
@@ -46,6 +48,31 @@ stops if they are not.
 The XC7S6 is an XC7S15 and the XC7S75 an XC7S100 with less of it enabled. Which part of
 the die that is, is not known. `new_device.py` makes a package for them too, with the
 whole die, so a design that fits there may not fit the part. The repository has none.
+
+### Artix-7
+
+The Artix-7 has the tiles and the switch box of the Spartan-7, so only the floorplan is new.
+The packages are in `Xilinx/Artix7`.
+
+| Die | Columns x rows | LUT6 | LUT6 usable as RAM | 36 Kb block RAM | DSP48E1 | Also sold as |
+|---|---|---|---|---|---|---|
+| XC7A25T | 26 x 100 | 14,600 | 5,000 | 45 | 80 | XC7A12T |
+| XC7A50T | 38 x 150 | 32,600 | 9,600 | 75 | 120 | XC7A15T, XC7A35T |
+| XC7A100T | 52 x 200 | 63,400 | 19,000 | 135 | 240 | XC7A75T |
+| XC7A200T | 100 x 250 | 134,600 | 46,200 | 365 | 740 | |
+
+All counts equal DS180. The XC7A25T and XC7A50T have the same architecture and templates as
+the XC7S25 and XC7S50: their transceivers take the area that is without logic there. In the
+XC7A200T the transceivers sit inside the array, in four areas of 19 columns; those were
+compared column by column with the tile grid of prjxray. Transceivers, PCIe and XADC are not
+modelled. The smaller parts of a die get the whole die, as on the Spartan-7.
+
+`counter8` was taken to a bitstream at full size on the XC7A25T (19 minutes), XC7A50T (41)
+and XC7A100T (78); the results are in their manifests. On the XC7A200T it was placed and
+routed, but the run was stopped after two hours while OpenFPGA built the fabric, so that
+package has no expected result yet. To add it, run `new_device.py xc7a200t --openfpga
+<OpenFPGA tree>` and allow several hours. The block RAM and DSP netlists were not run on an
+Artix-7 at full size, and the packages have no datasheets yet.
 
 ### Areas without logic
 

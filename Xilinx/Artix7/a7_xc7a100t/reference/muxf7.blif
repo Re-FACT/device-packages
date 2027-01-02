@@ -1,0 +1,38 @@
+# MUXF7: two 8:1 multiplexers, each two LUT6 and one F7.
+.model muxf7
+.inputs clk d0 d1 d2 d3 d4 d5 d6 d7 s0 s1 s2
+.outputs y0 y1 r0
+.names d0 d1 d2 d3 s1 s0 al
+1---00 1
+-1--01 1
+--1-10 1
+---111 1
+.names d4 d5 d6 d7 s1 s0 ah
+1---00 1
+-1--01 1
+--1-10 1
+---111 1
+.subckt MUXF7 i0=al i1=ah s=s2 o=y0
+.names d7 d6 d5 d4 s1 s0 bl
+1---00 1
+-1--01 1
+--1-10 1
+---111 1
+.names d3 d2 d1 d0 s1 s0 bh
+1---00 1
+-1--01 1
+--1-10 1
+---111 1
+.subckt MUXF7 i0=bl i1=bh s=s2 o=y1
+.subckt FD d=y0 clk=clk q=r0
+.end
+.model MUXF7
+.inputs i0 i1 s
+.outputs o
+.blackbox
+.end
+.model FD
+.inputs d clk
+.outputs q
+.blackbox
+.end

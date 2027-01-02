@@ -1,0 +1,11 @@
+.model ram36_x72_x18
+.inputs clk wad0 wad1 wad2 rad0 rad1 rad2 rsel0 rsel1 we0 we1 we2 we3 we4 we5 we6 we7 wen ren rs d0 d1 d2 d3 d4 d5 d6 d7 d8 d9 d10 d11 d12 d13 d14 d15 d16 d17 d18 d19 d20 d21 d22 d23 d24 d25 d26 d27 d28 d29 d30 d31 d32 d33 d34 d35 d36 d37 d38 d39 d40 d41 d42 d43 d44 d45 d46 d47 d48 d49 d50 d51 d52 d53 d54 d55 d56 d57 d58 d59 d60 d61 d62 d63 p0 p1 p2 p3 p4 p5 p6 p7
+.outputs q0 q1 q2 q3 q4 q5 q6 q7 q8 q9 q10 q11 q12 q13 q14 q15 qp0 qp1
+.names gnd
+.names vcc
+1
+.names  zero
+
+.subckt RAMB36 clk=clk ena=ren enb=wen rstrama=rs wea[0]=zero wea[1]=zero wea[2]=zero wea[3]=zero web[0]=we0 web[1]=we1 web[2]=we2 web[3]=we3 web[4]=we4 web[5]=we5 web[6]=we6 web[7]=we7 addrb[6]=wad0 addrb[7]=wad1 addrb[8]=wad2 addra[4]=rsel0 addra[5]=rsel1 addra[6]=rad0 addra[7]=rad1 addra[8]=rad2 dia0[0]=d0 dia0[1]=d2 dia0[2]=d4 dia0[3]=d6 dia0[4]=d8 dia0[5]=d10 dia0[6]=d12 dia0[7]=d14 dia0[8]=d16 dia0[9]=d18 dia0[10]=d20 dia0[11]=d22 dia0[12]=d24 dia0[13]=d26 dia0[14]=d28 dia0[15]=d30 dia1[0]=d1 dia1[1]=d3 dia1[2]=d5 dia1[3]=d7 dia1[4]=d9 dia1[5]=d11 dia1[6]=d13 dia1[7]=d15 dia1[8]=d17 dia1[9]=d19 dia1[10]=d21 dia1[11]=d23 dia1[12]=d25 dia1[13]=d27 dia1[14]=d29 dia1[15]=d31 dib0[0]=d32 dib0[1]=d34 dib0[2]=d36 dib0[3]=d38 dib0[4]=d40 dib0[5]=d42 dib0[6]=d44 dib0[7]=d46 dib0[8]=d48 dib0[9]=d50 dib0[10]=d52 dib0[11]=d54 dib0[12]=d56 dib0[13]=d58 dib0[14]=d60 dib0[15]=d62 dib1[0]=d33 dib1[1]=d35 dib1[2]=d37 dib1[3]=d39 dib1[4]=d41 dib1[5]=d43 dib1[6]=d45 dib1[7]=d47 dib1[8]=d49 dib1[9]=d51 dib1[10]=d53 dib1[11]=d55 dib1[12]=d57 dib1[13]=d59 dib1[14]=d61 dib1[15]=d63 dipa0[0]=p0 dipa0[1]=p2 dipa1[0]=p1 dipa1[1]=p3 dipb0[0]=p4 dipb0[1]=p6 dipb1[0]=p5 dipb1[1]=p7 doa0[0]=q0 doa0[1]=q2 doa0[2]=q4 doa0[3]=q6 doa0[4]=q8 doa0[5]=q10 doa0[6]=q12 doa0[7]=q14 doa1[0]=q1 doa1[1]=q3 doa1[2]=q5 doa1[3]=q7 doa1[4]=q9 doa1[5]=q11 doa1[6]=q13 doa1[7]=q15 dopa0[0]=qp0 dopa1[0]=qp1
+.param MODE 10000000011001010000000111
+.end

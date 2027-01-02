@@ -1,0 +1,25 @@
+.model ram36_x36
+.inputs clk aad0 aad1 aad2 aad3 atop aen awe0 awe1 awe2 awe3 ad0 ad1 ad2 ad3 ad4 ad5 ad6 ad7 ad8 ad9 ad10 ad11 ad12 ad13 ad14 ad15 ad16 ad17 ad18 ad19 ad20 ad21 ad22 ad23 ad24 ad25 ad26 ad27 ad28 ad29 ad30 ad31 ap0 ap1 ap2 ap3 rsa bad0 bad1 bad2 bad3 btop ben bwe0 bwe1 bwe2 bwe3 bd0 bd1 bd2 bd3 bd4 bd5 bd6 bd7 bd8 bd9 bd10 bd11 bd12 bd13 bd14 bd15 bd16 bd17 bd18 bd19 bd20 bd21 bd22 bd23 bd24 bd25 bd26 bd27 bd28 bd29 bd30 bd31 bp0 bp1 bp2 bp3 rsb
+.outputs aq0 aq1 aq2 aq3 aq4 aq5 aq6 aq7 aq8 aq9 aq10 aq11 aq12 aq13 aq14 aq15 aq16 aq17 aq18 aq19 aq20 aq21 aq22 aq23 aq24 aq25 aq26 aq27 aq28 aq29 aq30 aq31 aqp0 aqp1 aqp2 aqp3 bq0 bq1 bq2 bq3 bq4 bq5 bq6 bq7 bq8 bq9 bq10 bq11 bq12 bq13 bq14 bq15 bq16 bq17 bq18 bq19 bq20 bq21 bq22 bq23 bq24 bq25 bq26 bq27 bq28 bq29 bq30 bq31 bqp0 bqp1 bqp2 bqp3
+.names gnd
+.names vcc
+1
+.names awe0 atop aw0
+10 1
+.names awe1 atop aw1
+10 1
+.names awe2 atop aw2
+10 1
+.names awe3 atop aw3
+10 1
+.names bwe0 btop bw0
+11 1
+.names bwe1 btop bw1
+11 1
+.names bwe2 btop bw2
+11 1
+.names bwe3 btop bw3
+11 1
+.subckt RAMB36 clk=clk ena=aen addra[5]=aad0 addra[6]=aad1 addra[7]=aad2 addra[8]=aad3 addra[14]=atop wea[0]=aw0 wea[1]=aw1 wea[2]=aw2 wea[3]=aw3 dia0[0]=ad0 dia0[1]=ad2 dia0[2]=ad4 dia0[3]=ad6 dia0[4]=ad8 dia0[5]=ad10 dia0[6]=ad12 dia0[7]=ad14 dia0[8]=ad16 dia0[9]=ad18 dia0[10]=ad20 dia0[11]=ad22 dia0[12]=ad24 dia0[13]=ad26 dia0[14]=ad28 dia0[15]=ad30 dia1[0]=ad1 dia1[1]=ad3 dia1[2]=ad5 dia1[3]=ad7 dia1[4]=ad9 dia1[5]=ad11 dia1[6]=ad13 dia1[7]=ad15 dia1[8]=ad17 dia1[9]=ad19 dia1[10]=ad21 dia1[11]=ad23 dia1[12]=ad25 dia1[13]=ad27 dia1[14]=ad29 dia1[15]=ad31 dipa0[0]=ap0 dipa0[1]=ap2 dipa1[0]=ap1 dipa1[1]=ap3 rstrama=rsa enb=ben addrb[5]=bad0 addrb[6]=bad1 addrb[7]=bad2 addrb[8]=bad3 addrb[14]=btop web[0]=bw0 web[1]=bw1 web[2]=bw2 web[3]=bw3 web[4]=bw0 web[5]=bw1 web[6]=bw2 web[7]=bw3 dib0[0]=bd0 dib0[1]=bd2 dib0[2]=bd4 dib0[3]=bd6 dib0[4]=bd8 dib0[5]=bd10 dib0[6]=bd12 dib0[7]=bd14 dib0[8]=bd16 dib0[9]=bd18 dib0[10]=bd20 dib0[11]=bd22 dib0[12]=bd24 dib0[13]=bd26 dib0[14]=bd28 dib0[15]=bd30 dib1[0]=bd1 dib1[1]=bd3 dib1[2]=bd5 dib1[3]=bd7 dib1[4]=bd9 dib1[5]=bd11 dib1[6]=bd13 dib1[7]=bd15 dib1[8]=bd17 dib1[9]=bd19 dib1[10]=bd21 dib1[11]=bd23 dib1[12]=bd25 dib1[13]=bd27 dib1[14]=bd29 dib1[15]=bd31 dipb0[0]=bp0 dipb0[1]=bp2 dipb1[0]=bp1 dipb1[1]=bp3 rstramb=rsb doa0[0]=aq0 doa0[1]=aq2 doa0[2]=aq4 doa0[3]=aq6 doa0[4]=aq8 doa0[5]=aq10 doa0[6]=aq12 doa0[7]=aq14 doa0[8]=aq16 doa0[9]=aq18 doa0[10]=aq20 doa0[11]=aq22 doa0[12]=aq24 doa0[13]=aq26 doa0[14]=aq28 doa0[15]=aq30 doa1[0]=aq1 doa1[1]=aq3 doa1[2]=aq5 doa1[3]=aq7 doa1[4]=aq9 doa1[5]=aq11 doa1[6]=aq13 doa1[7]=aq15 doa1[8]=aq17 doa1[9]=aq19 doa1[10]=aq21 doa1[11]=aq23 doa1[12]=aq25 doa1[13]=aq27 doa1[14]=aq29 doa1[15]=aq31 dopa0[0]=aqp0 dopa0[1]=aqp2 dopa1[0]=aqp1 dopa1[1]=aqp3 dob0[0]=bq0 dob0[1]=bq2 dob0[2]=bq4 dob0[3]=bq6 dob0[4]=bq8 dob0[5]=bq10 dob0[6]=bq12 dob0[7]=bq14 dob0[8]=bq16 dob0[9]=bq18 dob0[10]=bq20 dob0[11]=bq22 dob0[12]=bq24 dob0[13]=bq26 dob0[14]=bq28 dob0[15]=bq30 dob1[0]=bq1 dob1[1]=bq3 dob1[2]=bq5 dob1[3]=bq7 dob1[4]=bq9 dob1[5]=bq11 dob1[6]=bq13 dob1[7]=bq15 dob1[8]=bq17 dob1[9]=bq19 dob1[10]=bq21 dob1[11]=bq23 dob1[12]=bq25 dob1[13]=bq27 dob1[14]=bq29 dob1[15]=bq31 dopb0[0]=bqp0 dopb0[1]=bqp2 dopb1[0]=bqp1 dopb1[1]=bqp3
+.param MODE 10110110110100000000000011
+.end

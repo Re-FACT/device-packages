@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The Spartan-7 parts and their switch box, read from the prjcombine database.
+"""The Spartan-7 and Artix-7 parts and their switch box, read from the prjcombine database.
 
 Usage: database.py      print every part with what the model of it holds
 
@@ -12,8 +12,9 @@ Some areas inside have no logic. The model has routing only there:
   - the configuration block covers the six CLB columns to the left of its own, in the
     region the database names (reg_cfg) and the one below
   - the PCIe block of the Artix-7 part on the same die, where the database has it (pcie2)
-  - its transceivers, which take the last block RAM column and all to the right of it, in
-    their region (gt)
+  - its transceivers, in their region: at the right edge (gt) they take the last block RAM
+    column and all to the right of it, in the middle (mid) 19 columns from two beside the
+    column with the name on
 A column that is empty from top to bottom is left out.
 
 The database does not say how far the first and the last reach. The rules are those of
@@ -31,12 +32,17 @@ LEFT_OUT = ("io", "cmt", "clk", "cfg")
 REGION = 50     # rows of a clock region
 HEIGHT = 5      # rows of a block RAM or DSP site
 CFG_COLUMNS = 6             # CLB columns the configuration block covers
+MID_COLUMNS = 19            # columns transceivers in the middle of the die cover
 
 # LUT6, LUT6 usable as RAM, 36 Kb block RAMs and DSP48E1 of the real part (Xilinx DS180)
 REAL = {"xc7s6": (3750, 1120, 5, 10), "xc7s15": (8000, 2400, 10, 20), "xc7s25": (14600, 5000, 45, 80),
-        "xc7s50": (32600, 9600, 75, 120), "xc7s75": (48000, 13312, 90, 140), "xc7s100": (64000, 17600, 120, 160)}
+        "xc7s50": (32600, 9600, 75, 120), "xc7s75": (48000, 13312, 90, 140), "xc7s100": (64000, 17600, 120, 160),
+        "xc7a12t": (8000, 2736, 20, 40), "xc7a15t": (10400, 3200, 25, 45), "xc7a25t": (14600, 5000, 45, 80),
+        "xc7a35t": (20800, 6400, 50, 90), "xc7a50t": (32600, 9600, 75, 120), "xc7a75t": (47200, 14272, 105, 180),
+        "xc7a100t": (63400, 19000, 135, 240), "xc7a200t": (134600, 46200, 365, 740)}
 # parts that are a larger one with less of it enabled: which part of it is not known, so the model is the whole die
-SAME_DIE = {"xc7s6": "xc7s15", "xc7s75": "xc7s100"}
+SAME_DIE = {"xc7s6": "xc7s15", "xc7s75": "xc7s100", "xc7a12t": "xc7a25t", "xc7a15t": "xc7a50t",
+            "xc7a35t": "xc7a50t", "xc7a75t": "xc7a100t"}
 
 
 @functools.lru_cache
@@ -61,7 +67,8 @@ class Device:
     first row, last row), all counted from 0."""
     def __init__(self, part, columns, rows, holes=()):
         self.part, self.columns, self.rows, self.holes = part, columns, rows, tuple(holes)
-        self.package = f"s7_{part}"
+        self.family = {"s": "Spartan-7", "a": "Artix-7"}[part[3]]
+        self.package = f"{part[3]}7_{part}"
         self.layout = f"{len(columns)}x{rows}"
         self.real = REAL.get(part)
         self.die = SAME_DIE.get(part, part)
@@ -78,7 +85,7 @@ class Device:
 
 
 def parts():
-    return re.findall(r"^device (xc7s\d+) \{", text(), re.M)
+    return re.findall(r"^device (xc7s\d+|xc7a\d+t) \{", text(), re.M)
 
 
 def device(part):
@@ -86,6 +93,8 @@ def device(part):
         raise ValueError(f"unknown part {part}: one of {', '.join(parts())}")
     chip = body("chip " + re.search(r"chip (\w+);", body(f"device {part}"))[1])
     columns = re.findall(r"^\t\t(\w+)(?: \+ gt)?(?:,| \{)", chip, re.M)
+    with_gt = [(len(re.findall(r"^\t\t\w+(?: \+ gt)?(?:,| \{)", chip[:found.start()], re.M)), found[1])
+               for found in re.finditer(r"^\t\t\w+ \+ gt \{\n(.*?)\n\t\t\}", chip, re.M | re.S)]
     rows = REGION * int(re.search(r"^\tregs (\d+);", chip, re.M)[1])
     if set(columns) - set(KINDS) - set(LEFT_OUT):
         raise ValueError(f"{part}: unknown column types {sorted(set(columns) - set(KINDS) - set(LEFT_OUT))}")
@@ -96,9 +105,13 @@ def device(part):
     holes.append((at - CFG_COLUMNS, at - 1, REGION * max(region - 1, 0), min(REGION * (region + 1), rows) - 1))
     for x0, x1, y0, y1 in re.findall(r"^\tpcie2 E X(\d+):X(\d+) Y(\d+):Y(\d+);", chip, re.M):
         holes.append((int(x0), int(x1) - 1, int(y0), int(y1) - 1))
-    for inside in re.findall(r"^\t\tbram \+ gt \{\n(.*?)\n\t\t\}", chip, re.M | re.S):
-        x = max(i for i, kind in enumerate(columns) if kind == "bram")
-        holes += [(x, len(columns) - 1, int(y), int(y) + REGION - 1) for y in re.findall(r"gt Y(\d+)", inside)]
+    for at, inside in with_gt:
+        x0, x1 = at, len(columns) - 1
+        if " mid " in inside:       # they extend towards the middle of the die
+            x0, x1 = (at - 2, at - 3 + MID_COLUMNS) if at < len(columns) / 2 else (at + 3 - MID_COLUMNS, at + 2)
+        else:
+            assert columns[at] == "bram" and "bram" not in columns[at + 1:], part
+        holes += [(x0, x1, int(y), int(y) + REGION - 1) for y in re.findall(r"gt Y(\d+)", inside)]
 
     # leave out the columns without logic, and count again
     empty = {x for x0, x1, y0, y1 in holes if y1 - y0 + 1 == rows for x in range(x0, x1 + 1)}

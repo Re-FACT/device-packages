@@ -1,0 +1,23 @@
+.model ram18_pair
+.inputs clk uaad0 uaad1 uaad2 uaad3 uatop uaen uawe0 uad0 uad1 uad2 uad3 uad4 uad5 uad6 uad7 uap0 rsua ubad0 ubad1 ubad2 ubad3 ubtop uben ubwe0 ubd0 ubd1 ubd2 ubd3 ubd4 ubd5 ubd6 ubd7 ubp0 rsub vaad0 vaad1 vaad2 vaad3 vatop vaen vawe0 vawe1 vad0 vad1 vad2 vad3 vad4 vad5 vad6 vad7 vad8 vad9 vad10 vad11 vad12 vad13 vad14 vad15 vap0 vap1 rsva rsrva varce vbad0 vbad1 vbad2 vbad3 vbtop vben vbwe0 vbwe1 vbd0 vbd1 vbd2 vbd3 vbd4 vbd5 vbd6 vbd7 vbd8 vbd9 vbd10 vbd11 vbd12 vbd13 vbd14 vbd15 vbp0 vbp1 rsvb rsrvb vbrce
+.outputs uaq0 uaq1 uaq2 uaq3 uaq4 uaq5 uaq6 uaq7 uaqp0 ubq0 ubq1 ubq2 ubq3 ubq4 ubq5 ubq6 ubq7 ubqp0 vaq0 vaq1 vaq2 vaq3 vaq4 vaq5 vaq6 vaq7 vaq8 vaq9 vaq10 vaq11 vaq12 vaq13 vaq14 vaq15 vaqp0 vaqp1 vbq0 vbq1 vbq2 vbq3 vbq4 vbq5 vbq6 vbq7 vbq8 vbq9 vbq10 vbq11 vbq12 vbq13 vbq14 vbq15 vbqp0 vbqp1
+.names gnd
+.names vcc
+1
+.names uawe0 uatop uaw0
+10 1
+.names ubwe0 ubtop ubw0
+11 1
+.subckt RAMB18 clk=clk ena=uaen addra[3]=uaad0 addra[4]=uaad1 addra[5]=uaad2 addra[6]=uaad3 addra[13]=uatop wea[0]=uaw0 wea[1]=uaw0 dia[0]=uad0 dia[1]=uad1 dia[2]=uad2 dia[3]=uad3 dia[4]=uad4 dia[5]=uad5 dia[6]=uad6 dia[7]=uad7 dipa[0]=uap0 rstrama=rsua enb=uben addrb[3]=ubad0 addrb[4]=ubad1 addrb[5]=ubad2 addrb[6]=ubad3 addrb[13]=ubtop web[0]=ubw0 web[1]=ubw0 web[2]=ubw0 web[3]=ubw0 dib[0]=ubd0 dib[1]=ubd1 dib[2]=ubd2 dib[3]=ubd3 dib[4]=ubd4 dib[5]=ubd5 dib[6]=ubd6 dib[7]=ubd7 dipb[0]=ubp0 rstramb=rsub doa[0]=uaq0 doa[1]=uaq1 doa[2]=uaq2 doa[3]=uaq3 doa[4]=uaq4 doa[5]=uaq5 doa[6]=uaq6 doa[7]=uaq7 dopa[0]=uaqp0 dob[0]=ubq0 dob[1]=ubq1 dob[2]=ubq2 dob[3]=ubq3 dob[4]=ubq4 dob[5]=ubq5 dob[6]=ubq6 dob[7]=ubq7 dopb[0]=ubqp0
+.param MODE 01101101101101010000000011
+.names vawe0 vatop vaw0
+10 1
+.names vawe1 vatop vaw1
+10 1
+.names vbwe0 vbtop vbw0
+11 1
+.names vbwe1 vbtop vbw1
+11 1
+.subckt RAMB18 clk=clk ena=vaen addra[4]=vaad0 addra[5]=vaad1 addra[6]=vaad2 addra[7]=vaad3 addra[13]=vatop wea[0]=vaw0 wea[1]=vaw1 dia[0]=vad0 dia[1]=vad1 dia[2]=vad2 dia[3]=vad3 dia[4]=vad4 dia[5]=vad5 dia[6]=vad6 dia[7]=vad7 dia[8]=vad8 dia[9]=vad9 dia[10]=vad10 dia[11]=vad11 dia[12]=vad12 dia[13]=vad13 dia[14]=vad14 dia[15]=vad15 dipa[0]=vap0 dipa[1]=vap1 rstrama=rsva rstrega=rsrva regcea=varce enb=vben addrb[4]=vbad0 addrb[5]=vbad1 addrb[6]=vbad2 addrb[7]=vbad3 addrb[13]=vbtop web[0]=vbw0 web[1]=vbw1 web[2]=vbw0 web[3]=vbw1 dib[0]=vbd0 dib[1]=vbd1 dib[2]=vbd2 dib[3]=vbd3 dib[4]=vbd4 dib[5]=vbd5 dib[6]=vbd6 dib[7]=vbd7 dib[8]=vbd8 dib[9]=vbd9 dib[10]=vbd10 dib[11]=vbd11 dib[12]=vbd12 dib[13]=vbd13 dib[14]=vbd14 dib[15]=vbd15 dipb[0]=vbp0 dipb[1]=vbp1 rstramb=rsvb rstregb=rsrvb regceb=vbrce doa[0]=vaq0 doa[1]=vaq1 doa[2]=vaq2 doa[3]=vaq3 doa[4]=vaq4 doa[5]=vaq5 doa[6]=vaq6 doa[7]=vaq7 doa[8]=vaq8 doa[9]=vaq9 doa[10]=vaq10 doa[11]=vaq11 doa[12]=vaq12 doa[13]=vaq13 doa[14]=vaq14 doa[15]=vaq15 dopa[0]=vaqp0 dopa[1]=vaqp1 dob[0]=vbq0 dob[1]=vbq1 dob[2]=vbq2 dob[3]=vbq3 dob[4]=vbq4 dob[5]=vbq5 dob[6]=vbq6 dob[7]=vbq7 dob[8]=vbq8 dob[9]=vbq9 dob[10]=vbq10 dob[11]=vbq11 dob[12]=vbq12 dob[13]=vbq13 dob[14]=vbq14 dob[15]=vbq15 dopb[0]=vbqp0 dopb[1]=vbqp1
+.param MODE 10010010010000001100000000
+.end

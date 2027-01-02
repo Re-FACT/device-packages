@@ -1,0 +1,13 @@
+.model ram36_x9
+.inputs clk aad0 aad1 aad2 aad3 atop aen awe0 ad0 ad1 ad2 ad3 ad4 ad5 ad6 ad7 ap0 rsa bad0 bad1 bad2 bad3 btop ben bwe0 bd0 bd1 bd2 bd3 bd4 bd5 bd6 bd7 bp0 rsb
+.outputs aq0 aq1 aq2 aq3 aq4 aq5 aq6 aq7 aqp0 bq0 bq1 bq2 bq3 bq4 bq5 bq6 bq7 bqp0
+.names gnd
+.names vcc
+1
+.names awe0 atop aw0
+10 1
+.names bwe0 btop bw0
+11 1
+.subckt RAMB36 clk=clk ena=aen addra[3]=aad0 addra[4]=aad1 addra[5]=aad2 addra[6]=aad3 addra[14]=atop wea[0]=aw0 wea[1]=aw0 wea[2]=aw0 wea[3]=aw0 dia0[0]=ad0 dia0[1]=ad2 dia0[2]=ad4 dia0[3]=ad6 dia1[0]=ad1 dia1[1]=ad3 dia1[2]=ad5 dia1[3]=ad7 dipa0[0]=ap0 rstrama=rsa enb=ben addrb[3]=bad0 addrb[4]=bad1 addrb[5]=bad2 addrb[6]=bad3 addrb[14]=btop web[0]=bw0 web[1]=bw0 web[2]=bw0 web[3]=bw0 web[4]=bw0 web[5]=bw0 web[6]=bw0 web[7]=bw0 dib0[0]=bd0 dib0[1]=bd2 dib0[2]=bd4 dib0[3]=bd6 dib1[0]=bd1 dib1[1]=bd3 dib1[2]=bd5 dib1[3]=bd7 dipb0[0]=bp0 rstramb=rsb doa0[0]=aq0 doa0[1]=aq2 doa0[2]=aq4 doa0[3]=aq6 doa1[0]=aq1 doa1[1]=aq3 doa1[2]=aq5 doa1[3]=aq7 dopa0[0]=aqp0 dob0[0]=bq0 dob0[1]=bq2 dob0[2]=bq4 dob0[3]=bq6 dob1[0]=bq1 dob1[1]=bq3 dob1[2]=bq5 dob1[3]=bq7 dopb0[0]=bqp0
+.param MODE 01101101101100000000000011
+.end

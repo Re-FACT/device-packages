@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write the device package of a Spartan-7 part (openspec/specs/device-package/spec.md).
+"""Write the device package of a Spartan-7 or Artix-7 part (openspec/specs/device-package/spec.md).
 
 new_device.py calls build(). All timing values are dummies. Needs xmllint.
 """
@@ -118,7 +118,7 @@ def hard_cells():
 
 README = """# @PACKAGE@
 
-A fabric with the CLBs, block RAM, DSP, switch box and floorplan of the Spartan-7
+A fabric with the CLBs, block RAM, DSP, switch box and floorplan of the @FAMILY@
 @PART@, for the VPR and OpenFPGA flow. **All timing values are placeholders.** It is
 a model for trying out the flow, not a description of the silicon.
 @DIE@
@@ -239,7 +239,7 @@ notes on the model are in `docs/spartan7/spartan7.md`.
 ## License
 
 Apache-2.0, see `LICENSE`. Material from OpenFPGA stays under the MIT license,
-see `NOTICE`. Spartan-7 and @PART@ name the device this model imitates; it is
+see `NOTICE`. @FAMILY@ and @PART@ name the device this model imitates; it is
 not a Xilinx or AMD product.
 """
 
@@ -250,24 +250,25 @@ def fill(text, device, datasheet=False, results=False):
     holes = ("" if device.die != "xc7s15" else "The six CLB columns that the configuration block covers are left out.\n")
     if xs:
         holes += ("\nThese areas have routing only, as the part has no logic there. They are under the\n"
-                  "configuration block, or hold the PCIe block and the transceivers of the Artix-7 part\n"
-                  "on the same die:\n\n" + "".join(f"- {area}\n" for area in xs))
+                  + ("configuration block, or hold the PCIe block and the transceivers of the Artix-7 part\n"
+                     "on the same die:\n\n" if device.family == "Spartan-7" else
+                     "configuration block, the PCIe block and the transceivers:\n\n") + "".join(f"- {area}\n" for area in xs))
     die = ("" if device.die == device.part else
            f"\nThe {device.part.upper()} is an {device.die.upper()} with less of it enabled. Which part of the die that is, is not\n"
            f"known, so this package has all of it, and **a design that fits here may not fit the real\npart**. "
-           f"Only the name differs from `s7_{device.die}`.\n")
+           f"Only the name differs from `{device.package[:3]}{device.die}`.\n")
     values = {"DATASHEET": (f"## Datasheet\n\n[docs/{device.package}-datasheet.pdf](docs/{device.package}-datasheet.pdf), also in\n"
                       f"[markdown](docs/{device.package}-datasheet.md).\n\n" if datasheet else ""),
               "RESULTS": ("their results on this part are in `reference/expected.json`" if results else
                           "they were not run on this part at full size"),
-              "DIE": die, "HOLES": holes, "PACKAGE": device.package, "PART": device.part.upper(), "COLUMNS": device.columns,
+              "DIE": die, "FAMILY": device.family, "HOLES": holes, "PACKAGE": device.package, "PART": device.part.upper(), "COLUMNS": device.columns,
               "NCOLUMNS": len(device.columns), "ROWS": device.rows, "CLBS": device.luts // 8,
               "CLBLL": device.count["L"], "CLBLM": device.count["M"],
               "LUTS": device.luts, "RAM_LUTS": device.ram_luts, "FLIP_FLOPS": device.flip_flops,
               "BRAMS": device.brams, "DSPS": device.dsps, "WIDTH": s7.WIDTH, "MAX_CHAIN": MAX_CHAIN,
               "LONG_CARRY": 4 * device.count["L"],
               "REAL_CLBS": luts // 8, "REAL_LUTS": luts, "REAL_RAM_LUTS": ram_luts, "REAL_FLIP_FLOPS": 2 * luts,
-              "REAL_BRAMS": brams, "REAL_DSPS": dsps, "REAL_IO": "3.3 V I/O with SERDES and delay lines"}
+              "REAL_BRAMS": brams, "REAL_DSPS": dsps, "REAL_IO": "3.3 V I/O with SERDES and delay lines" + (", transceivers" if device.family == "Artix-7" else "")}
     return re.sub(r"@([A-Z_]+)@", lambda word: str(values[word[1]]), text)
 
 
@@ -286,7 +287,10 @@ def build(part, openfpga, out):
 
     def add(kind, path, text=None, copy=None, data=None, **more):
         (package / path).parent.mkdir(parents=True, exist_ok=True)
-        (package / path).write_bytes(data or (Path(copy).read_bytes() if copy else text.encode()))
+        data = data or (Path(copy).read_bytes() if copy else text.encode())
+        if path.startswith("synthesis/"):
+            data = data.replace(b"the Spartan-7 packages", f"the {device.family} packages".encode())
+        (package / path).write_bytes(data)
         listed.append(dict(type=kind, path=path, **more))
 
     with tempfile.TemporaryDirectory() as work:
@@ -346,7 +350,7 @@ def build(part, openfpga, out):
         "format_version": "1.0",
         "name": device.package,
         "version": "0.1.0",
-        "description": f"Spartan-7-like fabric with the columns of an {part.upper()}: logic, block RAM and DSP, dummy timing",
+        "description": f"{device.family}-like fabric with the columns of an {part.upper()}: logic, block RAM and DSP, dummy timing",
         "license": "Apache-2.0",
         "openfpga": {"min_version": "1.3.17", "max_version": None},
         "timing_units": {"time": "ps", "capacitance": "fF", "resistance": "ohm"},
