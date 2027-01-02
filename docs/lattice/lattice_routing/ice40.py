@@ -30,6 +30,7 @@ import re
 
 import database
 import fabric
+import memory
 from fabric import comb_model, direct, ff_model, ff_pb, mux
 
 LC = 8
@@ -74,10 +75,10 @@ class Ice40(fabric.Fabric):
     cell_ports = {"ice_ff": [("input", p) for p in "der"] + [("clock", "clk"), ("input", "gsr"), ("output", "q")],
                   "ice_carry": [("input", p) for p in ("i1", "i2", "ci")] + [("output", p) for p in ("co", "cx")]}
 
-    def __init__(self):
+    def __init__(self, tile_class="BRAM_P01"):
         super().__init__()
         switchbox = database.body("switchbox INT", database.body("tile_class PLB_P01", database.text("ice40")))
-        muxes = {name: [line.split("=")[0].strip() for line in inside.split("\n")] for name, inside in
+        self.muxes = muxes = {name: [line.split("=")[0].strip() for line in inside.split("\n")] for name, inside in
                  re.findall(r"^\t+mux (\S+) @.*?\{\n(.*?)\n\t+\}$", switchbox, re.M | re.S)}
         self.neighbours()
         for name, sources in muxes.items():
@@ -116,6 +117,11 @@ class Ice40(fabric.Fabric):
         for pin in ("CE", "RST"):
             target = f"lc[{LC - 1}:0].{ {'CE': 'e', 'RST': 'r'}[pin] }"
             self.sinks[pin.lower()] = (target, self.sources(muxes[f"IMUX_{pin}"], "control", self.listening))
+
+        self.memory = memory.ice40(tile_class)
+
+    def pin(self, name):
+        return self.sources(self.muxes[name], "block RAM input", self.listening)
 
     def neighbours(self):
         for i in range(LC):

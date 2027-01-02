@@ -5,20 +5,18 @@ that of the Spartan-6 model (docs/spartan6/spartan6_routing/generate.py, whose s
 block templates are used here): one template per tile type lists every connection, and
 a block input mux that hears both channels has two tile pins and a mux in the cluster.
 
-A tile has two levels of block input muxes, both inside the tile in the hardware:
+A tile has two levels of block input muxes. A local mux hears wires and block outputs and
+feeds many inputs of the tile; here it drives a one-tile wire that only those hear, so
+that the router chooses it (docs/vpr-issues.md, issue 22). A sink mux drives one input of
+the logic; it hears wires, the local ones included, and outputs of its own tile. The
+sink muxes are in "plb", the one child of the cluster "clb".
 
-  local   hears wires and block outputs, and feeds many sinks of the tile
-  sink    drives one input of the logic; hears wires, locals and block outputs
-
-so the cluster "clb" holds the local muxes and its one child "plb" the sink muxes.
-
-A wire is (heading, length, lane). A source is a wire with a tap, ("out", number) or
-("local", name). In a Fabric:
+A wire is (heading, length, lane). A source is a wire with a tap, or ("out", number). In
+a Fabric:
 
   wires   wire -> sources of the mux at its start
   bends   wire -> the one wire end that drives it, without a mux
-  hidden  wires the I/O pads leave alone
-  locals  name -> sources
+  hidden  wires the input pads leave alone
   sinks   name -> (input of the logic it drives, sources)
 """
 import collections
@@ -47,20 +45,25 @@ class Fabric:
     name = ""
     lanes = {}              # segment length -> wires that start in a tile, per heading
     chain = (0, 1)          # offset of the tile the carry goes on to
-    pad_step = 8            # a pad uses every n-th lane
-    pad_hears = ()          # the wires an output pad hears, if not those lanes
+    pad_step = 8            # an input pad drives every n-th lane
+    pad_hears = ()          # the wires an output pad hears: the local muxes
+    memory = None           # memory.Memory, the block RAM
     outputs = 0             # outputs of the logic of a tile
     cells = ""              # file with the cells, next to this one
     modes = {}              # configurable primitive: path below plb -> (cell, mode bits)
 
     def __init__(self):
-        self.wires, self.bends, self.hidden, self.locals, self.sinks = {}, {}, set(), {}, {}
+        self.wires, self.bends, self.hidden, self.sinks = {}, {}, set(), {}
         self.dropped, self.kept = collections.Counter(), collections.Counter()
         g.LENGTHS, g.LANES = tuple(sorted(self.lanes)), dict(self.lanes)
         g.WIDTH = self.width = sum(2 * length * lanes for length, lanes in self.lanes.items())
 
     def logic(self):
         """The pb_types inside plb, and the wires between them and the ports of plb."""
+        raise NotImplementedError
+
+    def pin(self, name):
+        """The sources of the input mux with this name in the database."""
         raise NotImplementedError
 
     def models(self):
@@ -89,10 +92,14 @@ def tile_pins(sources):
 
 
 def muxes(fabric):
-    """Every first level mux: (name, sources)."""
-    yield from fabric.locals.items()
+    """Every block input mux: (name, sources)."""
     for name, (_, sources) in fabric.sinks.items():
         yield name, sources
+
+
+def memories():
+    import memory           # it uses this module
+    return memory
 
 
 def templates(fabric):
@@ -125,7 +132,7 @@ def templates(fabric):
                 mine = wire in fabric.wires and wire not in fabric.hidden and (lane - 1 - pad) % fabric.pad_step == 0
                 if mine:
                     io.output(f"io[{pad}].inpad[0]", g.start_column(wire))
-                if heading in "EW" and (wire in fabric.pad_hears if fabric.pad_hears else mine):
+                if heading in "EW" and wire in fabric.pad_hears:
                     for tap in range(1, length + 1):
                         io.block_input(f"io[{pad}].outpad[0]", "top", (*wire, tap))
     found = {"clb": clb, "io": io, "EMPTY": base}
@@ -136,6 +143,8 @@ def templates(fabric):
         found[name] = edge = g.Template()
         edge.opins, edge.ipin_rows, edge.ipin_cols = (getattr(found[edges], n) for n in ("opins", "ipin_rows", "ipin_cols"))
         edge.cells = {key: value for key, value in found[edges].cells.items() if key[0][0] not in sides}
+    if fabric.memory:
+        found.update(memories().templates(fabric.memory, fabric, base))
     return found
 
 
@@ -175,11 +184,6 @@ def cluster(fabric):
         pins = tile_pins(sources)
         if pins:
             ports.append(port("input", f"m_{name}", len(pins), "full" if len(pins) == 2 else "none"))
-    for name, sources in fabric.locals.items():
-        plb.append(port("input", f"l_{name}", equivalent=""))
-        inputs = [f"clb.m_{name}"] if tile_pins(sources) else []
-        inputs += [f"plb.O[{s[1]}]" for s in sorted(s for s in sources if s[0] == "out")]
-        outer.append(f'<complete name="l_{name}" input="{" ".join(inputs)}" output="plb.l_{name}"/>')
     for name, (target, sources) in fabric.sinks.items():
         pins = tile_pins(sources)
         inputs = []
@@ -187,7 +191,6 @@ def cluster(fabric):
             plb.append(port("input", f"d_{name}", len(pins), ""))
             outer.append(direct(f"d_{name}", f"clb.m_{name}", f"plb.d_{name}"))
             inputs.append(f"plb.d_{name}")
-        inputs += [f"plb.l_{s[1]}" for s in sorted(s for s in sources if s[0] == "local")]
         inputs += [fabric.output_pin(s[1]) for s in sorted(s for s in sources if s[0] == "out")]
         inner.append(f'<complete name="s_{name}" input="{" ".join(inputs)}" output="{target}"/>')
     common = [("output", "O", fabric.outputs), ("clock", "clk", 1), ("input", "cin", 1), ("output", "cout", 1)]
@@ -203,8 +206,9 @@ def cluster(fabric):
                    f'<interconnect>{"".join(outer)}</interconnect></pb_type>')
 
 
-def layout(columns, rows):
-    """columns, rows: a letter each, "L" for logic; the rest has routing only."""
+def layout(columns, rows, memory=None, sites=()):
+    """columns, rows: a letter each, "L" for logic; the rest has routing only, but for the
+    block RAMs at the sites (column, row)."""
     width, height = len(columns) + 4, len(rows) + 4
     text = (f'<fixed_layout name="t" width="{width}" height="{height}">'
             f'<row type="io" starty="1" priority="100"/><row type="io" starty="{height - 2}" priority="100"/>'
@@ -217,22 +221,25 @@ def layout(columns, rows):
                     for x, kind in enumerate(columns, 2) if kind != "L")
     text += "".join(f'<region type="EMPTY" startx="2" endx="{width - 3}" starty="{y}" endy="{y}" priority="21"/>'
                     for y, kind in enumerate(rows, 2) if kind != "L")
+    text += "".join(f'<single type="{memory.name}" x="{x + 2}" y="{y + 2}" priority="30"/>' for x, y in sites)
     return text + "</fixed_layout>"
 
 
-def switch_block_map(columns, rows):
+def switch_block_map(columns, rows, memory=None, sites=()):
     """The first line that matches a switch block counts."""
     width, height = len(columns) + 4, len(rows) + 4
     lines = ["SB_0__*_: null", f"SB_{width - 1}__*_: null", "SB_*__0_: null", f"SB_*__{height - 1}_: null"]
     lines += ["SB_1__1_: EMPTY.csv", f"SB_{width - 2}__1_: EMPTY_e.csv", f"SB_1__{height - 2}_: EMPTY_n.csv",
               f"SB_{width - 2}__{height - 2}_: EMPTY_ne.csv"]
     lines += ["SB_1__*_: io.csv", f"SB_{width - 2}__*_: io_e.csv", "SB_*__1_: io.csv", f"SB_*__{height - 2}_: io_n.csv"]
+    lines += [f"SB_{x + dx + 2}__{y + dy + 2}_: {memory.name}_{tile}.csv" for x, y in sites
+              for tile, (dx, dy) in enumerate(memory.cells)]
     lines += [f"SB_{x}__*_: EMPTY.csv" for x, kind in enumerate(columns, 2) if kind != "L"]
     lines += [f"SB_*__{y}_: EMPTY.csv" for y, kind in enumerate(rows, 2) if kind != "L"]
     return "SB_MAPS:\n" + "".join(f"  {line}\n" for line in lines + ["SB_*__*_: clb.csv"])
 
 
-def vpr_arch(text, fabric, columns, rows):
+def vpr_arch(text, fabric, columns, rows, sites):
     """Turn k6_N10_tileable_40nm.xml into the architecture of this fabric."""
     ports, block = cluster(fabric)
     top, right = ["clb.clk", "clb.cout"], ["clb.cin"]
@@ -254,7 +261,7 @@ def vpr_arch(text, fabric, columns, rows):
                       '<fc_override port_name="cout" fc_type="frac" fc_val="0"/></fc>' + pins(top, right), text)
     text = g.sub_once(r'<pinlocations pattern="custom">.*?</pinlocations>(?=\s*</sub_tile>\s*</tile>\s*<tile name="clb")',
                       pins(["io.outpad"], ["io.inpad"]), text)
-    text = g.sub_once(r"<auto_layout.*?</fixed_layout>", layout(columns, rows), text)
+    text = g.sub_once(r"<auto_layout.*?</fixed_layout>", layout(columns, rows, fabric.memory, sites), text)
     segments = "".join(
         f'<segment name="L{n}" freq="{2 * n * lanes / fabric.width:.6f}" length="{n}" type="unidir" '
         f'Rmetal="101" Cmetal="22.5e-15"><mux name="0"/>'
@@ -320,21 +327,25 @@ def openfpga_arch(text, fabric, verilog):
     return text, f"<openfpga_bitstream_setting>\n{''.join(settings)}</openfpga_bitstream_setting>\n"
 
 
-def generate(fabric, openfpga, out, columns, rows, quiet=False):
+def generate(fabric, openfpga, out, columns, rows, sites=(), quiet=False):
     out, flow = Path(out), Path(openfpga) / "openfpga_flow"
     (out / "tpl").mkdir(parents=True, exist_ok=True)
     for name, template in templates(fabric).items():
         template.write(out / "tpl" / f"{name}.csv")
-    (out / "maps.yml").write_text(switch_block_map(columns, rows))
-    (out / "arch.xml").write_text(vpr_arch((flow / "vpr_arch/k6_N10_tileable_40nm.xml").read_text(), fabric, columns, rows))
+    (out / "maps.yml").write_text(switch_block_map(columns, rows, fabric.memory, sites))
+    arch = vpr_arch((flow / "vpr_arch/k6_N10_tileable_40nm.xml").read_text(), fabric, columns, rows, sites)
     (out / fabric.cells).write_text((HERE / fabric.cells).read_text())
     text, settings = openfpga_arch((flow / "openfpga_arch/k6_frac_N10_40nm_openfpga.xml").read_text(), fabric,
                                    (out / fabric.cells).resolve())
+    if sites:
+        arch, text, setting = memories().add(fabric.memory, out, arch, text)
+        settings = settings.replace("</openfpga", setting + "</openfpga")
+    (out / "arch.xml").write_text(arch)
     (out / "openfpga.xml").write_text(text)
     (out / "bitstream_setting.xml").write_text(settings)
     if not quiet:
         print(f"{fabric.name}: {len(columns)} x {len(rows)}, channel width {fabric.width}, {len(fabric.wires)} wire muxes, "
-              f"{len(fabric.bends)} bends, {len(fabric.locals)} local and {len(fabric.sinks)} sink muxes")
+              f"{len(fabric.bends)} bends, {len(fabric.sinks)} sink muxes, {len(sites) * (fabric.memory.count if fabric.memory else 0)} block RAMs")
         for what, count in sorted(fabric.kept.items()):
             print(f"connected: {count} inputs of the {what} muxes")
         for (what, why), count in sorted(fabric.dropped.items()):

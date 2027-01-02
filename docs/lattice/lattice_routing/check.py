@@ -33,10 +33,16 @@ DESIGNS = {
     "logic4": ({}, ("^a[4:0]", "|a[4:0]")),
     "seq": ({"_FF": 20}, ("if (rs[0]) q[6] <= 0; else", "")),
     "arith": ({"_CARRY": 50, "_FF": 22}, ("a + b + c", "a + b")),
+    "ram": ({"_RAM|_EBR": 4}, ("if (we) m2[", "m2[")),
+    "ram_ports": ({"_EBR": 2}, ("if (rs) qb <= 0; else qb", "qb")),
 }
+ONLY = {"ram_ports": "ecp5"}        # the block RAM of iCE40 has one port each way
+# the smallest arrays with a block RAM: a column of it in iCE40, a row in ECP5
+RAM_SIZE = {"ice40": "LLBLLLx8", "ecp5": "13xLLBLLL"}
 
 
 def check(family, name, openfpga, work, size):
+    size = size or (RAM_SIZE[family] if name.startswith("ram") else "6x6")
     work.mkdir(parents=True)
     os.chdir(work)
     generate.build(family, openfpga, work, size=size, quiet=True)
@@ -44,7 +50,7 @@ def check(family, name, openfpga, work, size):
     top = text.split(".end")[0]
     used = collections.Counter(re.findall(r"^\.(?:subckt (\S+)|names)", top, re.M))
     for cell, least in DESIGNS[name][0].items():
-        found = sum(n for c, n in used.items() if c.endswith(cell))
+        found = sum(n for c, n in used.items() if c.endswith(tuple(cell.split("|"))))
         assert found >= least, f"{found} {cell}, wanted {least}: {dict(used)}"
     print("inferred: " + ", ".join(f"{n} {c or 'LUT4'}" for c, n in sorted(used.items())))
     inputs, outputs = (re.search(rf"^\.{kind} (.*)$", top, re.M)[1].split() for kind in ("inputs", "outputs"))
@@ -57,7 +63,7 @@ def check(family, name, openfpga, work, size):
 
 
 def main(argv):
-    size = "6x6"
+    size = ""
     if "--size" in argv:
         at = argv.index("--size")
         size = argv[at + 1]
@@ -73,7 +79,7 @@ def main(argv):
                               capture_output=True, text=True)
         return done.returncode, done.stdout + done.stderr
 
-    names, failed = argv[2:] or [f"{f}/{d}" for f in generate.FAMILIES for d in DESIGNS], []
+    names, failed = argv[2:] or [f"{f}/{d}" for f in generate.FAMILIES for d in DESIGNS if ONLY.get(d, f) == f], []
     with concurrent.futures.ThreadPoolExecutor(12) as pool:
         for name, (code, text) in zip(names, pool.map(one, names)):
             print(f"{name}: {'ok' if not code else 'FAILED'}", flush=True)

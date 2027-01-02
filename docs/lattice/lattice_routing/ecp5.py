@@ -7,22 +7,25 @@ all turns are made in the muxes:
   X1  one tile, 2 per heading      X2  two tiles, 8; heard on the way too
   X6  six tiles, 4; heard after three and six
 
-The eight X0 wires stay in the tile: they are its local muxes.
+The eight X0 wires stay in the tile: they are its local muxes, here one-tile wires like
+X1 in lanes 3 to 10. A westbound wire runs beside the tile it starts in.
 The carry chain runs along the row, to the east.
 """
 import re
 
 import database
 import fabric
+import memory
 from fabric import comb_model, direct, ff_model, ff_pb, mux
 
 SLICES = 4
 LUTS = 2 * SLICES
+LOCALS = {f"X0_{h}{i}": ("W", 1, 3 + 2 * k + i) for k, h in enumerate("WESN") for i in (0, 1)}
 
 
 class Ecp5(fabric.Fabric):
     name = "ECP5"
-    lanes = {1: 2, 2: 8, 6: 4}
+    lanes = {1: 2 + len(LOCALS), 2: 8, 6: 4}
     chain = (1, 0)
     outputs = 2 * LUTS          # F0..F7, Q0..Q7
     cells = "lattice_cells.v"
@@ -35,13 +38,14 @@ class Ecp5(fabric.Fabric):
     def __init__(self):
         super().__init__()
         switchbox = database.body("switchbox INT", database.body("tile_class INT_PLC", database.text("ecp5")))
-        muxes = {name: text.split(" | ") for name, text in re.findall(r"^\t+mux (\S+) = (.*);$", switchbox, re.M)}
+        self.muxes = muxes = {name: text.split(" | ") for name, text in re.findall(r"^\t+mux (\S+) = (.*);$", switchbox, re.M)}
         for name, sources in muxes.items():
             wire = re.fullmatch(r"X([126])_([NSEW])(\d)_0", name)
             if wire:
                 self.wires[wire[2], int(wire[1]), int(wire[3]) + 1] = self.sources(sources, "routing wire", self.arriving)
-            elif name.startswith("X0_"):
-                self.locals[name.lower()] = self.sources(sources, "local", self.listening)
+            elif name in LOCALS:
+                self.wires[LOCALS[name]] = self.sources(sources, "local", self.arriving)
+        self.hidden = self.pad_hears = set(LOCALS.values())
         for i in range(LUTS):
             place, half = divmod(i, 2)
             for letter in "ABCDM":
@@ -54,6 +58,11 @@ class Ecp5(fabric.Fabric):
             # are one in every slice
             both = [s for name in muxes[f"IMUX_MUXLSR{i}"] for s in muxes[name]]
             self.sinks[f"lsr{i}"] = (f"slice[{i}:{i}].r", self.sources(both, "LSR", self.listening))
+
+        self.memory = memory.ecp5()
+
+    def pin(self, name):
+        return self.sources(self.muxes[name], "block RAM input", self.listening)
 
     def sources(self, names, what, find):
         found = set()
@@ -76,8 +85,8 @@ class Ecp5(fabric.Fabric):
         return (wire[2], int(wire[1]), int(wire[3]) + 1, int(wire[4]))
 
     def listening(self, name):
-        if name.startswith("X0_"):
-            return ("local", name.lower())
+        if name in LOCALS:
+            return (*LOCALS[name], 1)
         source = self.arriving(name)
         if isinstance(source, str) or source[0] == "out":
             return source

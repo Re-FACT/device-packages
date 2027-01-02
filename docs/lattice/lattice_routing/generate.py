@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Write the VPR/OpenFPGA fabric of an iCE40 or ECP5 part, logic and routing only.
+"""Write the VPR/OpenFPGA fabric of an iCE40 or ECP5 part: logic, block RAM and routing.
 
 Usage: generate.py <family> <OpenFPGA tree> <output directory> [--part <part> | --size <columns>x<rows>]
+A number of columns or rows is that many of logic; a word has a letter for each: L logic,
+B block RAM (columns on iCE40, rows on ECP5), D routing only.
 "database.py" prints the parts.
 """
 import argparse
-import re
 
 import database
 import ecp5
@@ -16,12 +17,14 @@ FAMILIES = {"ice40": ice40.Ice40, "ecp5": ecp5.Ecp5}
 
 
 def build(family, openfpga, out, part=None, size="6x6", quiet=False):
-    if part or not re.fullmatch(r"\d+x\d+", size):
-        columns, rows = database.PARTS[family][1](part or size)
+    part = part or (size if size in database.PARTS[family][0] else None)
+    if part:
+        columns, rows, sites = database.part(family, part)
     else:
-        columns, rows = ("L" * int(n) for n in size.split("x"))
-    made = FAMILIES[family]()
-    fabric.generate(made, openfpga, out, columns, rows, quiet)
+        columns, rows = ("L" * int(n) if n.isdigit() else n for n in size.split("x"))
+        sites = database.sites(family, columns, rows)
+    made = FAMILIES[family](*(["BRAM_P08"] if part in ("hx8k", "up5k") else []))
+    fabric.generate(made, openfpga, out, columns, rows, sites, quiet)
     return made
 
 
